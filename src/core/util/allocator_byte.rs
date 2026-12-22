@@ -15,23 +15,19 @@
  * limitations under the License.
  */
 
+use crate::core::util::recycling_byte_block_allocator::RecyclingByteBlockAllocator;
 use crate::core::util::{BYTE_BLOCK_SIZE, Counter, SharedCounter};
 use crate::impl_from_for_enum;
 
-/// A simple `Allocator` that never recycles, but tracks how much total RAM is
-/// in use.  */
+/// A simple [`AllocatorByte`] that never recycles, but tracks how much total RAM is in use.
 #[derive(Debug)]
 pub struct DirectTrackingAllocatorByte {
-  block_size: usize,
   pub(crate) byte_used: SharedCounter,
 }
 
 impl DirectTrackingAllocatorByte {
   pub fn new(byte_used: SharedCounter) -> Self {
-    DirectTrackingAllocatorByte {
-      block_size: BYTE_BLOCK_SIZE as usize,
-      byte_used,
-    }
+    DirectTrackingAllocatorByte { byte_used }
   }
   pub fn allocator_enum(byte_used: SharedCounter) -> DirectTrackingAllocatorByte {
     DirectTrackingAllocatorByte::new(byte_used)
@@ -39,21 +35,23 @@ impl DirectTrackingAllocatorByte {
 }
 
 impl AllocatorByte for DirectTrackingAllocatorByte {
+  fn get_byte_block(&mut self) -> Vec<u8> {
+    self.byte_used.add_and_get(i64::from(BYTE_BLOCK_SIZE));
+    vec![0; BYTE_BLOCK_SIZE as usize]
+  }
+
   fn recycle_byte_blocks(&mut self, blocks: &mut [Vec<u8>], start: usize, end: usize) {
-    let delta = (end - start) as i64 * self.block_size as i64;
+    // Lucene 10.1 computes the delta as an int before widening it to long.
+    // Keep the multiplication in i64 so recycling more than 2 GiB still subtracts bytes.
+    let delta = (end - start) as i64 * i64::from(BYTE_BLOCK_SIZE);
     self.byte_used.add_and_get(-delta);
     for block in &mut blocks[start..end] {
       *block = Vec::new();
     }
   }
 
-  fn get_byte_block(&mut self) -> Vec<u8> {
-    self.byte_used.add_and_get(self.block_size as i64);
-    vec![0; self.block_size]
-  }
-
   fn get_block_size(&self) -> usize {
-    self.block_size
+    BYTE_BLOCK_SIZE as usize
   }
 }
 
@@ -105,17 +103,25 @@ impl AllocatorByte for DirectAllocatorByte {
 pub enum AllocatorByteEnum {
   DA(DirectAllocatorByte),
   DTA(DirectTrackingAllocatorByte),
+  // Keep the free list out of the inline storage of every direct ByteBlockPool.
+  RBA(Box<RecyclingByteBlockAllocator>),
 }
 impl_from_for_enum!(
     AllocatorByteEnum,
     DirectAllocatorByte=> DA,
     DirectTrackingAllocatorByte=> DTA,
 );
+impl From<RecyclingByteBlockAllocator> for AllocatorByteEnum {
+  fn from(allocator: RecyclingByteBlockAllocator) -> Self {
+    Self::RBA(Box::new(allocator))
+  }
+}
 impl AllocatorByteEnum {
   pub fn get_used(&self) -> i64 {
     match self {
       AllocatorByteEnum::DA(_da) => 0,
       AllocatorByteEnum::DTA(dta) => dta.byte_used.get(),
+      AllocatorByteEnum::RBA(rba) => rba.bytes_used(),
     }
   }
 }
@@ -124,18 +130,21 @@ impl AllocatorByte for AllocatorByteEnum {
     match self {
       AllocatorByteEnum::DA(da) => da.recycle_byte_blocks(blocks, start, end),
       AllocatorByteEnum::DTA(dta) => dta.recycle_byte_blocks(blocks, start, end),
+      AllocatorByteEnum::RBA(rba) => rba.recycle_byte_blocks(blocks, start, end),
     }
   }
   fn get_byte_block(&mut self) -> Vec<u8> {
     match self {
       AllocatorByteEnum::DA(da) => da.get_byte_block(),
       AllocatorByteEnum::DTA(dta) => dta.get_byte_block(),
+      AllocatorByteEnum::RBA(rba) => rba.get_byte_block(),
     }
   }
   fn get_block_size(&self) -> usize {
     match self {
       AllocatorByteEnum::DA(da) => da.get_block_size(),
       AllocatorByteEnum::DTA(dta) => dta.get_block_size(),
+      AllocatorByteEnum::RBA(rba) => rba.get_block_size(),
     }
   }
 }

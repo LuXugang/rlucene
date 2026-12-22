@@ -16,6 +16,7 @@
  */
 use crate::core::index::indexing_chain::IntBlockAllocator;
 use crate::core::util::error::lucene_error::{LuceneError, Result};
+use crate::core::util::recycling_int_block_allocator::RecyclingIntBlockAllocator;
 /// # Internal
 /// A pool for int blocks similar to [`ByteBlockPool`](crate::core::util::byte_block_pool::ByteBlockPool).
 pub struct IntBlockPool {
@@ -48,18 +49,21 @@ impl IntBlockPool {
   /// Creates a new [`IntBlockPool`] with the given `Allocator`.
   ///
   /// See `IntBlockPool::next_buffer()` for more details.
-  pub fn with_allocator(allocator: AllocatorIntEnum) -> Self {
+  pub fn with_allocator<A>(allocator: A) -> Self
+  where
+    A: Into<AllocatorIntEnum>,
+  {
     IntBlockPool {
       buffers: smallvec::SmallVec::new(),
       buffer_upto: None,
       int_upto: INT_BLOCK_SIZE,
       int_offset: -INT_BLOCK_SIZE,
-      allocator,
+      allocator: allocator.into(),
     }
   }
   /// Expert: Resets the pool to its initial state, while optionally reusing
   /// the first buffer. Buffers that are not reused are reclaimed by
-  /// [`AllocatorByte::recycle_byte_blocks`](crate::core::util::allocator_byte::AllocatorByte::recycle_byte_blocks).
+  /// [`AllocatorI32::recycle_int_blocks`].
   /// Buffers can be filled with zeros before recycling them. This is useful
   /// if a slice pool works on top of this int pool and relies on the
   /// buffers being filled with zeros to find the non-zero end of slices.
@@ -72,6 +76,7 @@ impl IntBlockPool {
   ///   before.
   pub fn reset(&mut self, zero_fill_buffers: bool, reuse_first: bool) {
     if let Some(buffer_upto) = self.buffer_upto {
+      // We allocated at least one buffer.
       if zero_fill_buffers {
         for i in 0..buffer_upto {
           // Fully zero fill buffers that we fully used
@@ -82,15 +87,17 @@ impl IntBlockPool {
       }
       if buffer_upto > 0 || !reuse_first {
         let offset = if reuse_first { 1 } else { 0 };
+        // Recycle all but the first buffer if it will be reused.
         self
           .allocator
-          .recycle_int_blocks(&self.buffers, offset, buffer_upto + 1);
+          .recycle_int_blocks(&mut self.buffers, offset, buffer_upto + 1);
         for _i in offset..buffer_upto + 1 {
           self.buffers.pop();
         }
       }
 
       if reuse_first {
+        // Re-use the first buffer.
         self.buffer_upto = Some(0);
         self.int_upto = 0;
         self.int_offset = 0;
@@ -108,7 +115,7 @@ impl IntBlockPool {
   pub fn next_buffer(&mut self) -> Result<()> {
     let buffer_upto = self.buffer_upto.map_or(0, |buffer_upto| buffer_upto + 1);
     if buffer_upto == self.buffers.len() {
-      self.buffers.push(self.allocator.get_byte_block());
+      self.buffers.push(self.allocator.get_int_block());
     }
     // Allocate new buffer and advance the pool to it
     self.buffer_upto = Some(buffer_upto);
@@ -132,14 +139,14 @@ impl IntBlockPool {
   }
 }
 
-/// Abstract trait for allocating and freeing byte blocks.
+/// Abstract trait for allocating and freeing int blocks.
 pub trait AllocatorI32 {
-  fn recycle_int_blocks(&mut self, blocks: &[Vec<i32>], start: usize, end: usize);
-  fn get_byte_block(&mut self) -> Vec<i32>;
+  fn recycle_int_blocks(&mut self, blocks: &mut [Vec<i32>], start: usize, end: usize);
+  fn get_int_block(&mut self) -> Vec<i32>;
   fn get_block_size(&self) -> usize;
 }
 
-/// A simple [`AllocatorByte`](crate::core::util::allocator_byte::AllocatorByte) that never recycles.  */
+/// A simple [`AllocatorI32`] that never recycles.
 pub struct DirectAllocatorI32 {
   block_size: usize,
 }
@@ -164,9 +171,9 @@ impl DirectAllocatorI32 {
 }
 
 impl AllocatorI32 for DirectAllocatorI32 {
-  fn recycle_int_blocks(&mut self, _blocks: &[Vec<i32>], _start: usize, _end: usize) {}
+  fn recycle_int_blocks(&mut self, _blocks: &mut [Vec<i32>], _start: usize, _end: usize) {}
 
-  fn get_byte_block(&mut self) -> Vec<i32> {
+  fn get_int_block(&mut self) -> Vec<i32> {
     vec![0; self.block_size]
   }
 
@@ -177,19 +184,28 @@ impl AllocatorI32 for DirectAllocatorI32 {
 pub enum AllocatorIntEnum {
   DA(DirectAllocatorI32),
   IBA(IntBlockAllocator),
+  // Keep the free list out of the inline storage of every direct IntBlockPool.
+  RIA(Box<RecyclingIntBlockAllocator>),
+}
+impl From<RecyclingIntBlockAllocator> for AllocatorIntEnum {
+  fn from(allocator: RecyclingIntBlockAllocator) -> Self {
+    Self::RIA(Box::new(allocator))
+  }
 }
 impl AllocatorI32 for AllocatorIntEnum {
-  fn recycle_int_blocks(&mut self, blocks: &[Vec<i32>], start: usize, end: usize) {
+  fn recycle_int_blocks(&mut self, blocks: &mut [Vec<i32>], start: usize, end: usize) {
     match self {
       AllocatorIntEnum::DA(da) => da.recycle_int_blocks(blocks, start, end),
       AllocatorIntEnum::IBA(iba) => iba.recycle_int_blocks(blocks, start, end),
+      AllocatorIntEnum::RIA(ria) => ria.recycle_int_blocks(blocks, start, end),
     }
   }
 
-  fn get_byte_block(&mut self) -> Vec<i32> {
+  fn get_int_block(&mut self) -> Vec<i32> {
     match self {
-      AllocatorIntEnum::DA(da) => da.get_byte_block(),
-      AllocatorIntEnum::IBA(iba) => iba.get_byte_block(),
+      AllocatorIntEnum::DA(da) => da.get_int_block(),
+      AllocatorIntEnum::IBA(iba) => iba.get_int_block(),
+      AllocatorIntEnum::RIA(ria) => ria.get_int_block(),
     }
   }
 
@@ -197,6 +213,7 @@ impl AllocatorI32 for AllocatorIntEnum {
     match self {
       AllocatorIntEnum::DA(da) => da.get_block_size(),
       AllocatorIntEnum::IBA(iba) => iba.get_block_size(),
+      AllocatorIntEnum::RIA(ria) => ria.get_block_size(),
     }
   }
 }

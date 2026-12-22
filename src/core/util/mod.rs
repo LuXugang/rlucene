@@ -101,6 +101,8 @@ pub mod quantization;
 pub mod query_builder;
 pub mod radix_selector;
 pub mod ram_usage_estimator;
+pub mod recycling_byte_block_allocator;
+pub mod recycling_int_block_allocator;
 pub mod ref_count;
 pub mod roaring_doc_id_set;
 pub mod selector;

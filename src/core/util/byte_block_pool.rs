@@ -86,13 +86,18 @@ impl ByteBlockPool {
   ///   before).
   pub fn reset(&mut self, zero_fill_buffers: bool, reuse_first: bool) {
     if let Some(buffer_upto) = self.buffer_upto {
+      // We allocated at least one buffer.
       if zero_fill_buffers {
-        for i in 0..(buffer_upto + 1) {
+        for i in 0..buffer_upto {
+          // Fully zero fill buffers that we fully used.
           self.buffers[i].fill(0);
         }
+        // Partial zero fill the final buffer.
+        self.buffers[buffer_upto][..self.byte_upto as usize].fill(0);
       }
       if buffer_upto > 0 || !reuse_first {
         let offset = if reuse_first { 1 } else { 0 };
+        // Recycle all but the first buffer if it will be reused.
         self
           .allocator
           .recycle_byte_blocks(&mut self.buffers, offset, buffer_upto + 1);
@@ -102,6 +107,7 @@ impl ByteBlockPool {
       }
 
       if reuse_first {
+        // Re-use the first buffer.
         self.buffer_upto = Some(0);
         self.byte_upto = 0;
         self.byte_offset = 0;

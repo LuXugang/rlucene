@@ -2247,27 +2247,19 @@ impl Ord for PerField {
 }
 
 pub struct IntBlockAllocator {
-  block_size: usize,
   pub byte_used: SharedCounter,
 }
 impl IntBlockAllocator {
   fn new(byte_used: SharedCounter) -> Self {
-    IntBlockAllocator {
-      block_size: INT_BLOCK_SIZE as usize,
-      byte_used,
-    }
+    IntBlockAllocator { byte_used }
   }
   pub(crate) fn allocator_enum(byte_used: SharedCounter) -> AllocatorIntEnum {
     AllocatorIntEnum::IBA(IntBlockAllocator::new(byte_used))
   }
 }
 impl AllocatorI32 for IntBlockAllocator {
-  fn recycle_int_blocks(&mut self, _blocks: &[Vec<i32>], _offset: usize, length: usize) {
-    let delta = length as i64 * (self.block_size as i64 * BitUtil::INT_BYTES as i64);
-    self.byte_used.add_and_get(-delta);
-  }
-
-  fn get_byte_block(&mut self) -> Vec<i32> {
+  // Allocate another int[] from the shared pool.
+  fn get_int_block(&mut self) -> Vec<i32> {
     let b = vec![0; INT_BLOCK_SIZE as usize];
     self
       .byte_used
@@ -2275,8 +2267,15 @@ impl AllocatorI32 for IntBlockAllocator {
     b
   }
 
+  fn recycle_int_blocks(&mut self, _blocks: &mut [Vec<i32>], _offset: usize, length: usize) {
+    // Lucene 10.1 computes the delta as an int before widening it to long.
+    // Keep the multiplication in i64 so recycling more than 2 GiB still subtracts bytes.
+    let delta = length as i64 * (INT_BLOCK_SIZE as i64 * BitUtil::INT_BYTES as i64);
+    self.byte_used.add_and_get(-delta);
+  }
+
   fn get_block_size(&self) -> usize {
-    self.block_size
+    INT_BLOCK_SIZE as usize
   }
 }
 
