@@ -14,6 +14,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+use crate::core::util::array_util::ArrayUtil;
 use crate::core::util::error::lucene_error::{LuceneError, Result};
 
 // Swap only after the comparisons have succeeded so every occupied slot
@@ -210,10 +211,11 @@ impl<T, C> PriorityQueue<T, C> {
       // We allocate 1 extra to avoid if statement in top()
       2
     } else {
-      if !(0..i32::MAX as usize).contains(&max_size) {
+      if max_size >= ArrayUtil::MAX_ARRAY_LENGTH {
+        // Throw before attempting the allocation.
         return Err(LuceneError::illegal_argument(format!(
           "maxSize must be >= 0 and < {}; got: {}",
-          i32::MAX,
+          ArrayUtil::MAX_ARRAY_LENGTH,
           max_size
         )));
       }
