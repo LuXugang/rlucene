@@ -957,6 +957,7 @@ impl Operations {
   /// - The common prefix, which can be an empty (length 0) `String` (never
   ///   `None`).
   pub fn get_common_prefix(a: &Automaton) -> Result<String> {
+    Self::check_common_prefix_input(a)?;
     let mut prefix = String::new();
     Self::visit_common_prefix(a, |label| {
       prefix.push(label);
@@ -965,14 +966,18 @@ impl Operations {
     Ok(prefix)
   }
 
-  fn visit_common_prefix(a: &Automaton, mut visit: impl FnMut(char) -> Result<()>) -> Result<()> {
+  fn check_common_prefix_input(a: &Automaton) -> Result<()> {
     if Operations::has_dead_states_from_initial(a)? {
       return Err(LuceneError::illegal_argument(
         "input automaton has dead states",
       ));
     }
+    Ok(())
+  }
 
-    if Operations::is_empty(a)? {
+  fn visit_common_prefix(a: &Automaton, mut visit: impl FnMut(char) -> Result<()>) -> Result<()> {
+    // With reachable dead states ruled out, any initial state can reach acceptance.
+    if a.get_num_states() == 0 || a.is_accept(0) {
       return Ok(());
     }
 
@@ -1037,6 +1042,11 @@ impl Operations {
   ///   (never `None`), and might possibly include a UTF-8 fragment of a full
   ///   Unicode character.
   pub fn get_common_prefix_bytes_ref(a: &Automaton) -> Result<BytesRef<Vec<u8>>> {
+    Self::check_common_prefix_input(a)?;
+    Self::common_prefix_bytes_from_live_states(a)
+  }
+
+  fn common_prefix_bytes_from_live_states(a: &Automaton) -> Result<BytesRef<Vec<u8>>> {
     let mut builder: BytesRefBuilder<Vec<u8>> = BytesRefBuilder::new();
     let mut binary = true;
     Self::visit_common_prefix(a, |label| {
@@ -1096,7 +1106,7 @@ impl Operations {
   pub fn get_common_suffix_bytes_ref(a: &Automaton) -> Result<BytesRef<Vec<u8>>> {
     let v = Operations::reverse(a)?;
     let r = Operations::remove_dead_states(&v)?;
-    let mut bytes_ref = Operations::get_common_prefix_bytes_ref(&r)?;
+    let mut bytes_ref = Self::common_prefix_bytes_from_live_states(&r)?;
     Operations::reverse_bytes(&mut bytes_ref);
     Ok(bytes_ref)
   }
