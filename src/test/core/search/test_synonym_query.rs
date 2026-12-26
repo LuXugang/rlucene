@@ -332,7 +332,7 @@ fn test_merge_impacts() -> Result<()> {
     &merged_boosted_impacts.get_impacts()?,
   )?;
 
-  // docID is > the first docIdUpTo of impacts1
+  // The document ID is above the first upper bound in `impacts1`.
   impacts2.reset(
     112,
     vec![

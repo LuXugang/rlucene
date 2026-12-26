@@ -107,11 +107,11 @@ fn test_max_size_queue() -> Result<()> {
   nn.add(2, 2.0)?;
   assert_eq!(nn.size(), 2);
   assert_eq!(nn.top_node(), 1);
-  // insertWithOverflow does not extend the queue
+  // `insert_with_overflow` does not grow the queue.
   assert!(nn.insert_with_overflow(3, 3.0)?);
   assert_eq!(nn.size(), 2);
   assert_eq!(nn.top_node(), 2);
-  // add does extend the queue beyond maxSize
+  // `add` can grow the queue past its configured maximum size.
   nn.add(4, 1.0)?;
   assert_eq!(nn.size(), 3);
 

@@ -63,14 +63,11 @@ impl EdgeTree {
     self.contains_pn_poly(x, y) > Self::FALSE
   }
 
-  /**
-   * Returns byte 0x00 if the point crosses this edge subtree an even number of times. Returns byte
-   * 0x01 if the point crosses this edge subtree an odd number of times. Returns byte 0x02 if the
-   * point is on one of the edges.
-   *
-   * See the [PNPOLY description](https://www.ecse.rpi.edu/~wrf/Research/Short_Notes/pnpoly.html)
-   * for more information.
-   */
+  /// Returns `0x00` for an even number of crossings of this edge subtree,
+  /// `0x01` for an odd number, and `0x02` if the point lies on an edge.
+  ///
+  /// See the [PNPOLY description](https://www.ecse.rpi.edu/~wrf/Research/Short_Notes/pnpoly.html)
+  /// for more information.
   // Ported from https://www.ecse.rpi.edu/~wrf/Research/Short_Notes/pnpoly.html.
   // original code under the BSD license
   // (https://www.ecse.rpi.edu/~wrf/Research/Short_Notes/pnpoly.html#License%20to%20Use)

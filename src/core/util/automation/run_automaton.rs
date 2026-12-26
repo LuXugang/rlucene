@@ -146,8 +146,7 @@ impl RunAutomaton {
     self.tables.accept.get(state as usize)
   }
 
-  /// Returns array of codepoint class interval start points. The array should
-  /// not be modified by the caller.
+  /// Returns a shared slice of the starting code points of the character-class intervals.
   pub fn char_intervals(&self) -> &[i32] {
     self.tables.points.as_ref()
   }

@@ -66,7 +66,7 @@ type CacheDirectory = ByteBuffersDirectory<SingleInstanceLockFactory>;
 /// exceeds `max_cached_mb`. At that point, writes are not cached until the net
 /// cached bytes falls below the limit.
 ///
-/// @lucene.experimental
+/// This API is experimental.
 pub struct NRTCachingDirectory<D> {
   closed: AtomicBool,
 

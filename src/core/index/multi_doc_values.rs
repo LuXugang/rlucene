@@ -458,7 +458,7 @@ where
       Some(i) => i,
     };
 
-    // delegate to leaf-level advanceExact()
+    // Delegate to the leaf's `advance_exact`.
     let exists = self.values[idx].advance_exact(target_doc_id - self.current_doc_start)?;
 
     Ok(exists)

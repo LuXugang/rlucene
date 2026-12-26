@@ -40,15 +40,11 @@ pub struct TokenBase {
 pub fn new() -> Result<CharTermAttributeImpl<PackedTokenAttributeImpl>> {
   PackedTokenAttributeImpl::new()
 }
-/// Constructs a [`TokenBase`] with the given term text, start and end offsets. The type defaults to
-/// "word." **NOTE:** for better indexing speed you should instead use the `char[] termBuffer`
-/// methods to set the term text.
+/// Constructs a [`Token`] with the given term text and offsets. The type defaults to `"word"`.
 ///
-/// # Parameters
-///
-/// - `text` - term text
-/// - `start` - start offset in the source text
-/// - `end` - end offset in the source text
+/// `start` and `end` are offsets in the source text. For faster indexing, write the term text
+/// through [`CharTermAttribute::buffer_mut`] and record its length with
+/// [`CharTermAttribute::set_length`].
 pub fn with_range(
   text: Option<&str>,
   start: i32,
@@ -59,7 +55,7 @@ pub fn with_range(
   base.sub.set_offset(start, end)?;
   Ok(base)
 }
-/// Constructs a [`TokenBase`] with the given term text, position increment, start and end offsets.
+/// Constructs a [`Token`] with the given term text, position increment, and offsets.
 pub fn with_pos_inc(
   text: &str,
   pos_inc: i32,

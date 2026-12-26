@@ -92,7 +92,7 @@ impl Lucene99HnswScalarQuantizedVectorsFormat {
   ///   `true`, pairs of (4 bit quantized) dimensions are packed into a single byte. This must be
   ///   `false` when bits=7. This provides a trade-off of 50% reduction in hot vector memory usage
   ///   during searching, at some decode speed penalty.
-  /// - `confidence_interval`: the confidenceInterval for scalar quantizing the vectors, when `None`
+  /// - `confidence_interval`: the confidence interval for scalar quantizing the vectors, when `None`
   ///   it is calculated based on the vector field dimensions. When `0`, the quantiles are
   ///   dynamically determined by sampling many confidence intervals and determining the most
   ///   accurate pair.

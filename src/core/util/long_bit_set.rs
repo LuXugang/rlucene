@@ -70,7 +70,7 @@ impl LongBitSet {
     }
   }
   /// Creates a new [`LongBitSet`]. The internally allocated `[i64]` will be
-  /// exactly the size needed to accommodate the `numBits` specified.
+  /// exactly the size needed to accommodate `num_bits` bits.
   ///
   /// # Arguments
   /// * `num_bits` - the number of bits needed
@@ -117,13 +117,9 @@ impl LongBitSet {
     debug_assert!(bit_set.verify_ghost_bits_clear());
     bit_set
   }
-  /**
-   * Checks if the bits past numBits are clear. Some methods rely on this
-   * implicit assumption: search for "Depends on the ghost bits being
-   * clear!"
-   *
-   * return true if the bits past numBits are clear.
-   */
+  /// Returns `true` if the bits past `num_bits` are clear. Some methods
+  /// rely on this invariant and are marked with
+  /// "Depends on the ghost bits being clear!".
   fn verify_ghost_bits_clear(&self) -> bool {
     for &word in &self.bits[self.num_words..] {
       if word != 0 {
@@ -150,8 +146,8 @@ impl LongBitSet {
 
   /// Returns number of set bits.
   ///
-  /// NOTE: this visits every long in the backing bits array,
-  /// and the result is not internally cached!
+  /// This visits every 64-bit word used by the bit set and does not cache
+  /// the result.
   ///
   /// This relies on ghost bits being clear.
   pub fn cardinality(&self) -> usize {

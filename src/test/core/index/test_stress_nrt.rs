@@ -617,7 +617,7 @@ impl TestStressNRT {
               } else {
                 let id = thread_rand.random_range(0..ndocs);
 
-                // set the lastId before we actually change it sometimes to try and
+                // set the last_id before we actually change it sometimes to try and
                 // uncover more race conditions between writing and reading
                 let before = thread_rand.random_bool(0.5);
                 if before {

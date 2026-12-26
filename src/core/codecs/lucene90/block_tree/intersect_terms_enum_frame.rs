@@ -83,7 +83,7 @@ where
     I: IndexInput,
     P: PostingsReaderBase<TermState = S>,
   {
-    // newTermState()
+    // `new_term_state`
     let mut term_state = fr
       .parent
       .as_ref()

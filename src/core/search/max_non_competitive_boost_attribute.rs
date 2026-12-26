@@ -27,7 +27,7 @@ use crate::core::util::attribute::Attribute;
 /// [`MultiTermQuery::get_terms_enum`](crate::core::search::multi_term_query::MultiTermQuery::get_terms_enum)
 /// call. Top-terms rewrite implementations use it to publish the current non-competitive boost.
 ///
-/// @lucene.internal
+/// This API is for internal use.
 pub trait MaxNonCompetitiveBoostAttribute: Attribute {
   /// This is the maximum boost that would not be competitive.
   fn set_max_non_competitive_boost(&mut self, max_non_competitive_boost: f32);

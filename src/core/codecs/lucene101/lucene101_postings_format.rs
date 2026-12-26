@@ -46,7 +46,7 @@ use crate::core::util::io_utils::IOUtils;
 ///   In packed blocks, integers are encoded with the same bit width ([`PackedInts` packed format]): the block
 ///   size (i.e. number of integers inside block) is fixed (currently 128). Additionally blocks that are all
 ///   the same value are encoded in an optimized way.
-///   In VInt blocks, integers are encoded as [`DataOutput::writeVInt` VInt]: the block size is variable.
+///   In VInt blocks, integers are encoded as [VInt](crate::core::store::data_output::DataOutput::write_vint): the block size is variable.
 ///
 /// - **Block structure**:
 ///   When the postings are long enough, [`Lucene101PostingsFormat`] will try to encode most integer data as a
@@ -177,7 +177,7 @@ use crate::core::util::io_utils::IOUtils;
 ///
 /// - On skip data, DocDelta is the delta between the last doc of the previous block—or -1 if there is no previous block—and the last doc of this block. This helps know by how much the doc ID should be incremented in case the block gets skipped.
 ///
-/// - Skip0Length is the length of skip data at level 0. Encoding it is useful when skip data is never needed to quickly skip over skip data, e.g. if only using `nextDoc()`. It is also used when only the first fields of skip data are needed, in order to skip over remaining fields without reading them.
+/// - Skip0Length is the length of skip data at level 0. Encoding it is useful when skip data is never needed to quickly skip over skip data, e.g. if only using `next_doc()`. It is also used when only the first fields of skip data are needed, in order to skip over remaining fields without reading them.
 ///
 /// - ImpactLength and Impacts are only stored if frequencies are indexed.
 ///
@@ -408,26 +408,22 @@ pub struct IntBlockTermState {
   /// [`PAY_EXTENSION`](Lucene101PostingsFormat::PAY_EXTENSION) file
   pub pay_start_fp: i64,
 
-  /**
-   * file offset for the last position in the last block, if there are
-   * more than [`BLOCK_SIZE`](crate::core::codecs::lucene101) positions;
-   * otherwise -1
-   *
-   * One might think to use total term frequency to track how many
-   * positions are left to read as we decode the blocks, and decode
-   * the last block differently when num_left_positions < BLOCK_SIZE.
-   * Unfortunately this won't work since the tracking will be messed up
-   * when we skip blocks as the skipper will only tell us new
-   * position offset (start of block) and number of positions to skip
-   * for that block, without telling us how many positions it has
-   * skipped.
-   */
+  /// file offset for the last position in the last block, if there are
+  /// more than [`Lucene101PostingsFormat::BLOCK_SIZE`] positions;
+  /// otherwise -1
+  ///
+  /// One might think to use total term frequency to track how many
+  /// positions are left to read as we decode the blocks, and decode
+  /// the last block differently when num_left_positions < BLOCK_SIZE.
+  /// Unfortunately this won't work since the tracking will be messed up
+  /// when we skip blocks as the skipper will only tell us new
+  /// position offset (start of block) and number of positions to skip
+  /// for that block, without telling us how many positions it has
+  /// skipped.
   pub last_pos_block_offset: i64,
 
-  /**
-   * docid when there is a single pulsed posting, otherwise -1. freq is
-   * always implicitly totalTermFreq in this case.
-   */
+  /// docid when there is a single pulsed posting, otherwise -1. freq is
+  /// always implicitly totalTermFreq in this case.
   pub singleton_doc_id: i32,
 
   /// Base block term state
@@ -457,7 +453,8 @@ impl Display for IntBlockTermState {
   }
 }
 
-// Borrow the Java BlockTermState superclass without changing state ownership.
+// Borrow the embedded `BlockTermState`, corresponding to the Java superclass,
+// without changing state ownership.
 impl AsRef<BlockTermState> for IntBlockTermState {
   fn as_ref(&self) -> &BlockTermState {
     &self.base

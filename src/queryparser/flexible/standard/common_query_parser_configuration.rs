@@ -80,7 +80,7 @@ pub trait CommonQueryParserConfiguration {
   /// Set locale used by date range parsing.
   fn set_locale(&mut self, locale: Locale);
 
-  /// Returns current locale, allowing access by subclasses.
+  /// Returns the configured locale, if present.
   fn get_locale(&self) -> Option<&Locale>;
 
   fn set_time_zone(&mut self, time_zone: TimeZone);

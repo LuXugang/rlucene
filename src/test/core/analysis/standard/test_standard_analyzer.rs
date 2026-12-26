@@ -918,7 +918,7 @@ fn test_max_token_length_default() -> Result<()> {
 
   // exact max length:
   let b_string = "b".repeat(DEFAULT_MAX_TOKEN_LENGTH);
-  // first bString is exact max default length; next one is 1 too long
+  // The first `b_string` has the default maximum length. The next token is one character longer.
   let input = format!("x {b_string} {b_string}b");
   let expected = ["x", b_string.as_str(), b_string.as_str(), "b"];
   let mut random = random();

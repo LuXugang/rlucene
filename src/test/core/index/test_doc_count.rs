@@ -36,7 +36,7 @@ use crate::test_framework::core::util::test_util::TestUtil;
 use rand::Rng;
 use std::collections::HashMap;
 
-/// Tests the Terms.docCount statistic
+/// Tests the `Terms::get_doc_count` statistic.
 #[allow(dead_code)] // for quick search
 pub struct TestDocCount;
 #[test]

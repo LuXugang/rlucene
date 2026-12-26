@@ -41,7 +41,7 @@ use crate::core::util::packed::abstract_block_packed_writer::{
 /// - `Token`: A single byte, where the first 7 bits are the number of bits per
 ///   value (`bits_per_value`). If the 8th bit is 1, then `MinValue` is `0`,
 ///   otherwise `MinValue` needs to be decoded.
-/// - `MinValue`: A ZigZag-encoded variable-length long whose value is added to
+/// - `MinValue`: A ZigZag-encoded variable-length 64-bit integer added to
 ///   every integer in the block to restore the original values.
 /// - `Ints`: If `bits_per_value` is `0`, then all integers are equal to
 ///   `MinValue`. Otherwise: `BlockSize` integers are stored as packed integers

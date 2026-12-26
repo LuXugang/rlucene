@@ -1053,7 +1053,7 @@ pub trait BaseIndexFileFormatTestCase: Sized {
     IOUtils::use_or_suppress_result(close_result, dir.close())
   }
 
-  /// Tests error handling on write and openInput/createOutput.
+  /// Tests error handling on write and `open_input`/`create_output`.
   fn test_random_exceptions<R>(&self, random: &mut R) -> Result<()>
   where
     R: Rng + ?Sized,
@@ -1081,7 +1081,7 @@ pub trait BaseIndexFileFormatTestCase: Sized {
       let mut allow_already_closed = false;
       let mut field_to_type = HashMap::new();
       for i in 0..num_docs {
-        // Turn on errors for openInput/createOutput.
+        // Turn on errors for open_input/create_output.
         dir.set_random_io_exception_rate_on_open(0.02);
 
         let mut document = Document::new();
@@ -1132,7 +1132,7 @@ pub trait BaseIndexFileFormatTestCase: Sized {
               Err(error) => Err(error),
             }
           } else {
-            // Disable errors on openInput until the next iteration, or slowExists can trip a
+            // Disable errors on open_input until the next iteration, or slowExists can trip a
             // scarier assertion.
             dir.set_random_io_exception_rate_on_open(0.0);
             writer.commit().map(|_| ())
@@ -1228,7 +1228,7 @@ pub trait BaseIndexFileFormatTestCase: Sized {
     DirectoryReaderEnum::new(reader, self.should_test_merge_instance())
   }
 
-  /// Best-effort verification that opening a reader and calling checkIntegrity reads all bytes of
+  /// Best-effort verification that opening a reader and calling `check_integrity` reads all bytes of
   /// all files.
   fn test_check_integrity_reads_all_bytes<R>(&self, random: &mut R) -> Result<()>
   where

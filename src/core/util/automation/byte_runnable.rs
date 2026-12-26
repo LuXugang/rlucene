@@ -16,7 +16,7 @@
  */
 use crate::core::util::error::lucene_error::Result;
 
-/// A runnable automaton accepting byte array as input
+/// A runnable automaton that accepts byte slices as input.
 pub trait ByteRunnable {
   /// Returns the state obtained by reading the given byte from the given
   /// state.
@@ -48,7 +48,7 @@ pub trait ByteRunnable {
   /// Number of states.
   fn get_size(&self) -> usize;
 
-  /// Returns true if the given byte array is accepted by this automaton.
+  /// Returns `true` if the automaton accepts the selected range of the byte slice.
   ///
   /// # Parameters
   /// - `s`: input byte slice

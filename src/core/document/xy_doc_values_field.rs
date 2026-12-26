@@ -123,7 +123,7 @@ impl XYDocValuesField {
     Ok(())
   }
 
-  /// Checks field information and returns an error if it is definitely not an [`XYDocValuesField`](crate::core::document::xy_doc_values_field::XYDocValuesField).
+  /// Checks field information and returns an error if it is definitely not an [`XYDocValuesField`].
   pub(crate) fn check_compatible(field_info: &FieldInfo) -> Result<()> {
     if *field_info.get_doc_values_type() != DocValuesType::None
       && field_info.get_doc_values_type() != TYPE.doc_values_type()

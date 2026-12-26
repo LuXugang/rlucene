@@ -25,9 +25,9 @@ use crate::impl_from_for_enum;
 use std::cmp::Ordering;
 use std::fmt::{self, Display, Formatter};
 
-/// Base class for all mutable values.
+/// Common behavior of mutable values.
 ///
-/// For concrete values, Rust enforces Java's class check at compile time.
+/// The `Self` parameters restrict concrete comparisons to values of the same type.
 pub trait MutableValue: Sized + Display + HashCode + PartialEq {
   type Object;
 
@@ -128,7 +128,7 @@ impl MutableValue for MutableValueEnum {
       (Self::Long(a), Self::Long(b)) => a.compare_same_type(b),
       (Self::Str(a), Self::Str(b)) => a.compare_same_type(b),
       // Java compares different classes by identity hash, then by class name.
-      // Rust has no Class object, so use the class names directly.
+      // Compare the corresponding Java class names directly for distinct variants.
       _ => {
         let class_name = |value: &Self| match value {
           Self::Double(_) => "MutableValueDouble",

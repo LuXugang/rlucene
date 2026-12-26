@@ -20,7 +20,7 @@ use crate::core::util::{Counter, SharedCounter, new_counter};
 use std::mem;
 use std::sync::Arc;
 
-/// An [`AllocatorI32`] that buffers unused int blocks and reuses them in subsequent
+/// An [`AllocatorI32`] that buffers unused `i32` blocks and reuses them in subsequent
 /// calls to [`get_int_block`](AllocatorI32::get_int_block).
 ///
 /// Allocation and recycling require exclusive access to the allocator.
@@ -30,7 +30,8 @@ use std::sync::Arc;
 #[derive(Debug)]
 pub struct RecyclingIntBlockAllocator {
   block_size: usize,
-  // The length is Java's freeBlocks. The reserved capacity covers the entire buffer limit.
+  // The vector length corresponds to Java's `freeBlocks` count.
+  // The reserved capacity covers the entire buffer limit.
   free_byte_blocks: Vec<Vec<i32>>,
   max_buffered_blocks: usize,
   bytes_used: SharedCounter,
@@ -119,12 +120,12 @@ impl RecyclingIntBlockAllocator {
     self.bytes_used.get()
   }
 
-  /// Returns the maximum number of buffered int blocks.
+  /// Returns the maximum number of buffered `i32` blocks.
   pub fn max_buffered_blocks(&self) -> usize {
     self.max_buffered_blocks
   }
 
-  /// Removes up to `num` int blocks from the buffer and returns the number actually removed.
+  /// Removes up to `num` blocks from the buffer and returns how many were removed.
   pub fn free_blocks(&mut self, num: usize) -> usize {
     let free_blocks = self.free_byte_blocks.len();
     let (stop, count) = if num > free_blocks {

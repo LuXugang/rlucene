@@ -564,7 +564,7 @@ impl Operations {
     b.create_state();
 
     // All frozen sets belong to this determinization. State ordinals index their ranges;
-    // the second field links distinct sets with the same long hash code.
+    // the second field links distinct sets with the same 64-bit hash code.
     let mut state_values = vec![0];
     let mut state_sets: Vec<(std::ops::Range<usize>, Option<i32>)> = vec![(0..1, None)];
     let mut worklist = VecDeque::new();

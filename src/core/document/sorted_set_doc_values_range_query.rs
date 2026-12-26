@@ -684,7 +684,7 @@ where
       if ord < self.min_ord {
         continue;
       }
-      // Values are sorted, so the first ord that is >= minOrd is our best
+      // Values are sorted, so the first ord that is >= min_ord is our best
       // candidate
       return Ok(ord <= self.max_ord);
     }

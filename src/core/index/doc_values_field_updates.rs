@@ -570,11 +570,11 @@ where
   D: DocValuesFieldUpdatesBase,
 {
   fn compare(&mut self, i: usize, j: usize) -> Result<i32> {
-    // increasing docID order:
-    // NOTE: we can have ties here, when the same docID was updated in the
+    // increasing doc ID order:
+    // NOTE: we can have ties here, when the same doc ID was updated in the
     // same segment, in which case we rely on sort being
     // stable and preserving the original order so the last update to that
-    // docID wins
+    // doc ID wins
     let cmp = (self.docs.get(i)? >> 1).cmp(&(self.docs.get(j)? >> 1));
 
     if cmp == std::cmp::Ordering::Equal {
@@ -635,7 +635,7 @@ pub trait DocValuesFieldIterator: DocValuesIterator {
   /// binary value iterator.
   fn binary_value(&self) -> Result<BytesRef<&[u8]>>;
 
-  /// Returns the delGen for this packet.
+  /// Returns the delete generation for this packet.
   fn del_gen(&self) -> Result<i64>;
 
   /// Returns true if this document has a value.
@@ -904,7 +904,7 @@ where
     if cmp == std::cmp::Ordering::Equal {
       // If doc_id is equal, sort by larger del_gen
       cmp = b.del_gen()?.cmp(&a.del_gen()?);
-      // delGen values are unique across sub-iterators, so cmp should
+      // delete generation values are unique across sub-iterators, so cmp should
       // never be equal
       debug_assert_ne!(cmp, std::cmp::Ordering::Equal);
     }

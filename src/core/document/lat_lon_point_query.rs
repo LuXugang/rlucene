@@ -34,8 +34,8 @@ use crate::core::util::error::lucene_error::LuceneError;
 use crate::core::util::error::lucene_error::Result;
 use crate::core::util::numeric_utils::NumericUtils;
 use std::sync::{Arc, OnceLock};
-/// Finds all previously indexed geo points that comply the given [`QueryRelation`] with the
-/// specified array of [`LatLonGeometry`].
+/// Finds indexed geo points that satisfy the given [`QueryRelation`] for the
+/// specified geometries ([`LatLonGeometryEnum`]).
 ///
 /// The field must be indexed using one or more LatLonPoint added per document.
 pub type LatLonPointQuery = SpatialQuery<LatLonGeometryEnum, LatLonPointSpatial>;

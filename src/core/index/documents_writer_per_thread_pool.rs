@@ -82,9 +82,9 @@ where
   }
 
   pub(crate) fn lock_new_writers(&self) {
-    // this is similar to a semaphore - we need to acquire all permits ie. takenWriterPermits must
+    // this is similar to a semaphore - we need to acquire all permits ie. taken_writer_permits must
     // be == 0
-    // any call to lockNewWriters() must be followed by unlockNewWriters() otherwise we will
+    // A call to `lock_new_writers` must be followed by `unlock_new_writers` or we will
     // deadlock at some
     // point
     let mut inner = self.inner.lock();
@@ -169,8 +169,8 @@ where
     if let Some(dwpt) = self.free_list.lock_and_poll() {
       return Ok(dwpt);
     }
-    // newWriter() adds the DWPT to the `dwpts` set as a side-effect. However it is not added to
-    // `freeList` at this point, it will be added later on once DocumentsWriter has indexed a
+    // `new_writer` adds the DWPT to `dwpts`. It enters `free_list` only after
+    // `DocumentsWriter` has indexed a
     // document into this DWPT and then gives it back to the pool by calling
     // `marks_as_free_and_unlock`.
     self.new_writer(writer, delete_queue_supplier)

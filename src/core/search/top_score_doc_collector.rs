@@ -38,8 +38,8 @@ use std::sync::Arc;
 /// A [`Collector`] implementation that collects the top-scoring hits,
 /// returning them as a [`TopDocs`].
 ///
-/// This is used by [`IndexSearcher`](crate::core::search::index_searcher::IndexSearcher) to implement [`TopDocs`]-based search.
-/// Hits are sorted by score descending and then (when the scores are tied) docID ascending.
+/// This is used by [`IndexSearcher`] to implement [`TopDocs`]-based search.
+/// Hits are sorted by descending score and then by ascending document ID.
 /// When you create an instance of this collector you should know in advance whether
 /// documents are going to be collected in doc ID order or not.
 ///
@@ -248,7 +248,7 @@ impl<'a, const CHECK_AFTER: bool> TopScoreDocLeafCollector<'a, CHECK_AFTER> {
       && let Some(pq_top) = self.base.base.pq.top()
     {
       // since we tie-break on doc id and collect in doc id order, we can require the next float
-      // pqTop is always present since TopScoreDocCollector fills the priority queue with sentinel
+      // The queue top is always present since `TopScoreDocCollector` fills the queue with sentinel
       // values if the top element is a sentinel value, its score will be -Infty and the below
       // logic is still valid
       let local_min_score = pq_top.score.next_up();
@@ -306,7 +306,7 @@ impl<const CHECK_AFTER: bool> LeafCollector for TopScoreDocLeafCollector<'_, CHE
     {
       // hit was collected on a previous page
       if self.base.base.total_hits_relation == Relation::EqualTo {
-        // we just reached totalHitsThreshold, we can start setting the min
+        // We just reached `total_hits_threshold` and can start setting the minimum
         // competitive score now
         self.update_min_competitive_score(scorer)?;
       }
@@ -322,7 +322,7 @@ impl<const CHECK_AFTER: bool> LeafCollector for TopScoreDocLeafCollector<'_, CHE
             self.update_min_competitive_score(scorer)?;
           }
           // Since docs are returned in-order (i.e., increasing doc Id), a document
-          // with equal score to pqTop.score cannot compete since HitQueue favors
+          // with score equal to `pq_top.score` cannot compete because the hit queue favors
           // documents with lower doc Ids. Therefore reject those docs too.
         } else {
           self.collect_competitive_hit(scorer, doc, score)?;

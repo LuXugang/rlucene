@@ -48,7 +48,7 @@ where
 pub(crate) static NO_OUTPUT_INFO_STREAM: LazyLock<InfoStreamMT> =
   LazyLock::new(|| Arc::new(InfoStreamEnum::NoOutput(NoOutput)));
 
-/// A global, thread-safe reference to the default [`InfoStream`](crate::core::util::info_stream::InfoStream).
+/// A global, thread-safe reference to the default [`InfoStream`].
 static DEFAULT_INFO_STREAM: LazyLock<RwLock<InfoStreamMT>> =
   LazyLock::new(|| RwLock::new(Arc::clone(&NO_OUTPUT_INFO_STREAM)));
 

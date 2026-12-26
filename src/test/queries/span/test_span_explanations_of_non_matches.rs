@@ -28,7 +28,7 @@ use crate::test_framework::core::util::lucene_test_case::random;
 use rand::Rng;
 use std::sync::LazyLock;
 
-/// TestSpanExplanations subclass that verifies non-matches.
+/// Span explanation fixture that verifies non-matches.
 struct TestSpanExplanationsOfNonMatches;
 
 static CONTEXT: LazyLock<BaseExplanationTestContext> = LazyLock::new(|| {
@@ -37,7 +37,7 @@ static CONTEXT: LazyLock<BaseExplanationTestContext> = LazyLock::new(|| {
 });
 
 impl BaseExplanationTestCase for TestSpanExplanationsOfNonMatches {
-  /// Overrides the superclass to ignore matches and focus on non-matches.
+  /// Checks explanations for non-matches.
   ///
   /// See [`CheckHits::check_no_match_explanations`].
   fn q_test<R, Q>(

@@ -126,7 +126,7 @@ impl ThreadedIndexingAndSearchingTestCase for TestNRTThreads {
   ) -> Result<()> {
     // Force writer to do reader pooling, always, so that
     // all merged segments, even for merges before
-    // doSearching is called, are warmed:
+    // do_searching is called, are warmed:
     directory_reader::open_from_writer(&self.state.writer())?.close()
   }
 

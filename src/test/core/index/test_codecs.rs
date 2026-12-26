@@ -1037,7 +1037,7 @@ fn write(
 #[test]
 fn test_docs_only_freq() -> Result<()> {
   // tests that when fields are indexed with DOCS_ONLY, the Codec
-  // returns 1 in docsEnum.freq()
+  // returns 1 in docs_enum.freq()
   let mut random = random();
   let dir = new_directory_shared(&mut random)?;
   let mock = MockAnalyzer::new(&mut random);

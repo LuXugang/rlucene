@@ -55,7 +55,7 @@ use std::sync::Arc;
 ///
 /// Use [`from_long_field`] or [`from_int_field`] for numeric doc values fields
 /// with the corresponding encoding.
-/// For float or double fields, use [`DoubleValuesSource::to_long_values_source`] on the field source.
+/// For `f32` or `f64` fields, use [`DoubleValuesSource::to_long_values_source`] on the field source.
 pub trait LongValuesSource: Clone + Display {
   type Values<LR: LeafReader>: LongValues;
 
@@ -87,7 +87,7 @@ pub trait LongValuesSource: Clone + Display {
     LongValuesSortField::new(self.clone().into(), reverse).map(Into::into)
   }
 
-  /// Converts this source to a double source by casting its long values to doubles.
+  /// Converts this source to a double values source by casting its `i64` values to `f64`.
   fn to_double_values_source(&self) -> DoubleLongValuesSource<Self> {
     DoubleLongValuesSource {
       inner: self.clone(),
@@ -146,7 +146,7 @@ impl<V: LongValues> DoubleValues for DoubleLongValues<V> {
 }
 
 // Once a leaf is opened these are the same cursors used by
-// DoubleValuesSource.fromLongField and DoubleValuesSource.constant.
+// `double_values_source::from_long_field` and `double_values_source::constant`.
 impl<N> DoubleLongValues<NumericDocValuesWithEmpty<N>> {
   pub(crate) fn into_present(self) -> Option<FieldDoubleValues<N, LongToDoubleDecoder>> {
     FieldDoubleValues::new(self.values, LongToDoubleDecoder).into_present()
@@ -192,7 +192,7 @@ pub fn constant(value: i64) -> ConstantLongValuesSource {
   ConstantLongValuesSource { value }
 }
 
-/// A long values source that always returns a constant value.
+/// A source that always returns the same `i64` value.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct ConstantLongValuesSource {
   value: i64,
@@ -428,7 +428,7 @@ impl SortFiledBase for LongValuesSortField {
       },
       LongValuesSourceEnum::Double(LongDoubleValuesSource { inner })
       | LongValuesSourceEnum::SortableDouble(SortableLongDoubleValuesSource { inner }) => {
-        // Both conversions rewrite to toLongValuesSource in Lucene 10.1.
+        // Both conversions rewrite to Java Lucene 10.1's `toLongValuesSource`.
         match inner.rewrite(searcher)? {
           RewrittenDoubleValuesSource::NoCacheConstant(source) => {
             Self::new(source.to_long_values_source().into(), reverse)?

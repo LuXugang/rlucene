@@ -135,7 +135,7 @@ fn test_payloads_pos0() -> Result<()> {
   assert!(saw_zero);
   assert_eq!(8, count);
 
-  // println!("\ngetSpans test");
+  // println!("\nget_spans test");
   let mut spans = snq
     .create_weight(&searcher, &ScoreMode::CompleteNoScores, 1.0)?
     .get_spans(&searcher.get_leaf_contexts()?[0], Postings::Positions)?

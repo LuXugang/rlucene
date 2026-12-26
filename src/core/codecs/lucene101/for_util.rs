@@ -393,7 +393,7 @@ impl ForUtil {
 
     Ok(())
   }
-  /// Number of bytes required to encode 128 integers of `bitsPerValue` bits
+  /// Number of bytes required to encode 128 integers of `bits_per_value` bits
   /// per value.
   pub(crate) fn num_bytes(bits_per_value: i32) -> i32 {
     bits_per_value << (Self::BLOCK_SIZE_LOG2 - 3)

@@ -63,10 +63,7 @@ macro_rules! for_each_similarity {
   }};
 }
 
-/**
- * because of stupid things like querynorm, it's possible we computeStats on a field that doesnt
- * exist at all test this against a totally empty index, to make sure sims handle it
- */
+/// Tests that similarities handle statistics for a field absent from an empty index.
 #[test]
 fn test_empty_index() -> Result<()> {
   let mut random = random();
@@ -93,7 +90,7 @@ fn test_empty_index() -> Result<()> {
   Ok(())
 }
 
-/** similar to the above, but ORs the query with a real field */
+/// Combines the query for a missing field with a query for a present field.
 #[test]
 fn test_empty_field() -> Result<()> {
   let mut random = random();
@@ -127,9 +124,7 @@ fn test_empty_field() -> Result<()> {
   Ok(())
 }
 
-/**
- * similar to the above, however the field exists, but we query with a term that doesnt exist too
- */
+/// Tests a query for a missing term in an existing field.
 #[test]
 fn test_empty_term() -> Result<()> {
   let mut random = random();
@@ -163,7 +158,7 @@ fn test_empty_term() -> Result<()> {
   Ok(())
 }
 
-/** make sure we can retrieve when norms are disabled */
+/// Tests retrieval with norms disabled.
 #[test]
 fn test_no_norms() -> Result<()> {
   let mut random = random();
@@ -199,7 +194,7 @@ fn test_no_norms() -> Result<()> {
   Ok(())
 }
 
-/** make sure scores are not skewed by docs not containing the field */
+/// Tests that documents without the field do not skew scores.
 #[test]
 fn test_no_field_skew() -> Result<()> {
   let mut random = random();
@@ -268,7 +263,7 @@ fn test_no_field_skew() -> Result<()> {
   Ok(())
 }
 
-/** make sure all sims work if TF is omitted */
+/// Tests scoring when term frequencies are omitted.
 #[test]
 fn test_omit_tf() -> Result<()> {
   let mut random = random();
@@ -304,7 +299,7 @@ fn test_omit_tf() -> Result<()> {
   Ok(())
 }
 
-/** make sure all sims work if TF and norms is omitted */
+/// Tests scoring when term frequencies and norms are omitted.
 #[test]
 fn test_omit_tf_and_norms() -> Result<()> {
   let mut random = random();

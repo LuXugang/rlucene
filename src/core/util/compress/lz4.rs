@@ -115,7 +115,7 @@ impl LZ4 {
   pub const MEMORY_USAGE: i32 = 14;
   pub const MIN_MATCH: i32 = 4; // minimum length of a match
   pub const LAST_LITERALS: i32 = 5; // the last 5 bytes must be encoded as literals
-  pub const HASH_LOG_HC: i32 = 15; // log size of the dictionary for compressHC
+  pub const HASH_LOG_HC: i32 = 15; // Log₂ of the high-compression hash table size.
   pub const HASH_TABLE_SIZE_HC: i32 = 1 << LZ4::HASH_LOG_HC;
 
   fn hash(i: i32, hash_bits: i32) -> usize {
@@ -358,11 +358,10 @@ impl LZ4 {
   {
     Self::compress_with_dictionary(bytes, off, 0, len, out, ht)
   }
-  /// Compress `[dictOff+dictLen:dictOff+dictLen+len]` into `out` using at
-  /// most 16kB of memory. `[dictOff:dictOff+dictLen]` will be used as a
-  /// dictionary. `dictLen` must not be greater than `MAX_DISTANCE 64kB`,
-  /// the maximum window size. `ht` shouldn't be shared across threads but
-  /// can safely be reused.
+  /// Compresses `len` bytes after the dictionary into `out` using at most
+  /// 16 KiB of memory. The dictionary is `&bytes[dict_off..dict_off + dict_len]`.
+  /// Its length may be at most [`Self::MAX_DISTANCE`] (64 KiB).
+  /// The caller may reuse `ht` across calls.
   pub fn compress_with_dictionary<DO>(
     bytes: &[u8],
     dict_off: i32,
@@ -710,7 +709,7 @@ impl HashTable for FastCompressionHashTable {
         Some(TableEnum::Table16(Table16::new(1 << self.hash_log)))
       };
     } else {
-      // Avoid calling hashTable.clear(), this makes it costly to compress
+      // Avoid clearing the hash table, which makes it costly to compress
       // many short sequences otherwise.
       // Instead, get() checks that references are less than the current
       // offset.
@@ -805,9 +804,8 @@ impl HashTable for HighCompressionHashTable {
   fn reset(&mut self, off: i32, len: i32) {
     if self.end - self.base < self.chain_table.len() as i32 {
       // The last call to compress was done on less than 64kB, let's not
-      // reset the hashTable and only reset the relevant parts
-      // of the chainTable. This helps avoid slowing down
-      // calling compress() many times on short inputs.
+      // reset the hash table. Reset only the relevant part of the chain table
+      // to keep repeated compression of short inputs fast.
       let start_offset = (self.base & Self::MASK) as usize;
       let end_offset = if self.end == 0 {
         0

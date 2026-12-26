@@ -193,7 +193,7 @@ fn test_repetitive_increasing_sloppiness3() -> Result<()> {
   Ok(())
 }
 
-/** same as the above with posincr */
+/// Repeats the preceding scenario with position increments.
 #[test]
 fn test_repetitive_increasing_sloppiness3_with_holes() -> Result<()> {
   let mut random = random();

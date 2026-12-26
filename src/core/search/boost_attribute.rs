@@ -26,7 +26,7 @@ use crate::core::util::attribute::Attribute;
 /// **Please note:** This attribute is intended to be added only by the [`TermsEnum`](crate::core::index::terms_enum::TermsEnum)
 /// to itself when created and consumed by the [`RewriteMethod`](crate::core::search::multi_term_query::RewriteMethod).
 ///
-/// @lucene.internal
+/// This API is for internal use.
 pub trait BoostAttribute: Attribute {
   #[cfg(any(test, debug_assertions))]
   const ATTRIBUTE_NAME: &'static str = NAME;

@@ -79,7 +79,8 @@ impl FunctionValues for DoubleConstValues {
   type Object = f64;
   type RangeScorer = ValueSourceScorer<Self, DoubleRange>;
 
-  // DoubleDocValues narrows doubleVal through int, whereas intVal below casts the cached long.
+  // `DoubleDocValues` narrows `double_val` through `i32` here.
+  // `int_val` below casts the cached `i64`.
   fn byte_val(&mut self, doc: i32) -> Result<i8> {
     Ok(self.double_val(doc)? as i32 as i8)
   }

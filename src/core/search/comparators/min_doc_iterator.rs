@@ -48,7 +48,7 @@ impl DocIdSetIterator for MinDocIterator {
   fn advance(&mut self, target: i32) -> Result<i32> {
     debug_assert!(target > self.doc);
     if self.doc == -1 {
-      // skip directly to minDoc
+      // Skip directly to `min_doc`.
       self.doc = target.max(self.segment_min_doc);
     } else {
       self.doc = target;

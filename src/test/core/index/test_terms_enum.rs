@@ -899,7 +899,7 @@ fn test_intersect_start_term() -> Result<()> {
 
   let ca = CompiledAutomaton::new(v, false, false)?;
 
-  // should seek to startTerm
+  // should seek to start_term
   let mut te = terms.intersect(&ca, Some(&BytesRef::from_string("aad")))?;
   assert_eq!("abd", te.next()?.unwrap().utf8_to_string()?);
   assert_eq!(1, te.postings_with_flags(None, NONE.into())?.next_doc()?);

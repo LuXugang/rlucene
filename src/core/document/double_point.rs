@@ -130,7 +130,7 @@ impl DoublePoint {
     Ok(())
   }
 
-  /// Packs an `f64` point into a [`BytesRef`](crate::core::index::bytes_ref::BytesRef).
+  /// Packs an `f64` point into a [`BytesRef`].
   ///
   /// # Arguments
   ///

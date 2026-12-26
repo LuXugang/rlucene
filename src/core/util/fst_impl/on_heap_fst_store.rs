@@ -107,14 +107,11 @@ impl<R: BytesReader, B: BytesReader> BytesReader for OnHeapFSTBytesReader<R, B> 
   }
 }
 
-/// Provides storage of finite state machine (FST), using byte array or byte
-/// store allocated on heap.
+/// Stores FST bytes on the heap in one buffer or in blocks.
 pub struct OnHeapFSTStore {
-  /// A [`ReadWriteDataOutput`], used during reading when the FST is very
-  /// large (more than 1 GB). If the FST is less than 1 GB then
-  /// bytesArray is set instead.
+  /// Stores FSTs larger than `1 << max_block_bits` bytes.
   data_output: Option<ReadWriteDataOutput>,
-  ///  Used at read time when the FST fits into a single byte array.
+  /// Stores an FST that fits in a single block.
   bytes_array: Option<Rc<Vec<u8>>>,
 }
 

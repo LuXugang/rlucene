@@ -62,7 +62,7 @@ where
     base.do_next(&mut ctx)?;
     self.set_result()
   }
-  /// Seeks to smallest term that's &gt;= target.
+  /// Seeks to the smallest term greater than or equal to `target`.
   pub fn seek_ceil(&mut self, target: &IntsRef<Vec<i32>>) -> Result<Option<&IOIntRef<O>>> {
     debug_assert!(target.length <= i32::MAX as usize);
     let (base, result) = (&mut self.base, &mut self.result);
@@ -72,7 +72,7 @@ where
     self.set_result()
   }
 
-  ///  Seeks to biggest term that's &lt;= target.
+  /// Seeks to the greatest term less than or equal to `target`.
   pub fn seek_floor(&mut self, target: &IntsRef<Vec<i32>>) -> Result<Option<&IOIntRef<O>>> {
     debug_assert!(target.length <= i32::MAX as usize);
     let (base, result) = (&mut self.base, &mut self.result);

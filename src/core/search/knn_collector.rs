@@ -20,8 +20,7 @@ use crate::core::search::top_knn_collector::TopKnnCollector;
 use crate::core::util::error::lucene_error;
 use crate::core::util::error::lucene_error::Result;
 
-/// KnnCollector is a knn collector used for gathering kNN results and providing
-/// topDocs from the gathered neighbors
+/// Collects nearest neighbors and returns their top hits.
 pub trait KnnCollector {
   /// If search visits too many documents, the results collector will
   /// terminate early.

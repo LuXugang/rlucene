@@ -21,37 +21,29 @@ use std::time::{Duration, Instant};
 
 use crate::core::util::error::lucene_error::{LuceneError, Result};
 
-/**
- * Base trait for rate-limiting I/O. Implementations are typically shared across multiple
- * IndexInputs or IndexOutputs (for example those involved all merging). Those IndexInputs and
- * IndexOutputs would call [`RateLimiter::pause`] whenever the have read or written more than
- * [`RateLimiter::get_min_pause_check_bytes`] bytes.
- */
+/// Base trait for rate-limiting I/O. Implementations are typically shared across multiple
+/// IndexInputs or IndexOutputs (for example those involved all merging). Those IndexInputs and
+/// IndexOutputs would call [`RateLimiter::pause`] whenever the have read or written more than
+/// [`RateLimiter::get_min_pause_check_bytes`] bytes.
 pub trait RateLimiter: Send + Sync {
-  /**
-   * Sets an updated MB-per-second rate limit. An implementation may dynamically update
-   * the rate limit during use.
-   */
+  /// Sets an updated MB-per-second rate limit. An implementation may dynamically update
+  /// the rate limit during use.
   fn set_mb_per_sec(&self, mb_per_sec: f64) -> Result<()>;
 
-  /** The current MB per second rate limit. */
+  /// The current MB per second rate limit.
   fn get_mb_per_sec(&self) -> f64;
 
-  /**
-   * Pauses, if necessary, to keep the instantaneous IO rate at or below the target.
-   *
-   * Note: the implementation is thread-safe.
-   *
-   * Returns the pause time in nanoseconds.
-   */
+  /// Pauses, if necessary, to keep the instantaneous IO rate at or below the target.
+  ///
+  /// Note: the implementation is thread-safe.
+  ///
+  /// Returns the pause time in nanoseconds.
   fn pause(&self, bytes: i64) -> Result<i64>;
 
-  /**
-   * How many bytes caller should add up itself before invoking [`RateLimiter::pause`]. NOTE: The value
-   * returned by this method may change over time and is not guaranteed to be constant throughout
-   * the lifetime of the RateLimiter. Users are advised to refresh their local values with calls to
-   * this method to ensure consistency.
-   */
+  /// How many bytes caller should add up itself before invoking [`RateLimiter::pause`]. NOTE: The value
+  /// returned by this method may change over time and is not guaranteed to be constant throughout
+  /// the lifetime of the RateLimiter. Users are advised to refresh their local values with calls to
+  /// this method to ensure consistency.
   fn get_min_pause_check_bytes(&self) -> i64;
 }
 
@@ -78,7 +70,7 @@ where
 
 const MIN_PAUSE_CHECK_MSEC: i64 = 5;
 
-/** Simple rate limiter for I/O. */
+/// Simple rate limiter for I/O.
 pub struct SimpleRateLimiter {
   mb_per_sec: AtomicU64,
   min_pause_check_bytes: AtomicI64,
@@ -87,7 +79,7 @@ pub struct SimpleRateLimiter {
 }
 
 impl SimpleRateLimiter {
-  /** `mb_per_sec` is the maximum I/O rate in MB/s. */
+  /// `mb_per_sec` is the maximum I/O rate in MB/s.
   pub fn new(mb_per_sec: f64) -> Self {
     let limiter = Self {
       mb_per_sec: AtomicU64::new(0),
@@ -102,7 +94,7 @@ impl SimpleRateLimiter {
 }
 
 impl RateLimiter for SimpleRateLimiter {
-  /** Sets an updated mb per second rate limit. */
+  /// Sets an updated mb per second rate limit.
   fn set_mb_per_sec(&self, mb_per_sec: f64) -> Result<()> {
     self
       .mb_per_sec
@@ -119,18 +111,16 @@ impl RateLimiter for SimpleRateLimiter {
     self.min_pause_check_bytes.load(Ordering::SeqCst)
   }
 
-  /** The current mb per second rate limit. */
+  /// The current mb per second rate limit.
   fn get_mb_per_sec(&self) -> f64 {
     f64::from_bits(self.mb_per_sec.load(Ordering::SeqCst))
   }
 
-  /**
-   * Pauses, if necessary, to keep the instantaneous IO rate at or below the target. Be sure to
-   * only call this method when bytes &gt; [`RateLimiter::get_min_pause_check_bytes`], otherwise it will pause
-   * way too long!
-   *
-   * Returns the pause time in nanoseconds.
-   */
+  /// Pauses, if necessary, to keep the instantaneous IO rate at or below the target. Be sure to
+  /// call this method only when `bytes` exceeds [`RateLimiter::get_min_pause_check_bytes`]
+  /// to avoid waiting too long.
+  ///
+  /// Returns the pause time in nanoseconds.
   fn pause(&self, bytes: i64) -> Result<i64> {
     // Use a signed nanosecond clock to retain saturating conversion and wrapping arithmetic
     // for NaN, negative rates and infinite pause lengths. The clock origin is arbitrary;

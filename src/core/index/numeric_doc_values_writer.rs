@@ -409,7 +409,7 @@ where
     if let Some(bits) = &self.docs_with_field {
       bits.next_set_bit(target as usize) as i32
     } else {
-      // Only called when target is less than maxDoc
+      // Only called when target is less than max_doc
       target
     }
   }

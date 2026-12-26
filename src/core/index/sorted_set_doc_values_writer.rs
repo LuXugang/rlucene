@@ -383,7 +383,7 @@ impl SortedSetDocValuesWriter {
     self.add_one_value(value, pool)?;
     self.update_bytes_used()
   }
-  // finalize currentDoc: this deduplicates the current term ids
+  // finalize current_doc: this deduplicates the current term ids
   fn finish_current_doc(&mut self) -> Result<()> {
     if self.current_doc == -1 {
       return Ok(());
@@ -435,7 +435,7 @@ impl SortedSetDocValuesWriter {
     } else {
       // reserve additional space for each unique value:
       // 1. when indexing, when hash is 50% full, rehash() suddenly needs 2*size ints.
-      // 2. when flushing, we need 1 int per value (slot in the ordMap).
+      // 2. when flushing, we need 1 int per value (slot in the ord_map).
       self
         .iw_bytes_used
         .add_and_get((2 * BitUtil::INT_BYTES) as i64);

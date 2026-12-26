@@ -498,16 +498,16 @@ where
 }
 /// A guess of the average number of simple operations for the initial seek and buffer refill per
 /// document for the positions of a term. See also
-/// [`Lucene101PostingsReader::BlockPostingsEnum::next_position`](crate::core::codecs::lucene101::lucene101_postings_reader::BlockPostingsEnum::next_position).
+/// [`BlockPostingsEnum`](crate::core::codecs::lucene101::lucene101_postings_reader::BlockPostingsEnum)'s `next_position`.
 ///
 /// Aside: Instead of being constant this could depend among others on
 /// [`Lucene101PostingsFormat::BLOCK_SIZE`](crate::core::codecs::lucene101::lucene101_postings_format::Lucene101PostingsFormat::BLOCK_SIZE), [`TermsEnum::doc_freq`], [`TermsEnum::total_term_freq`],
-/// [`DocIdSetIterator::cost`](crate::core::search::doc_id_set_iterator::DocIdSetIterator::cost) (expected number of matching docs), [`LeafReader::max_doc`] (total
+/// [`DocIdSetIterator::cost`](crate::core::search::doc_id_set_iterator::DocIdSetIterator::cost) (expected number of matching docs), [`IndexReader::max_doc`](crate::core::index::index_reader::IndexReader::max_doc) (total
 /// number of docs in the segment), and the seek time and block size of the device storing the
 /// index.
 pub(crate) const TERM_POSNS_SEEK_OPS_PER_DOC: i32 = 128;
 
-/// Number of simple operations in [`Lucene101PostingsReader::BlockPostingsEnum::next_position`](crate::core::codecs::lucene101::lucene101_postings_reader::BlockPostingsEnum::next_position)
+/// Number of simple operations in [`BlockPostingsEnum`](crate::core::codecs::lucene101::lucene101_postings_reader::BlockPostingsEnum)'s `next_position`
 /// when no seek or buffer refill is done.
 pub(crate) const TERM_OPS_PER_POS: i32 = 7;
 
@@ -712,7 +712,7 @@ where
       total_match_cost += term_positions_cost(&mut te)?;
     }
 
-    // sort by increasing docFreq order
+    // Sort by increasing document frequency.
     let v = if self.query.slop == 0 {
       postings_freqs.sort();
       PhraseMatcherEnum::Exact(ExactPhraseMatcher::new(

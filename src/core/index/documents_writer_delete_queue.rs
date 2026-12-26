@@ -35,7 +35,7 @@ use crate::core::util::info_stream::InfoStreamMT;
 /// queue. The delete queue is always used in a context of a set of
 /// [`DocumentsWriterPerThread`](crate::core::index::documents_writer_per_thread::DocumentsWriterPerThread)
 /// instances and a global delete pool. Each DWPT and the global pool need to
-/// maintain their 'own' head of the queue (as a [`DeleteSlice`](DeleteSlice)
+/// maintain their 'own' head of the queue (as a [`DeleteSlice`]
 /// instance per
 /// [`DocumentsWriterPerThread`](crate::core::index::documents_writer_per_thread::DocumentsWriterPerThread)).
 /// The differences between DWPT and the global pool are:
@@ -46,37 +46,37 @@ use crate::core::util::info_stream::InfoStreamMT;
 /// - The global pool starts maintaining the head immediately upon instance
 ///   creation by taking the sentinel instance as its initial head
 ///
-/// Since each [`DeleteSlice`](DeleteSlice) maintains its own head and the list
-/// is singly-linked, garbage collection prunes the list automatically. All
+/// Since each [`DeleteSlice`] maintains its own head and the list
+/// is singly linked through `Arc`s, dropping obsolete references prunes the list. All
 /// nodes in the list that remain relevant should be directly or indirectly
 /// referenced by either:
 ///
-/// - A DWPT's private [`DeleteSlice`](DeleteSlice)
-/// - The global [`BufferedUpdates`](BufferedUpdates) slice
+/// - A DWPT's private [`DeleteSlice`]
+/// - The global [`BufferedUpdates`] slice
 ///
 /// Each DWPT and the global delete pool maintain their private
-/// [`DeleteSlice`](DeleteSlice) instance. For DWPT, updating a slice is
+/// [`DeleteSlice`] instance. For DWPT, updating a slice is
 /// equivalent to atomically finalizing a document. The slice update guarantees
 /// a "happens before" relationship to all other updates in the same indexing
 /// session. When a DWPT updates a document:
 ///
 /// 1. Consumes a document and finishes its processing
-/// 2. Updates its private [`DeleteSlice`](DeleteSlice) through either:
+/// 2. Updates its private [`DeleteSlice`] through either:
 ///    - [`update_slice`](DocumentsWriterDeleteQueue::update_slice), or
 ///    - [`add_with_slice`](DocumentsWriterDeleteQueue::add_with_slice) (if the
-///      document has a delTerm)
+///      document has a delete term)
 /// 3. Applies all deletes in the slice to its private
-///    [`BufferedUpdates`](BufferedUpdates) and resets it
+///    [`BufferedUpdates`] and resets it
 /// 4. Increments its internal document ID
 ///
 /// The DWPT doesn't apply its current document's delete term until it updates
 /// its delete slice, ensuring update consistency. If the update fails before
-/// updating the [`DeleteSlice`], the delTerm won't be added to either its
+/// updating the [`DeleteSlice`], the delete term won't be added to either its
 /// private deletes or the global deletes.
 ///
 /// # Type References
-/// [`BufferedUpdates`](BufferedUpdates)
-/// [`DeleteSlice`](crate::core::index::DeleteSlice)
+/// [`BufferedUpdates`]
+/// [`DeleteSlice`]
 /// [`DocumentsWriterPerThread`](crate::core::index::documents_writer_per_thread::DocumentsWriterPerThread)
 pub struct DocumentsWriterDeleteQueue {
   // Serializes queue operations that share this monitor.
@@ -306,8 +306,7 @@ impl DocumentsWriterDeleteQueue {
     let mut global_state = self.global_buffer_lock.lock();
     self.ensure_open()?;
     // Here we freeze the global buffer so we need to lock it, apply all
-    // deletes in the queue and reset the global slice to let the GC prune
-    // the queue.
+    // deletes in the queue and reset the global slice so unreferenced nodes are dropped.
     // Take the current tail make this local any
     let current_tail = self.tail.lock().clone();
     // Changes after this call are applied later
@@ -328,7 +327,7 @@ impl DocumentsWriterDeleteQueue {
     if !self.closed.load(Ordering::SeqCst) {
       // Here we freeze the global buffer so we need to lock it,
       //  apply all deletes in the queue and reset the global slice
-      // to let the GC prune the queue.
+      // so unreferenced nodes are dropped.
       let current_tail = self.tail.lock().clone(); // Take the current tail and make this local
       self.freeze_global_buffer_internal(&mut global_state, current_tail)
     } else {
@@ -389,7 +388,7 @@ impl DocumentsWriterDeleteQueue {
     Ok(seq_no)
   }
 
-  /// Just like updateSlice, but does not assign a sequence number.
+  /// Just like `update_slice`, but does not assign a sequence number.
   fn update_slice_no_seq_no(
     global_state: &mut GlobalBufferState,
     current_tail: &Arc<Node>,
@@ -487,7 +486,7 @@ impl DocumentsWriterDeleteQueue {
     if self.start_seq_no < seq_no {
       self.get_last_sequence_number()
     } else {
-      // If we haven't advanced the seqNo, fall back to the previous queue
+      // If we haven't advanced the sequence number, fall back to the previous queue
       let value = self.previous_max_seq_id.get();
       debug_assert!(
         value < self.start_seq_no,
@@ -526,7 +525,7 @@ impl DocumentsWriterDeleteQueue {
 
     // Use an associated function to obtain this closure because we previously
     // introduced a memory leak since it would
-    // implicitly reference this.nextSeqNo which holds on to this del queue.
+    // implicitly reference this.next_seq_no which holds on to this del queue.
     // see LUCENE-9478 for reference
     // Create a new queue with updated parameters
     Ok(DocumentsWriterDeleteQueue::with_previous_max_seq_id(

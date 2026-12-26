@@ -456,7 +456,7 @@ where
 {
   // LUCENE-2812, LUCENE-2727, LUCENE-4738: this logic will
   // return true in cases that should arguably be false,
-  // such as only IW.prepareCommit has been called, or a
+  // such as only `IndexWriter::prepare_commit` having been called, or a
   // corrupt first commit, but it's too deadly to make
   // this logic "smarter" and risk accidentally returning
   // false due to various cases like file description

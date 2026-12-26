@@ -26,7 +26,7 @@ use crate::core::util::error::lucene_error::Result;
 /// Call [`set_min_competitive_score`](ImpactsDISI::set_min_competitive_score) in order to give this
 /// iterator the ability to skip low-scoring documents.
 ///
-/// @lucene.internal
+/// This API is for internal use.
 #[doc(hidden)]
 pub struct ImpactsDISI<M> {
   mode: M,

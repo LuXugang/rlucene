@@ -107,7 +107,7 @@ where
   {
     Self::open_with_version(directory, *MIN_SUPPORTED_MAJOR, commit, leaf_sorter)
   }
-  /// called from DirectoryReader.open(...) methods
+  /// Opens a commit with the minimum permitted index creation version.
   pub(crate) fn open_with_version<IC>(
     directory: Arc<D>,
     min_supported_major_version: i32,
@@ -228,7 +228,7 @@ where
     let infos = infos.unwrap_or(&segment_infos);
     for i in 0..num_segments {
       // NOTE: important that we use infos not
-      // segmentInfos here, so that we pass the unpruned entry from the
+      // segment_infos here, so that we pass the unpruned entry from the
       // IndexWriter snapshot. Rust's clone preserves the segment identity
       // that the reader pool uses for lookup:
       let info = match infos.info(i) {
@@ -350,7 +350,7 @@ where
         },
         Some(old_reader) => {
           if old_reader.is_nrt {
-            // We must load liveDocs/DV updates from disk:
+            // We must load live-docs mask/DV updates from disk:
             let (live_docs, hard_live_docs) = if commit_info.has_deletions() {
               let live_docs = Arc::new(
                 commit_info
@@ -395,7 +395,7 @@ where
               false,
             )?)
           } else {
-            // both DV and liveDocs have changed
+            // both DV and live-docs mask have changed
             let (live_docs, hard_live_docs) = if commit_info.has_deletions() {
               let live_docs = Arc::new(
                 commit_info

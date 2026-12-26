@@ -452,7 +452,7 @@ pub struct BlockPostingsEnum<I> {
   level1_doc_count_upto: i32,
   /// number of docs in this posting list
   doc_freq: i32,
-  /// sum of freqBuffer in this posting list (or docFreq when omitted)
+  /// Sum of `freq_buffer` in this postings list, or the document frequency if omitted.
   total_term_freq: i64,
   /// docid when there is a single pulsed posting, otherwise -1
   singleton_doc_id: i32,
@@ -505,9 +505,9 @@ pub struct BlockPostingsEnum<I> {
   freq_fp: Option<usize>,
   /// current position
   position: i32,
-  /// value of docBufferUpto on the last doc ID when positions have been read
+  /// value of `doc_buffer_upto` on the last doc ID when positions have been read
   pos_doc_buffer_upto: usize,
-  /// how many positions "behind" we are; nextPosition must
+  /// Number of pending positions. `next_position` must
   /// skip these to "catch up":
   pos_pending_count: i32,
   /// File pointer where the last (vInt encoded) pos delta
@@ -1067,11 +1067,9 @@ where
     pay_fp: i64,
     pay_upto: i32,
   ) -> Result<()> {
-    // If nextBlockPosFP is less than the current FP, it means that the
-    // block of positions for the first docs of the next block are
-    // already decoded. In this case we just accumulate frequencies
-    // into posPendingCount instead of seeking backwards and decoding the
-    // same pos block again.
+    // When `pos_fp` precedes the current positions input offset, the positions
+    // for the first documents of the next block are already decoded. Accumulate
+    // frequencies into `pos_pending_count` to reuse the decoded block.
     let pos_in = &mut self
       .positions
       .as_deref_mut()

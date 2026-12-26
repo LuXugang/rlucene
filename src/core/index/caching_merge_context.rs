@@ -24,13 +24,13 @@ use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
-/// A wrapper around the IndexWriter [`MergeContext`](crate::core::index::merge_policy::MergeContext).
+/// A wrapper around the IndexWriter [`MergeContext`].
 ///
 /// Attempts to cache the result of [`MergeContext::num_deletes_to_merge`], in order to avoid
 /// duplicate calculations during the merge phase.
 ///
 /// This helps prevent repeated computation of delete counts for the same
-/// [`SegmentCommitInfo`](crate::core::index::segment_commit_info::SegmentCommitInfo).
+/// [`SegmentCommitInfo`].
 pub(crate) struct CachingMergeContext<'a, T> {
   merge_context: &'a T,
   pub(crate) cached_num_deletes_to_merge: RefCell<HashMap<Arc<str>, i32>>,

@@ -159,7 +159,7 @@ impl TopFieldCollector {
         // we can start checking the global maximum score even if the local queue
         // is not full or the threshold is not reached on the local competitor:
         // the fact that there is a shared min competitive score implies that one
-        // of the collectors hit its totalHitsThreshold already
+        // of the collectors has already reached its total hits threshold.
         let max_min_score = acc.get_raw();
 
         if max_min_score != i64::MIN {
@@ -283,17 +283,17 @@ impl TopFieldCollector {
       .ok_or_else(|| LuceneError::illegal_state("priority queue bottom missing"))
   }
 }
-/// Populate [`ScoreDoc::score`] scores of the given `topDocs`.
+/// Populate [`ScoreDoc::score`] scores of the given `top_docs`.
 ///
 /// # Parameters
 ///
 /// - `top_docs`: the top docs to populate
-/// - `searcher`: the index searcher that has been used to compute `topDocs`
-/// - `query`: the query that has been used to compute `topDocs`
+/// - `searcher`: the index searcher that has been used to compute `top_docs`
+/// - `query`: the query that has been used to compute `top_docs`
 ///
 /// # Errors
 ///
-/// Returns [`LuceneErrorKind::IllegalArgument`](crate::core::util::error::lucene_error::LuceneErrorKind::IllegalArgument) if there is evidence that `topDocs` were computed
+/// Returns [`LuceneErrorKind::IllegalArgument`](crate::core::util::error::lucene_error::LuceneErrorKind::IllegalArgument) if there is evidence that `top_docs` were computed
 /// against a different searcher or a different query.
 pub fn populate_scores<IRC, T, S, SIM>(
   top_docs: &mut [S],
@@ -470,7 +470,7 @@ where
     IndexSearcher<IRC, SIM>: Sync,
   {
     // as all segments are sorted in the same way, enough to check only the 1st segment for
-    // indexSort
+    // index sort
     if base.search_sort_part_of_index_sort.is_none() {
       let metadata = context.reader().get_metadata()?;
       let can_early_terminate = can_early_terminate(sort, metadata.get_sort().as_deref())?;
@@ -631,7 +631,7 @@ where
   where
     S: Scorable + ?Sized,
   {
-    // Startup transient: queue hasn't gathered numHits yet
+    // The queue has collected fewer than `num_hits` hits so far.
     let slot = hits_collected - 1;
     // Copy hit into queue
     self
@@ -736,7 +736,7 @@ fn can_early_terminate_on_prefix(search_sort: &Sort, index_sort: Option<&Sort>) 
     Ok(false)
   }
 }
-/// Implements a TopFieldCollector over one SortField criteria, with tracking document scores and maxScore
+/// Collects top field-sorted hits without a pagination cursor.
 pub struct SimpleFieldCollector {
   base: TopFieldCollector,
   sort: Arc<Sort>,
@@ -1422,7 +1422,7 @@ where
     if top_cmp > 0 || (top_cmp == 0 && doc <= self.after_doc) {
       // already collected in previous page
       if self.base.total_hits_relation() == Relation::EqualTo {
-        // check if totalHitsThreshold is reached and we can update competitive score
+        // Check whether the total hits threshold allows updating the competitive score.
         // necessary to account for possible update to global min competitive score
         self.base.update_min_competitive_score(scorer)?;
       }

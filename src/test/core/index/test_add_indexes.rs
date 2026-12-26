@@ -460,7 +460,7 @@ fn test_add_self() -> Result<()> {
   Ok(())
 }
 // in all the remaining tests, make the doc count of the oldest segment
-// in dir large so that it is never merged in addIndexes()
+// in the directory so it is never merged when adding indexes.
 // case 1: no tail segments
 #[test]
 fn test_no_tail_segments() -> Result<()> {
@@ -1658,7 +1658,7 @@ impl RunAddIndexesThreadBody for CommitAndAddIndexes3 {
   }
 }
 
-// LUCENE-1335: test simultaneous addIndexes & close.
+// LUCENE-1335: Test adding indexes concurrently with closing the writer.
 #[test]
 fn test_add_indexes_with_close_no_wait() -> Result<()> {
   let mut random = random();

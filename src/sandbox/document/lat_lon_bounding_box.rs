@@ -37,14 +37,11 @@ use std::fmt;
 use std::fmt::Write as _;
 /// An indexed 2-Dimension Bounding Box field for the Geospatial Lat/Lon Coordinate system.
 ///
-/// This field indexes 2-dimension Latitude, Longitude based Geospatial Bounding Boxes. The
-/// bounding boxes are defined as `minLat, minLon, maxLat, maxLon` where min/max lat,lon pairs
-/// using double floating point precision.
+/// A box is specified by `min_lat`, `min_lon`, `max_lat`, and `max_lon`, in `f64` precision.
 ///
 /// Multiple values for the same field in one document is supported.
 ///
-/// This field defines the following static factory methods for common search operations over
-/// double ranges:
+/// Associated functions construct queries over coordinate ranges:
 ///
 /// - [`new_intersects_query`](Self::new_intersects_query) matches bounding boxes that intersect
 ///   the defined search bounding box.
@@ -65,7 +62,7 @@ pub struct LatLonBoundingBox {
 }
 
 impl LatLonBoundingBox {
-  /// Uses same encoding as [`LatLonPoint`] so numBytes is the same.
+  /// Uses the same number of encoded bytes per coordinate as [`LatLonPoint`].
   pub const BYTES: usize = LatLonPoint::BYTES;
 
   /// Create a new 2D GeoBoundingBoxField representing a 2 dimensional geospatial bounding box.
@@ -73,10 +70,10 @@ impl LatLonBoundingBox {
   /// # Arguments
   ///
   /// - `name` - Field name.
-  /// - `min_lat` - Minimum latitude value (in degrees); valid in `[-90.0 : 90.0]`.
-  /// - `min_lon` - Minimum longitude value (in degrees); valid in `[-180.0 : 180.0]`.
-  /// - `max_lat` - Maximum latitude value (in degrees); valid in `[minLat : 90.0]`.
-  /// - `max_lon` - Maximum longitude value (in degrees); valid in `[minLon : 180.0]`.
+  /// - `min_lat` - Minimum latitude value (in degrees); valid in `-90.0..=90.0`.
+  /// - `min_lon` - Minimum longitude value (in degrees); valid in `-180.0..=180.0`.
+  /// - `max_lat` - Maximum latitude value (in degrees); valid in `min_lat..=90.0`.
+  /// - `max_lon` - Maximum longitude value (in degrees); valid in `min_lon..=180.0`.
   pub fn new<T>(name: T, min_lat: f64, min_lon: f64, max_lat: f64, max_lon: f64) -> Result<Self>
   where
     T: Into<Cow<'static, str>>,
@@ -137,10 +134,10 @@ impl LatLonBoundingBox {
   /// # Arguments
   ///
   /// - `field` - Field name.
-  /// - `min_lat` - Minimum latitude value (in degrees); valid in `[-90.0 : 90.0]`.
-  /// - `min_lon` - Minimum longitude value (in degrees); valid in `[-180.0 : 180.0]`.
-  /// - `max_lat` - Maximum latitude value (in degrees); valid in `[minLat : 90.0]`.
-  /// - `max_lon` - Maximum longitude value (in degrees); valid in `[minLon : 180.0]`.
+  /// - `min_lat` - Minimum latitude value (in degrees); valid in `-90.0..=90.0`.
+  /// - `min_lon` - Minimum longitude value (in degrees); valid in `-180.0..=180.0`.
+  /// - `max_lat` - Maximum latitude value (in degrees); valid in `min_lat..=90.0`.
+  /// - `max_lon` - Maximum longitude value (in degrees); valid in `min_lon..=180.0`.
   ///
   /// # Returns
   ///
@@ -171,10 +168,10 @@ impl LatLonBoundingBox {
   /// # Arguments
   ///
   /// - `field` - Field name.
-  /// - `min_lat` - Minimum latitude value (in degrees); valid in `[-90.0 : 90.0]`.
-  /// - `min_lon` - Minimum longitude value (in degrees); valid in `[-180.0 : 180.0]`.
-  /// - `max_lat` - Maximum latitude value (in degrees); valid in `[minLat : 90.0]`.
-  /// - `max_lon` - Maximum longitude value (in degrees); valid in `[minLon : 180.0]`.
+  /// - `min_lat` - Minimum latitude value (in degrees); valid in `-90.0..=90.0`.
+  /// - `min_lon` - Minimum longitude value (in degrees); valid in `-180.0..=180.0`.
+  /// - `max_lat` - Maximum latitude value (in degrees); valid in `min_lat..=90.0`.
+  /// - `max_lon` - Maximum longitude value (in degrees); valid in `min_lon..=180.0`.
   ///
   /// # Returns
   ///
@@ -198,10 +195,10 @@ impl LatLonBoundingBox {
   /// # Arguments
   ///
   /// - `field` - Field name.
-  /// - `min_lat` - Minimum latitude value (in degrees); valid in `[-90.0 : 90.0]`.
-  /// - `min_lon` - Minimum longitude value (in degrees); valid in `[-180.0 : 180.0]`.
-  /// - `max_lat` - Maximum latitude value (in degrees); valid in `[minLat : 90.0]`.
-  /// - `max_lon` - Maximum longitude value (in degrees); valid in `[minLon : 180.0]`.
+  /// - `min_lat` - Minimum latitude value (in degrees); valid in `-90.0..=90.0`.
+  /// - `min_lon` - Minimum longitude value (in degrees); valid in `-180.0..=180.0`.
+  /// - `max_lat` - Maximum latitude value (in degrees); valid in `min_lat..=90.0`.
+  /// - `max_lon` - Maximum longitude value (in degrees); valid in `min_lon..=180.0`.
   ///
   /// # Returns
   ///
@@ -232,10 +229,10 @@ impl LatLonBoundingBox {
   /// # Arguments
   ///
   /// - `field` - Field name.
-  /// - `min_lat` - Minimum latitude value (in degrees); valid in `[-90.0 : 90.0]`.
-  /// - `min_lon` - Minimum longitude value (in degrees); valid in `[-180.0 : 180.0]`.
-  /// - `max_lat` - Maximum latitude value (in degrees); valid in `[minLat : 90.0]`.
-  /// - `max_lon` - Maximum longitude value (in degrees); valid in `[minLon : 180.0]`.
+  /// - `min_lat` - Minimum latitude value (in degrees); valid in `-90.0..=90.0`.
+  /// - `min_lon` - Minimum longitude value (in degrees); valid in `-180.0..=180.0`.
+  /// - `max_lat` - Maximum latitude value (in degrees); valid in `min_lat..=90.0`.
+  /// - `max_lon` - Maximum longitude value (in degrees); valid in `min_lon..=180.0`.
   ///
   /// # Returns
   ///

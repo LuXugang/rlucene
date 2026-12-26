@@ -146,7 +146,7 @@ fn test_fuzzy2() -> Result<()> {
 #[test]
 fn test_no_such_multi_terms_in_near() -> Result<()> {
   let test = TestSpanMultiTermQueryWrapper::set_up()?;
-  // Check that non-existent multi-terms don't throw null pointer exceptions.
+  // Check that a multi-term query with no matching terms can be searched successfully.
   let fuzzy_no_such = FuzzyQuery::with_options(Term::from_text(FIELD, "noSuch"), 1, 0, 1, false)?;
   let span_no_such: SpanQueryEnum = SpanMultiTermQueryWrapper::new(fuzzy_no_such).into();
   let term: SpanQueryEnum = SpanTermQuery::new(Term::from_text(FIELD, "brown")).into();
@@ -171,11 +171,11 @@ fn test_no_such_multi_terms_in_near() -> Result<()> {
   let near = SpanNearQuery::new([term, span_prfx_no_such.clone()], 1, true)?;
   assert_eq!(0, test.searcher.count(near)?);
 
-  // Test a single noSuch clause.
+  // Test a single clause with no matching term.
   let near = SpanNearQuery::new([span_prfx_no_such.clone()], 1, true)?;
   assert_eq!(0, test.searcher.count(near)?);
 
-  // Test two noSuch clauses.
+  // Test two clauses with no matching term.
   let near = SpanNearQuery::new([span_prfx_no_such.clone(), span_prfx_no_such], 1, true)?;
   assert_eq!(0, test.searcher.count(near)?);
   test.tear_down()
@@ -184,7 +184,7 @@ fn test_no_such_multi_terms_in_near() -> Result<()> {
 #[test]
 fn test_no_such_multi_terms_in_not_near() -> Result<()> {
   let test = TestSpanMultiTermQueryWrapper::set_up()?;
-  // Check that non-existent multi-terms don't throw non-matching field exceptions.
+  // Multi-term queries without matching terms still retain their field in a `SpanNotQuery`.
   let fuzzy_no_such = FuzzyQuery::with_options(Term::from_text(FIELD, "noSuch"), 1, 0, 1, false)?;
   let span_no_such: SpanQueryEnum = SpanMultiTermQueryWrapper::new(fuzzy_no_such).into();
   let term: SpanQueryEnum = SpanTermQuery::new(Term::from_text(FIELD, "brown")).into();
@@ -195,7 +195,7 @@ fn test_no_such_multi_terms_in_not_near() -> Result<()> {
   let not_near = SpanNotQuery::with_pre_post(span_no_such.clone(), term.clone(), 0, 0)?;
   assert_eq!(0, test.searcher.count(not_near)?);
 
-  // Both clauses are noSuch.
+  // Neither clause has a matching term.
   let not_near = SpanNotQuery::with_pre_post(span_no_such.clone(), span_no_such, 0, 0)?;
   assert_eq!(0, test.searcher.count(not_near)?);
 
@@ -219,7 +219,7 @@ fn test_no_such_multi_terms_in_not_near() -> Result<()> {
 #[test]
 fn test_no_such_multi_terms_in_or() -> Result<()> {
   let test = TestSpanMultiTermQueryWrapper::set_up()?;
-  // Check that non-existent multi-terms don't throw null pointer exceptions.
+  // Check that a multi-term query with no matching terms can be searched successfully.
   let fuzzy_no_such = FuzzyQuery::with_options(Term::from_text(FIELD, "noSuch"), 1, 0, 1, false)?;
   let span_no_such: SpanQueryEnum = SpanMultiTermQueryWrapper::new(fuzzy_no_such).into();
   let term: SpanQueryEnum = SpanTermQuery::new(Term::from_text(FIELD, "brown")).into();

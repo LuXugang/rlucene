@@ -425,15 +425,11 @@ where
   }
 }
 
-/// Returns the [`Terms`] index for this field, or [`crate::core::index::terms::Terms::EMPTY`] if it
-/// has none.
+/// Returns the [`Terms`] for the field, or [`EmptyTerms`] if the reader has none.
 ///
-/// Returns:
-/// - A [`Terms`](crate::core::index::terms::Terms) instance, or an empty instance if the field does not exist
-///   in this reader.
+/// # Errors
 ///
-/// Errors:
-/// - Returns an error if an I/O error occurs.
+/// Returns an error if an I/O error occurs.
 pub(crate) fn get_terms<LR>(reader: &LR, field: &str) -> Result<TermsEnum2Type<LR::Terms>>
 where
   LR: LeafReader,

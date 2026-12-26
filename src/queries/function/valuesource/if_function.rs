@@ -190,8 +190,7 @@ impl<V: FunctionValues> FunctionValues for IfValues<V> {
     }
   }
 
-  // TODO: getValueFiller needs the types of trueSource and falseSource.
-  // Use the default float filler for now, as in FunctionValues.
+  // Use the default float filler until the types of both value sources are available.
   fn to_string(&mut self, doc: i32) -> Result<String> {
     Ok(format!(
       "if({},{},{})",

@@ -44,10 +44,10 @@ use std::sync::Arc;
 pub struct PushPostingsWriterBase<S> {
   enum_flags: i32,
 
-  /// [`FieldInfo`](crate::core::index::field_info::FieldInfo) of current field being written.
+  /// [`FieldInfo`] of current field being written.
   pub(crate) field_info: Option<Arc<FieldInfo>>,
 
-  /// [`IndexOptions`](crate::core::index::index_options::IndexOptions) of current field being written.
+  /// [`IndexOptions`] of current field being written.
   pub(crate) index_options: IndexOptions,
 
   options: FieldWriteOptions,

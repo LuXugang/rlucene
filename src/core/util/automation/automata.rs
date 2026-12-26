@@ -606,17 +606,10 @@ impl Automata {
       StringsToAutomaton::build(utf8_strings, false)
     }
   }
-  /// Returns a new (deterministic and minimal) automaton that accepts the
-  /// union of the given collection of [`BytesRef`]s representing UTF-8
-  /// encoded strings.
+  /// Builds a deterministic, minimal automaton that accepts every input byte sequence.
   ///
-  /// Parameters:
-  /// - `utf8_strings`: The input strings, UTF-8 encoded. The collection must
-  ///   be in sorted order.
-  ///
-  /// Returns:
-  /// - An [`Automaton`] accepting all input strings. The resulting automaton
-  ///   is codepoint-based (full Unicode codepoints on transitions).
+  /// The input `utf8_strings` must be sorted in byte order. Each transition label
+  /// represents one byte.
   pub fn make_binary_string_union<B>(utf8_strings: &[B]) -> Result<Automaton>
   where
     B: Borrow<BytesRef<Vec<u8>>>,

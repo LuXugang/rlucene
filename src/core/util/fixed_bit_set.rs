@@ -77,7 +77,7 @@ impl Clone for FixedBitSet {
 /// possible. Also, calling `length()` on the returned bits may return a value
 /// greater than `num_bits`.
 impl FixedBitSet {
-  /// returns the number of 64-bit words it would take to hold numBits
+  /// Returns the number of 64-bit words needed to hold `num_bits` bits.
   pub fn bits2words(num_bits: usize) -> usize {
     num_bits.div_ceil(64)
   }

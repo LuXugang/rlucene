@@ -34,7 +34,7 @@ impl<TS> MockLowerCaseFilter<TS>
 where
   TS: TokenStream,
 {
-  /// Sole constructor.
+  /// Lowercases the terms produced by `input`.
   pub fn new(input: TS) -> Self {
     Self {
       token_filter_base: TokenFilterBase::new(input),

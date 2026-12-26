@@ -97,7 +97,7 @@ impl DocValuesLongHashSet {
     }
   }
   /// check for membership in the set.
-  /// You should use minValue and maxValue to guide/terminate iteration before calling this.
+  /// You should use `min_value` and `max_value` to guide/terminate iteration before calling this.
   pub(crate) fn contains(&self, l: i64) -> bool {
     if l == MISSING {
       return self.has_missing_value;

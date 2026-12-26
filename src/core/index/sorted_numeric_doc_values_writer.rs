@@ -230,7 +230,7 @@ impl SortedNumericDocValuesWriter {
     self.update_bytes_used()?;
     Ok(())
   }
-  // finalize currentDoc: this sorts the values in the current doc
+  // finalize current_doc: this sorts the values in the current doc
   fn finish_current_doc(&mut self) -> Result<()> {
     if self.current_doc == -1 {
       return Ok(());

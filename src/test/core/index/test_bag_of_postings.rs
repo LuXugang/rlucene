@@ -150,7 +150,7 @@ fn test() -> Result<()> {
   let leaf_reader = leaves[0].reader();
   let terms_opt = leaf_reader.terms("field")?;
   let terms = terms_opt.expect("terms must exist");
-  // numTerms-1 because there cannot be a term 0 with 0 postings:
+  // num_terms-1 because there cannot be a term 0 with 0 postings:
   assert_eq!((num_terms - 1) as i64, terms.size()?);
   let mut terms_enum = terms.iterator()?;
   loop {

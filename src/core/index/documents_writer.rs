@@ -47,7 +47,7 @@ use std::thread;
 ///
 /// Once we have used our allowed RAM buffer, or the number of added docs is large enough (in the
 /// case we are flushing by doc count instead of RAM usage), we create a real segment and flush it to
-/// the [`Directory`](crate::core::store::directory::Directory).
+/// the [`Directory`].
 ///
 /// Threads:
 ///
@@ -58,8 +58,9 @@ use std::thread;
 /// DWPT fills up enough RAM or holds enough documents in memory, the DWPT is checked out for flush and
 /// all changes are written to the directory. Each DWPT corresponds to one segment being written.
 ///
-/// When `flush` is called by [`IndexWriter`](crate::core::index::index_writer::IndexWriter), we check out all DWPTs associated with the
-/// current [`DocumentsWriterDeleteQueue`] out of the [`DocumentsWriterPerThreadPool`] and
+/// When `flush` is called by [`IndexWriter`], we check out all DWPTs associated with the
+/// current [`DocumentsWriterDeleteQueue`] out of the
+/// [`DocumentsWriterPerThreadPool`](crate::core::index::documents_writer_per_thread_pool::DocumentsWriterPerThreadPool) and
 /// write them to disk. The flush process can piggyback on incoming indexing threads or even block
 /// them from adding documents if flushing can’t keep up with new documents being added. Unless the
 /// stall control kicks in to block indexing threads, flushes happen concurrently with indexing requests.
@@ -159,8 +160,8 @@ where
     F: FnOnce(&DocumentsWriterDeleteQueue) -> Result<i64>,
     L: LiveIndexWriterConfig,
   {
-    // Check the applyAllDeletes flag first. This helps exit early most of the time without checking
-    // isFullFlush(), which takes a lock and introduces contention on small documents that are quick
+    // Check the apply_all_deletes flag first. This helps exit early most of the time without checking
+    // `is_full_flush`, which takes a lock and introduces contention on small documents that are quick
     // to index.
     let _guard = &self.guard.lock();
     let mut seq_no = {
@@ -180,8 +181,8 @@ where
   fn apply_all_deletes(&self) -> Result<bool> {
     let delete_queue = self.flush_control.delete_queue.lock().clone();
 
-    // Check the applyAllDeletes flag first. This helps exit early most of the time without checking
-    // isFullFlush(), which takes a lock and introduces contention on small documents that are quick
+    // Check the apply_all_deletes flag first. This helps exit early most of the time without checking
+    // `is_full_flush`, which takes a lock and introduces contention on small documents that are quick
     // to index.
     let should_apply_all_deletes = self.flush_control.get_apply_all_deletes()
             && !self.flush_control.is_full_flush()
@@ -354,7 +355,7 @@ where
       .get_max_completed_seq_no()
   }
   pub(crate) fn any_changes(&self) -> Result<bool> {
-    // changes are either in a DWPT or in the deleteQueue.
+    // changes are either in a DWPT or in the delete_queue.
     // yet if we currently flush deletes and / or dwpt there
     // could be a window where all changes are in the ticket queue
     // before they are published to the IW. ie we need to check if the
@@ -509,7 +510,7 @@ where
     let mut seq_no = 0;
     let config = &writer.config.base;
     let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| -> Result<()> {
-      // This must happen after we've pulled the DWPT because IW.close
+      // This must happen after we've pulled the DWPT because `IndexWriter::close`
       // waits for all DWPT to be released:
       self.ensure_open()?;
       let mut dw = Some(dwpt_wrapper.dwpt.lock());
@@ -767,9 +768,9 @@ where
     true
   }
 
-  // FlushAllThreads is synced by IW fullFlushLock. Flushing all threads is a
-  // two stage operation; the caller must ensure (in try/finally) that finishFlush
-  // is called after this method, to release the flush lock in DWFlushControl
+  // The caller holds the index writer's `full_flush_lock` and must call
+  // `finish_full_flush` even if this stage fails, so the flush control can
+  // finish or abort the full flush.
   pub(crate) fn flush_all_threads<L>(&self, writer: &IndexWriter<D>, config: &L) -> Result<i64>
   where
     L: LiveIndexWriterConfig,
@@ -875,7 +876,7 @@ where
   }
 
   /// Returns the number of bytes currently being flushed
-  /// This is a subset of the value returned by ramBytesUsed()
+  /// This is a subset of the value returned by `ram_bytes_used`.
   pub(crate) fn get_flushing_bytes(&self) -> i64 {
     self.flush_control.get_flushing_bytes(None)
   }

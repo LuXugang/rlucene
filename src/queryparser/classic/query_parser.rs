@@ -242,7 +242,7 @@ impl<'query> QueryParserInput<'query> {
     parser: &P,
     field: Option<&str>,
   ) -> Result<Option<Query>> {
-    // The inherited setting can also be changed through base_mut.
+    // The setting can also be changed through `base_mut`.
     if !self.split_on_whitespace && parser.base().get_auto_generate_phrase_queries() {
       return Err(LuceneError::illegal_argument(
         AUTO_GENERATE_PHRASE_QUERIES_REQUIRES_SPLIT,

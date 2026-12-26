@@ -17,17 +17,10 @@
 use crate::core::search::score_doc::{ScoreDoc, ScoreDocLike};
 use crate::core::util::error::lucene_error::Result;
 use crate::core::util::priority_queue::{Compare, PriorityQueue};
-/// Creates a new instance with `size` elements.
-/// If `pre_populate` is set to `true`, the queue will pre-populate itself with sentinel objects
-/// and set its [`size`] `size`.
-/// In that case, you should not rely on [`size`] to get the number of actual elements
-/// that were added to the queue, but keep track yourself.
+/// Creates a hit queue with capacity `size` and preallocates its backing storage.
 ///
-/// **NOTE:** This struct pre-allocates a full array of length `size`.
-///
-/// # Parameters
-/// - `size`: the requested size of this queue.
-/// - `pre_populate`: specifies whether to pre-populate the queue with sentinel values.
+/// With `pre_populate`, the queue starts with `size` sentinel hits. [`PriorityQueue::size`]
+/// counts sentinels too, so callers track how many actual hits they add separately.
 pub fn new(size: usize, pre_populate: bool) -> Result<PriorityQueue<ScoreDoc, HitQueueComparator>> {
   PriorityQueue::with_sentinel_object(
     size,

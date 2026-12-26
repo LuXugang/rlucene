@@ -52,8 +52,8 @@ where
   SIM: Similarity,
   IRC: IndexReaderContext + 'static,
 {
-  /// Return the number of matches of required clauses, or -1 if unknown, or numDocs if there are no
-  /// required clauses.
+  /// Returns the number of matches of required clauses, `-1` if unknown, or
+  /// the total number of documents if there are no required clauses.
   fn req_count(
     &self,
     context: &LeafReaderContext<IRCLeafReader<IRC>>,
@@ -84,7 +84,7 @@ where
         // count of the conjunction
         req_count = count;
       } else {
-        // We have two clauses whose count is in [1, numDocs), we can't figure out the number of
+        // Two clauses have counts in `1..num_docs`, so we can't figure out the number of
         // docs that match the conjunction without running the query.
         return Ok(-1);
       }
@@ -130,7 +130,7 @@ where
         // the disjunction.
         opt_count = count;
       } else {
-        // We have two clauses whose count is in [1, numDocs), we can't figure out the number of
+        // Two clauses have counts in `1..num_docs`, so we can't figure out the number of
         // docs that match the disjunction without running the query.
         unknown_count = true;
       }
@@ -388,7 +388,7 @@ where
       self.req_count(context, searcher)?
     } else {
       // The query has a non-zero min-should match. We could handle some cases, e.g.
-      // minShouldMatch=N and we can find N SHOULD clauses that match all docs, but are there
+      // `min_should_match` is N and N `SHOULD` clauses match all documents, but are there
       // real-world queries that would benefit from Lucene handling this case?
       -1
     };

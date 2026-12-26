@@ -148,7 +148,7 @@ impl CompiledAutomaton {
     // simplify requires a DFA
     if simplify && automaton.is_deterministic() {
       // Test whether the automaton is a "simple" form and
-      // if so, don't create a runAutomaton.  Note that on a
+      // if so, don't create a run automaton. Note that on a
       // large automaton these tests could be costly:
       if Operations::is_empty(&automaton)? {
         return Ok(Self {
@@ -307,7 +307,7 @@ impl CompiledAutomaton {
       LuceneError::illegal_state("no transition below the lead label exists in add_tail")
     })?;
     automaton.get_transition(state, max_index, &mut self.transition);
-    // Append floorLabel
+    // Append `floor_label`.
     let floor_label = if self.transition.max > lead_label - 1 {
       lead_label - 1
     } else {

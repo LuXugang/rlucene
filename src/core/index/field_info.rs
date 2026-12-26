@@ -302,7 +302,7 @@ impl FieldInfo {
     Ok(())
   }
 
-  /// Verify that the provided docValues type are the same
+  /// Verify that the provided doc values type are the same
   pub(crate) fn verify_same_doc_values_type(
     field_name: &str,
     doc_values_type1: &DocValuesType,
@@ -316,7 +316,7 @@ impl FieldInfo {
     Ok(())
   }
 
-  /// Verify that the provided docValuesSkipIndex are the same
+  /// Verify that the provided `doc_values_skip_index` are the same
   pub(crate) fn verify_same_doc_values_skip_index(
     field_name: &str,
     skip_index1: &DocValuesSkipIndexType,
@@ -344,7 +344,7 @@ impl FieldInfo {
     Ok(())
   }
 
-  /// Verify that the provided omitNorms are the same
+  /// Verify that the provided `omit_norms` flag are the same
   pub(crate) fn verify_same_omit_norms(
     field_name: &str,
     omit_norms1: bool,
@@ -567,14 +567,14 @@ impl FieldInfo {
     &self.doc_values_skip_index
   }
 
-  /// Sets the docValues generation of this field.
+  /// Sets the doc values generation of this field.
   pub fn set_doc_values_gen(&self, dv_gen: i64) -> Result<()> {
     self.dv_gen.store(dv_gen, Relaxed);
     self.check_consistency()?;
     Ok(())
   }
 
-  /// Returns the docValues generation of this field, or -1 if no docValues
+  /// Returns the doc values generation of this field, or -1 if no doc values
   /// updates exist for it.
   pub fn get_doc_values_gen(&self) -> i64 {
     self.dv_gen.load(Relaxed)

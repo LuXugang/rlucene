@@ -106,7 +106,7 @@ fn runs_worst_case(length: usize, min_run: usize) -> LinkedList<usize> {
 
 /// Adds a sequence x_1, ..., x_n of run lengths to `runs` such that:
 /// 1. X = x_1 + ... + x_n
-/// 2. x_j >= minRun for all j
+/// 2. `x_j >= min_run` for all `j`
 /// 3. x_1 + ... + x_{j-2} < x_j < x_1 + ... + x_{j-1} for all j
 ///
 /// These conditions guarantee that TimSort merges all x_j's one by one (resulting in X) using only
@@ -122,17 +122,17 @@ fn generate_wrong_elem(mut x: usize, min_run: usize, runs: &mut LinkedList<usize
 
     // Specialized strategies
     if (3 * min_run + 3..=4 * min_run + 1).contains(&x) {
-      // Add x_1=MIN+1, x_2=MIN, x_3=X-newTotal to runs.
+      // Add x_1=MIN+1, x_2=MIN, x_3=`x - new_total` to runs.
       new_total = 2 * min_run + 1;
     } else if (5 * min_run + 5..=6 * min_run + 5).contains(&x) {
-      // Add x_1=MIN+1, x_2=MIN, x_3=MIN+2, x_4=X-newTotal to runs.
+      // Add x_1=MIN+1, x_2=MIN, x_3=MIN+2, x_4=`x - new_total` to runs.
       new_total = 3 * min_run + 3;
     } else if (8 * min_run + 9..=10 * min_run + 9).contains(&x) {
-      // Add x_1=MIN+1, x_2=MIN, x_3=MIN+2, x_4=2MIN+2, x_5=X-newTotal to runs.
+      // Add x_1=MIN+1, x_2=MIN, x_3=MIN+2, x_4=2MIN+2, x_5=`x - new_total` to runs.
       new_total = 5 * min_run + 5;
     } else if (13 * min_run + 15..=16 * min_run + 17).contains(&x) {
       // Add x_1=MIN+1, x_2=MIN, x_3=MIN+2, x_4=2MIN+2, x_5=3MIN+4,
-      // x_6=X-newTotal to runs.
+      // x_6=`x - new_total` to runs.
       new_total = 8 * min_run + 9;
     }
     runs.push_front(x - new_total);

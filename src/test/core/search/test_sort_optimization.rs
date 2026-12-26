@@ -235,7 +235,7 @@ fn test_long_sort_optimization_on_field_not_indexed_with_points() -> Result<()> 
   let reader = directory_reader::open_from_writer(&writer)?;
   writer.close()?;
 
-  // single-threaded so totalHits is deterministic
+  // Use one thread for a deterministic total hit count.
   let maybe_wrap = random.random_bool(0.5);
   let searcher =
     new_searcher_with_threads(&mut random, reader, maybe_wrap, random_bool(0.5), false)?;
@@ -1014,10 +1014,10 @@ fn test_doc_sort_optimization() -> Result<()> {
   }
   Ok(())
 }
-/// Test that sorting on _doc works correctly.
-/// This test goes through DefaultBulkSorter::scoreRange, where scorerIterator is BitSetIterator.
-/// As a conjunction of this BitSetIterator with DocComparator's iterator, we get BitSetConjunctionDISI.
-/// BitSetConjuctionDISI advances based on the DocComparator's iterator, and doesn't consider that its BitSetIterator may have advanced passed a certain doc.
+/// Tests sorting by `_doc` through `DefaultBulkScorer`'s `score_range` path.
+/// It intersects a `BitSetIterator` with the iterator from `DocComparator`, producing a
+/// `BitSetConjunctionDISI`. The conjunction advances using the comparator's iterator even
+/// if the bit-set iterator has already advanced past a candidate document.
 #[test]
 fn test_doc_sort() -> Result<()> {
   let mut random = random();

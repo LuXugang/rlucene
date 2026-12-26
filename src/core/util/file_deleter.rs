@@ -194,11 +194,11 @@ where
     for file_name in files {
       let file_name = file_name.as_ref();
       // NOTE: it's very unusual yet possible for the
-      // refCount to be present and 0: it can happen if you
+      // reference count to be present and 0: it can happen if you
       // open IW on a crashed index, and it removes a bunch
       // of unref'd files, and then you add new docs / do
       // merging, and it reuses that segment name.
-      // TestCrash.testCrashAfterReopen can hit this:
+      // The upstream `TestCrash.testCrashAfterReopen` test can hit this:
       if !self.exists(file_name) {
         if let Some(messenger) = &self.messenger {
           messenger.accept_formatted(
@@ -313,7 +313,7 @@ where
 
 /// Tracks the reference count for a single index file:
 pub struct RefCount {
-  // fileName used only for better assert error messages
+  // `file_name` improves the assertion messages.
   #[cfg(debug_assertions)]
   file_name: String,
   #[cfg(debug_assertions)]

@@ -94,11 +94,9 @@ pub trait SearchEquivalenceTestBase {
     Ok(())
   }
 
-  /**
-   * Asserts that the documents returned by `q1` are a subset of those returned by `q2`.
-   *
-   * Both queries will be filtered by `filter`.
-   */
+  /// Asserts that the documents returned by `q1` are a subset of those returned by `q2`.
+  ///
+  /// Applies `filter` to both queries.
   fn assert_subset_of_with_filter(
     &self,
     q1: &Query,

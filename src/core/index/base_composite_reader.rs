@@ -72,7 +72,7 @@ where
   ///
   /// * `sub_readers` – the wrapped sub-readers.
   ///   This vector is returned by [`get_sequential_sub_readers`](Self::get_sequential_sub_readers)
-  ///   and used to resolve the correct sub-reader for docID-based methods.
+  ///   and used to resolve the correct sub-reader for doc ID-based methods.
   ///   **Please note:** this vector is **not** cloned and **not** protected for modification;
   ///   the implementation is responsible for doing this.
   ///
@@ -151,15 +151,11 @@ where
     ))
   }
   pub fn num_docs(&self) -> Result<i32> {
-    // Don't call ensureOpen() here (it could affect performance)
-    // We want to compute numDocs() lazily so that creating a wrapper that hides
-    // some documents isn't slow at wrapping time, but on the first time that
-    // numDocs() is called. This can help as there are lots of use-cases of a
-    // reader that don't involve calling numDocs().
-    // However it's not crucial to make sure that we don't call numDocs() more
-    // than once on the sub readers, since they likely cache numDocs() anyway,
-    // hence the opaque read.
-    // http://gee.cs.oswego.edu/dl/html/j9mm.html#opaquesec.
+    // Skip `ensure_open` here to avoid its cost. Compute `num_docs` lazily so that
+    // creating a wrapper that hides documents stays cheap until the count is needed.
+    // The relaxed load can allow concurrent callers to recompute the count, which
+    // is acceptable because the subreaders likely cache their own counts.
+    // This corresponds to Java's opaque read: http://gee.cs.oswego.edu/dl/html/j9mm.html#opaquesec.
     let num_docs = self.num_docs.load(Ordering::Relaxed);
     if num_docs != -1 {
       return Ok(num_docs);

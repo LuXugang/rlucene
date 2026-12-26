@@ -129,7 +129,7 @@ fn test() -> Result<()> {
       // TestUtil::check_index(dir.as_ref())?;
       // dir.set_random_io_exception_rate_on_open(rate);
 
-      // Verify numDocs only increases, to catch IndexWriter
+      // Verify document count only increases, to catch IndexWriter
       // accidentally deleting the index:
       dir.as_mock().set_random_io_exception_rate_on_open(0.0);
       assert!(

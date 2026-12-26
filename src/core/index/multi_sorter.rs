@@ -337,7 +337,7 @@ where
         }
       }
     }
-    // tie-break by docID natural order:
+    // tie-break by doc ID natural order:
     if a.reader_index != b.reader_index {
       return Ok(a.reader_index < b.reader_index);
     }

@@ -1407,7 +1407,7 @@ impl DirectIntersectTermsEnum {
           }
         }
 
-        // startTerm is >= last term so this enum will not return any terms.
+        // `start_term` is at or beyond the last term, so this iterator will not return any terms.
         self.term_ord = self.term_ord.and_then(|term_ord| term_ord.checked_sub(1));
         return Ok(());
       }

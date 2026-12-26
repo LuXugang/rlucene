@@ -19,7 +19,7 @@ use crate::core::analysis::reader::{Reader, ReaderEnum};
 use crate::core::util::error::lucene_error::{LuceneError, Result};
 use std::collections::BTreeMap;
 
-/// the purpose of this charfilter is to send offsets out of bounds if the analyzer doesn't use correctOffset or does incorrect offset math.
+/// Produces out-of-bounds offsets if the analyzer skips or miscalculates offset correction.
 #[derive(Clone, Debug)]
 pub struct MockCharFilter {
   input: Box<ReaderEnum>,

@@ -65,15 +65,15 @@ pub const DEFAULT_NO_CFS_RATIO: f64 = 0.1;
 /// segments, each up to 5 * 1.25 GB in size (since an extra 25% buffer increase in the expected
 /// segment size is targetted).
 ///
-/// findForcedDeletesMerges should never produce segments greater than maxSegmentSize.
+/// `find_forced_deletes_merges` should never produce segments larger than the maximum segment size.
 ///
 /// **NOTE**: This policy returns natural merges whose size is below the
 /// [`TieredMergePolicy::set_floor_segment_mb`] floor segment size for
 /// [`TieredMergePolicy::find_full_flush_merges`] full-flush merges.
 #[derive(Clone)]
 pub struct TieredMergePolicy {
-  // User-specified maxMergeAtOnce. In practice we always take the min of its
-  // value and segsPerTier for segments above the floor size to avoid suboptimal merging.
+  // User-specified max_merge_at_once. In practice we always take the min of its
+  // value and segs_per_tier for segments above the floor size to avoid suboptimal merging.
   max_merge_at_once: i32,
   max_merged_segment_bytes: i64,
   floor_segment_bytes: i64,
@@ -119,7 +119,7 @@ impl TieredMergePolicy {
     Ok(self)
   }
 
-  /// Returns the current maxMergeAtOnce setting.
+  /// Returns the current `max_merge_at_once` setting.
   pub fn get_max_merge_at_once(&self) -> i32 {
     self.max_merge_at_once
   }
@@ -167,7 +167,7 @@ impl TieredMergePolicy {
     Ok(self)
   }
 
-  /// Returns the current deletesPctAllowed setting.
+  /// Returns the current `deletes_pct_allowed` setting.
   pub fn get_deletes_pct_allowed(&self) -> f64 {
     self.deletes_pct_allowed
   }
@@ -216,7 +216,7 @@ impl TieredMergePolicy {
     Ok(self)
   }
 
-  /// Returns the current forceMergeDeletesPctAllowed setting.
+  /// Returns the current `force_merge_deletes_pct_allowed` setting.
   ///
   /// See also [`TieredMergePolicy::set_force_merge_deletes_pct_allowed`].
   pub fn force_merge_deletes_pct_allowed(&self) -> f64 {
@@ -246,8 +246,8 @@ impl TieredMergePolicy {
   }
 
   /// Sets the target search concurrency. This prevents creating segments that are bigger than
-  /// maxDoc/targetSearchConcurrency, which in turn makes the work parallelizable into
-  /// targetSearchConcurrency slices of similar doc counts. It also makes merging less aggressive,
+  /// `max_doc`/`target_search_concurrency`, which in turn makes the work parallelizable into
+  /// `target_search_concurrency` slices of similar doc counts. It also makes merging less aggressive,
   /// as higher values result in indices that do less merging and have more segments
   pub fn set_target_search_concurrency(
     &mut self,
@@ -392,7 +392,7 @@ impl TieredMergePolicy {
         let mut idx = start_idx;
         while idx < sorted_eligible.len()
                     && candidate.len() < self.max_merge_at_once as usize
-                    // We allow merging more than mergeFactor segments together if the merged segment
+                    // We allow merging more than merge_factor segments together if the merged segment
                     // would be less than the floor segment size. This is important because segments
                     // below the floor segment size are more aggressively merged by this policy, so we
                     // need to grow them as quickly as possible.
@@ -410,7 +410,7 @@ impl TieredMergePolicy {
             || (bytes_this_merge > self.floor_segment_bytes
               && doc_count_this_merge + seg_doc_count as i64 > allowed_doc_count as i64)
           {
-            // Only set hitTooLarge when reaching the maximum byte size, as this will create
+            // Only set hit_too_large when reaching the maximum byte size, as this will create
             // segments of the maximum size which will no longer be eligible for merging for a long
             // time (until they accumulate enough deletes).
             hit_too_large |= bytes_this_merge + seg_bytes > max_merged_segment_bytes;
@@ -433,7 +433,7 @@ impl TieredMergePolicy {
           doc_count_this_merge += seg_doc_count as i64;
           idx += 1;
         }
-        // We should never see an empty candidate: we iterated over maxMergeAtOnce
+        // We should never see an empty candidate: we iterated over max_merge_at_once
         // segments, and already pre-excluded the too-large segments:
         debug_assert!(!candidate.is_empty());
 
@@ -499,9 +499,8 @@ impl TieredMergePolicy {
       if best_score.is_none() {
         return Ok(spec);
       }
-      // The mergeType == FORCE_MERGE_DELETES behaves as the code does currently and can create a
-      // large number of
-      // concurrent big merges. If we make findForcedDeletesMerges behave as findForcedMerges and
+      // `MergeType::ForceMergeDeletes` can create many concurrent large merges.
+      // If it shares the behavior of `find_forced_merges` and
       // cycle through
       // we should remove this.
       if !have_one_large_merge || !best_too_large || merge_type == MergeType::ForceMergeDeletes {
@@ -598,7 +597,7 @@ impl TieredMergePolicy {
     };
 
     // Strongly favor merges with less skew (smaller
-    // mergeScore is better):
+    // merge_score is better):
     let mut merge_score = skew;
 
     // Gently favor smaller merges over bigger ones. We
@@ -777,7 +776,7 @@ where
         allowed_del_count -= seg.del_count;
         false
       } else if concurrency_count + too_big_count < self.target_search_concurrency - 1 {
-        // Make sure we count a whole segment for the first targetSearchConcurrency-1 segments to
+        // Make sure we count a whole segment for the first target_search_concurrency-1 segments to
         // avoid over merging on the lower levels.
         concurrency_count += 1;
         allowed_seg_count += 1.0;
@@ -808,7 +807,7 @@ where
         level_size * merge_factor as i64,
       );
     }
-    // allowedSegCount may occasionally be less than segsPerTier
+    // allowed_seg_count may occasionally be less than segs_per_tier
     // if segment sizes are below the floor size
 
     allowed_seg_count = CoreHelper::max_f64(allowed_seg_count, self.segs_per_tier);
@@ -1081,7 +1080,7 @@ where
     }
     let merging = merge_context.get_merging_segments(inner);
     // First do a quick check that there's any work to do.
-    // NOTE: this makes BaseMergePOlicyTestCase.testFindForcedDeletesMerges work
+    // The merge policy's `test_find_forced_deletes_merges` covers this early exit.
     let mut have_work = false;
     let mut total_del_count: i32 = 0;
 

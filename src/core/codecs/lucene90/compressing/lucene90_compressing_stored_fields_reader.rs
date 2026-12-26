@@ -380,7 +380,7 @@ where
     debug_assert!(self.state.contains(doc_id));
     Ok((self.state.document(doc_id)?, &self.field_infos))
   }
-  /// Checks if a given docID was loaded in the current block state.
+  /// Checks if a given doc ID was loaded in the current block state.
   pub(crate) fn is_loaded(&self, doc_id: i32) -> Result<bool> {
     if !self.merging {
       return Err(LuceneError::illegal_state(
@@ -523,7 +523,7 @@ where
                   Self::read_field($input, visitor, field_info, bits, writer.as_deref_mut())?;
                 },
                 Status::No => {
-                  // don't skipField on last field value; treat like
+                  // don't skip_field on last field value; treat like
                   // STOP
                   if field_idx == doc.num_stored_fields - 1 {
                     return Ok(());
@@ -656,7 +656,7 @@ where
       Ok(())
     }));
     if !success {
-      // if the read failed, set chunkDocs to 0 so that it does not
+      // if the read failed, set chunk_docs to 0 so that it does not
       // contain any docs anymore and is not reused. This should help
       // get consistent errors when trying to get several
       // documents which are in the same corrupted block since it will
@@ -779,8 +779,8 @@ where
     }
     Ok(())
   }
-  /// Get the serialized representation of the given docID.
-  /// This docID has to be contained in the current block.
+  /// Get the serialized representation of the given doc ID.
+  /// This doc ID has to be contained in the current block.
   pub fn document(&mut self, doc_id: i32) -> Result<SerializedDocument<'_, I>> {
     if !self.contains(doc_id) {
       return Err(LuceneError::illegal_argument(""));

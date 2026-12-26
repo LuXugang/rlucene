@@ -72,9 +72,9 @@ use crate::queries::function::value_source::ValueSourceLeafComparator;
 ///   comparator, in cases where your comparator is not the primary one (i.e.,
 ///   is only used to break ties from the comparators before it).
 /// - [`compare_bottom`](LeafFieldComparator::compare_bottom) Compare a new hit
-///   (docID) against the "weakest" (bottom) entry in the queue.
+///   (document ID) against the "weakest" (bottom) entry in the queue.
 /// - [`compare_top`](LeafFieldComparator::compare_top) Compares a new hit
-///   (docID) against the top value previously set by a call to
+///   (document ID) against the top value previously set by a call to
 ///   [`FieldComparator::set_top_value`].
 /// - [`copy`](LeafFieldComparator::copy) Installs a new hit into the priority
 ///   queue. The
@@ -111,7 +111,7 @@ pub trait LeafFieldComparator {
   /// (invoked the most frequently).
   ///
   /// # Arguments
-  /// - `doc`: The docID that was hit.
+  /// - `doc`: The document ID that was hit.
   /// - `scorer`: The scorer instance currently used to evaluate the hit.
   /// - `comparator`: The parent field comparator associated with this leaf comparator.
   ///
@@ -138,9 +138,9 @@ pub trait LeafFieldComparator {
   /// should return the same result as if `top_value` were slot1 and the
   /// new document were slot2.
   ///
-  /// This is only called for searches that use searchAfter (deep paging).
+  /// Only called when paging through results with `IndexSearcher::search_after`.
   /// # Arguments
-  /// - `doc`: The docID that was hit.
+  /// - `doc`: The document ID that was hit.
   /// - `scorer`: The scorer instance currently used to evaluate the hit.
   /// - `comparator`: The parent field comparator associated with this leaf comparator.
   ///
@@ -168,7 +168,7 @@ pub trait LeafFieldComparator {
   ///
   /// # Arguments
   /// - `slot`: The slot to copy the hit to.
-  /// - `doc`: The docID relative to the current reader.
+  /// - `doc`: The document ID relative to the current reader.
   /// - `scorer`: The scorer instance currently used to evaluate the hit.
   /// - `comparator`: The parent field comparator associated with this leaf comparator.
   ///

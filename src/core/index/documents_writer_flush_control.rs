@@ -72,21 +72,21 @@ where
   full_flush: bool,
   // only for assertion that we don't get stale DWPTs from the pool
   full_flush_mark_done: bool,
-  // The flushQueue is used to concurrently distribute DWPTs that are ready to be flushed ie. when a
+  // The flush_queue is used to concurrently distribute DWPTs that are ready to be flushed ie. when a
   // full flush is in
   // progress. This might be triggered by a commit or NRT refresh. The trigger will only walk all
   // eligible DWPTs and
-  // mark them as flushable putting them in the flushQueue ready for other threads (ie. indexing
+  // mark them as flushable putting them in the flush_queue ready for other threads (ie. indexing
   // threads) to help flushing
   flush_queue: VecDeque<Arc<DwptWrapper<D>>>,
   // only for safety reasons if a DWPT is close to the RAM limit
   blocked_flushes: VecDeque<Arc<DwptWrapper<D>>>,
-  // flushingWriters holds all currently flushing writers. There might be writers in this list that
-  // are also in the flushQueue which means that writers in the flushingWriters list are not
+  // flushing_writers holds all currently flushing writers. There might be writers in this list that
+  // are also in the flush_queue which means that writers in the flushing_writers list are not
   // necessarily
   // already actively flushing. They are only in the state of flushing and might be picked up in the
   // future by
-  // polling the flushQueue
+  // polling the flush_queue
   flushing_writers: Vec<Arc<DwptWrapper<D>>>,
   stall_start_ns: Instant,
   // only with assert
@@ -195,16 +195,15 @@ where
 
       let ram = flush_bytes + active_bytes;
       let ram_buffer_bytes = (inner.max_configured_ram_buffer * 1024.0 * 1024.0) as i64;
-      // take peakDelta into account - worst case is that all flushing, pending and blocked DWPT had
-      // maxMem and the last doc had the peakDelta
+      // take peak_delta into account - worst case is that all flushing, pending and blocked DWPT had
+      // maxMem and the last doc had the peak_delta
 
-      // 2 * ramBufferBytes -> before we stall we need to cross the 2xRAM Buffer border this is
-      // still a valid limit
-      // (numPending + numFlushingDWPT() + numBlockedFlushes()) * peakDelta) -> those are the total
-      // number of DWPT that are not active but not yet fully flushed
+      // Twice the RAM buffer in bytes: we stall only after crossing this threshold.
+      // Multiply the pending, flushing, and blocked DWPT count by the peak RAM delta.
+      // These DWPTs are no longer active but have not fully flushed.
       // all of them could theoretically be taken out of the loop once they crossed the RAM buffer
       // and the last document was the peak delta
-      // (numDocsSinceStalled * peakDelta) -> at any given time there could be n threads in flight
+      // (num_docs_since_stalled * peak_delta) -> at any given time there could be n threads in flight
       // that crossed the stall control before we reached the limit and each of them could hold a
       // peak document
       let expected = (2 * ram_buffer_bytes)
@@ -296,12 +295,12 @@ where
     // per document. The reason we update this under lock is that we mark DWPTs as pending without
     // acquiring it's
     // lock in `set_flush_pending`; this also reads committed bytes and modifies the
-    // flush/activeBytes.
+    // flush/active_bytes.
     // In the future we can clean this up to be more intuitive.
     per_thread.commit_last_bytes_used(delta)?;
     let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-      // We need to differentiate here if we are pending since setFlushPending
-      // moves the perThread memory to the flushBytes and we could be set to
+      // We need to differentiate here if we are pending since set_flush_pending
+      // moves the per_thread memory to the flush_bytes and we could be set to
       // pending during a delete
       if per_thread.is_flush_pending() {
         inner.flush_bytes += delta;
@@ -571,7 +570,7 @@ where
       !inner.flushing_writers.contains(&per_thread),
       "DWPT is already flushing"
     );
-    // Record the flushing DWPT to reduce flushBytes in doAfterFlush
+    // Record the flushing DWPT to reduce flush_bytes in do_after_flush
     inner.flushing_writers.push(per_thread);
   }
   pub(crate) fn next_pending_flush<L>(
@@ -726,12 +725,12 @@ where
       // Set a new delete queue - all subsequent DWPT will use this queue until
       // we do another full flush
       self.per_thread_pool.lock_new_writers();
-      // no new thread-states while we do a flush otherwise the seqNo
+      // no new thread-states while we do a flush otherwise the sequence number
       // accounting might be off
 
       let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| -> Result<i64> {
         let size = self.per_thread_pool.size();
-        // Insert a gap in seqNo of current active thread count, in the worst case each of those
+        // Insert a gap in sequence number of current active thread count, in the worst case each of those
         // threads now have one operation in flight.  It's fine
         // if we have some sequence numbers that were never assigned:
         documents_writer.reset_delete_queue(guard, size.try_convert()?)
@@ -775,7 +774,7 @@ where
 
     {
       // make sure we move all DWPT that are where concurrently marked as
-      // pending and moved to blocked are moved over to the flushQueue. There is
+      // pending and moved to blocked are moved over to the flush_queue. There is
       // a chance that this happens since we marking DWPT for full flush without
       // blocking indexing
       let delete_queue = self.delete_queue.lock().clone();
@@ -927,7 +926,7 @@ where
       for dwpt_wrapper in blocked_flushes {
         let abort_result =
           std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| -> Result<()> {
-            // add the blockedFlushes for correct accounting in doAfterFlush
+            // add the blocked_flushes for correct accounting in do_after_flush
             self.add_flushing_dwpt(dwpt_wrapper.clone(), inner);
             let num_docs_in_ram = {
               let dwpt = dwpt_wrapper.dwpt.lock();

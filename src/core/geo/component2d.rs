@@ -20,7 +20,7 @@ use crate::core::util::core_helper::CoreHelper;
 use crate::core::util::error::lucene_error::Result;
 use std::sync::Arc;
 
-/// 2D Geometry object that supports spatial relationships with bounding boxes, triangles and points
+/// A two-dimensional shape that can be tested against points, boxes, line segments, and triangles.
 pub trait Component2D {
   /// min X value for the component
   fn get_min_x(&self) -> f64;
@@ -34,13 +34,13 @@ pub trait Component2D {
   /// max Y value for the component
   fn get_max_y(&self) -> f64;
 
-  /// relates this component2D with a point
+  /// Returns `true` if the component contains the point.
   fn contains(&self, x: f64, y: f64) -> bool;
 
-  /// relates this component2D with a bounding box
+  /// Returns the spatial relationship between the component and the bounding box.
   fn relate(&self, min_x: f64, max_x: f64, min_y: f64, max_y: f64) -> Result<Relation>;
 
-  /// return true if this component2D intersects the provided line
+  /// Returns `true` if this component intersects the line segment.
   #[allow(clippy::too_many_arguments)]
   fn intersects_line(
     &self,
@@ -54,7 +54,7 @@ pub trait Component2D {
     b_y: f64,
   ) -> bool;
 
-  /// return true if this component2D intersects the provided triangle
+  /// Returns `true` if this component intersects the triangle.
   #[allow(clippy::too_many_arguments)]
   fn intersects_triangle(
     &self,
@@ -70,7 +70,7 @@ pub trait Component2D {
     c_y: f64,
   ) -> bool;
 
-  /// return true if this component2D contains the provided line
+  /// Returns `true` if this component contains the line segment.
   #[allow(clippy::too_many_arguments)]
   fn contains_line(
     &self,
@@ -84,7 +84,7 @@ pub trait Component2D {
     b_y: f64,
   ) -> bool;
 
-  /// return true if this component2D contains the provided triangle
+  /// Returns `true` if this component contains the triangle.
   #[allow(clippy::too_many_arguments)]
   fn contains_triangle(
     &self,
@@ -100,10 +100,10 @@ pub trait Component2D {
     c_y: f64,
   ) -> bool;
 
-  /// Compute the within relation of this component2D with a point
+  /// Returns the component's [`WithinRelation`] to a point.
   fn within_point(&self, x: f64, y: f64) -> Result<WithinRelation>;
 
-  /// Compute the within relation of this component2D with a line
+  /// Returns the component's [`WithinRelation`] to a line segment.
   #[allow(clippy::too_many_arguments)]
   fn within_line(
     &self,
@@ -118,7 +118,7 @@ pub trait Component2D {
     b_y: f64,
   ) -> Result<WithinRelation>;
 
-  /// Compute the within relation of this component2D with a triangle
+  /// Returns the component's [`WithinRelation`] to a triangle.
   #[allow(clippy::too_many_arguments)]
   fn within_triangle(
     &self,
@@ -137,7 +137,7 @@ pub trait Component2D {
     ca: bool,
   ) -> Result<WithinRelation>;
 
-  /// return true if this component2D intersects the provided line
+  /// Returns `true` if this component intersects the line segment.
   fn intersects_line_values(&self, a_x: f64, a_y: f64, b_x: f64, b_y: f64) -> bool {
     let min_y = CoreHelper::min_f64(a_y, b_y);
     let min_x = CoreHelper::min_f64(a_x, b_x);
@@ -146,7 +146,7 @@ pub trait Component2D {
     self.intersects_line(min_x, max_x, min_y, max_y, a_x, a_y, b_x, b_y)
   }
 
-  /// return true if this component2D intersects the provided triangle
+  /// Returns `true` if this component intersects the triangle.
   fn intersects_triangle_values(
     &self,
     a_x: f64,
@@ -163,7 +163,7 @@ pub trait Component2D {
     self.intersects_triangle(min_x, max_x, min_y, max_y, a_x, a_y, b_x, b_y, c_x, c_y)
   }
 
-  /// return true if this component2D contains the provided line
+  /// Returns `true` if this component contains the line segment.
   fn contains_line_values(&self, a_x: f64, a_y: f64, b_x: f64, b_y: f64) -> bool {
     let min_y = CoreHelper::min_f64(a_y, b_y);
     let min_x = CoreHelper::min_f64(a_x, b_x);
@@ -172,7 +172,7 @@ pub trait Component2D {
     self.contains_line(min_x, max_x, min_y, max_y, a_x, a_y, b_x, b_y)
   }
 
-  /// return true if this component2D contains the provided triangle
+  /// Returns `true` if this component contains the triangle.
   fn contains_triangle_values(
     &self,
     a_x: f64,
@@ -189,7 +189,7 @@ pub trait Component2D {
     self.contains_triangle(min_x, max_x, min_y, max_y, a_x, a_y, b_x, b_y, c_x, c_y)
   }
 
-  /// Compute the within relation of this component2D with a triangle
+  /// Returns the component's [`WithinRelation`] to a line segment.
   fn within_line_values(
     &self,
     a_x: f64,
@@ -205,7 +205,7 @@ pub trait Component2D {
     self.within_line(min_x, max_x, min_y, max_y, a_x, a_y, ab, b_x, b_y)
   }
 
-  /// Compute the within relation of this component2D with a triangle
+  /// Returns the component's [`WithinRelation`] to a triangle.
   #[allow(clippy::too_many_arguments)]
   fn within_triangle_values(
     &self,
@@ -229,22 +229,15 @@ pub trait Component2D {
   }
 }
 
-/**
- * Used by withinTriangle to check the within relationship between a triangle and the query shape
- * (e.g. if the query shape is within the triangle).
- */
+/// The relationship between a triangle and the query shape returned by
+/// [`Component2D::within_triangle`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum WithinRelation {
-  /**
-   * If the shape is a candidate for within. Typically this is return if the query shape is fully
-   * inside the triangle or if the query shape intersects only edges that do not belong to the
-   * original shape.
-   */
+  /// The query shape is a candidate for being within. It is typically fully inside the
+  /// triangle or only intersects edges that do not belong to the original shape.
   Candidate,
-  /**
-   * The query shape intersects an edge that does belong to the original shape or any point of the
-   * triangle is inside the shape.
-   */
+  /// The query shape intersects an edge of the original shape, or a triangle vertex is
+  /// inside the query shape.
   NotWithin,
   /// The query shape is disjoint with the triangle.
   Disjoint,
@@ -279,7 +272,7 @@ pub(crate) fn within(
   min_y2 <= min_y1 && max_y2 >= max_y1 && min_x2 <= min_x1 && max_x2 >= max_x1
 }
 
-/// returns true if rectangle (defined by minX, maxX, minY, maxY) contains the X Y point
+/// Returns `true` if the point (`x`, `y`) lies within the given bounds.
 pub(crate) fn contains_point(
   x: f64,
   y: f64,

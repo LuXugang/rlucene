@@ -34,7 +34,7 @@ use std::sync::Arc;
 /// improve the compression ratio.
 ///
 /// For a chunk size of *chunkSize* bytes, this [`StoredFieldsFormat`] does not
-/// support documents larger than (`2^31 - chunkSize`) bytes.
+/// support documents larger than (`2^31 - chunk_size`) bytes.
 ///
 /// For optimal performance, you should use a
 /// [`MergePolicy`](crate::core::index::merge_policy::MergePolicy) that returns

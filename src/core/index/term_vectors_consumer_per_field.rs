@@ -200,7 +200,7 @@ impl TermVectorsConsumerPerField {
   }
   // Secondary entry point (for 2nd & subsequent TermsHash),
   // because token text has already been "interned" into
-  // textStart, so we hash by textStart.  term vectors use
+  // text_start, so we hash by text_start.  term vectors use
   // this API.
   #[allow(clippy::too_many_arguments)]
   pub(crate) fn add_with_text_start<AS>(

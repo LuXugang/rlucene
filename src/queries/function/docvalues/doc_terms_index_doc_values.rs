@@ -30,7 +30,7 @@ use crate::queries::function::value_source_scorer::{ValueSourceMatcher, ValueSou
 /// Base implementation of [`FunctionValues`] backed by a sorted term dictionary
 /// and per-document ordinals.
 ///
-/// @lucene.internal
+/// This API is for internal use.
 pub struct DocTermsIndexDocValues<S, D> {
   terms_index: D,
   vs: S,

@@ -90,11 +90,8 @@ fn test_empty_language_concatenate() -> Result<()> {
   assert!(Operations::is_empty(&concat)?);
   Ok(())
 }
-/// Test case for the topoSortStates method when the input Automaton
-/// contains a cycle. This test case constructs an Automaton with two
-/// disjoint sets of states—one without a cycle and one with
-/// a cycle. The topoSortStates method should detect the presence of a cycle
-/// and return an illegal-argument error.
+/// Checks that `topo_sort_states` returns an illegal-argument error for an
+/// automaton with two disjoint sets of states, one of which contains a cycle.
 #[test]
 fn test_cycled_automaton() -> Result<()> {
   let mut random = random();
@@ -307,8 +304,7 @@ where
 
     for &last_state in &last_level_states {
       for &next_state in &next_level_states {
-        // if hasCycle is enabled, we will always add a transition, so we could make
-        // sure the generated Automaton has a cycle.
+        // If `has_cycle` is set, always add a transition to ensure a cycle.
         if has_cycle || random.random_range(0..7) >= 1 {
           a.add_transition_label(last_state, next_state, random.random_range(0..10))?;
         }

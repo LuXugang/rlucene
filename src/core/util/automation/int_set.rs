@@ -35,7 +35,7 @@ pub(crate) trait IntSet {
   /// - The number of values in this set.
   fn size(&self) -> usize;
 
-  /// Computes a long (i64) hash code for this set.
+  /// Computes an `i64` hash code for this set.
   #[cfg(test)]
   fn long_hash_code(&mut self) -> i64;
 }

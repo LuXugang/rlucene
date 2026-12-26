@@ -101,14 +101,12 @@ pub trait StoredFieldsWriter: Accountable + Closeable {
   /// Writes a stored string value.
   fn write_field_str(&mut self, field_info: &FieldInfo, value: &str) -> Result<()>;
 
-  /**
-   * Called before `Drop`, passing in the number of documents that were
-   * written. Note that this is intentionally redundant (equivalent to
-   * the number of calls to
-   * [`start_document`](StoredFieldsWriter::start_document),
-   * but a codec should check that this is the case to detect the runtime bug
-   * described in LUCENE-1282.
-   */
+  /// Called before `Drop`, passing in the number of documents that were
+  /// written. Note that this is intentionally redundant (equivalent to
+  /// the number of calls to
+  /// [`start_document`](StoredFieldsWriter::start_document),
+  /// but a codec should check that this is the case to detect the runtime bug
+  /// described in LUCENE-1282.
   fn finish<D>(&mut self, num_docs: i32, dir: &D) -> Result<()>
   where
     D: Directory;

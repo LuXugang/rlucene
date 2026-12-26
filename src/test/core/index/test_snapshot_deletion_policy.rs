@@ -160,7 +160,7 @@ where
   // never delete the files in the snapshot:
   for file in cp.get_file_names()? {
     // NOTE: in a real backup you would not use
-    // readFile; you would need to use something else
+    // read_file; you would need to use something else
     // that copies the file to a backup location.  This
     // could even be a spawned shell process (eg "tar",
     // "zip") that takes the list of files and builds a
@@ -481,8 +481,7 @@ fn test_snapshot_last_commit_twice() -> Result<()> {
 
 #[test]
 fn test_missing_commits() -> Result<()> {
-  // Tests the behavior of SDP when commits that are given at ctor are missing
-  // on onInit().
+  // Tests how the snapshot deletion policy handles missing commits at `on_init`.
   let mut random = random();
   let dir = new_directory_shared(&mut random)?;
   let sdp = get_deletion_policy();

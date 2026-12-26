@@ -549,7 +549,7 @@ where
     }
 
     // We expect to get approximately 100% recall;
-    // the lowest docIds are closest to zero; sum(0,9) = 45.
+    // the lowest document IDs are closest to zero, and `0..=9` sums to 45.
     assert!(sum < 75, "sum(result docs)={sum}");
 
     Ok(())

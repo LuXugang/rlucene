@@ -202,7 +202,7 @@ where
               })?;
 
             let sum_total_term_freq = meta_in.read_vlong()?;
-            // when frequencies are omitted, sumDocFreq=sumTotalTermFreq and only one value
+            // when frequencies are omitted, sum_doc_freq=sum_total_term_freq and only one value
             // is written.
             let sum_doc_freq = if *field_info.get_index_options() == IndexOptions::Docs {
               sum_total_term_freq

@@ -55,7 +55,7 @@ impl LargeNumHitsTopDocsCollector {
     }
   }
 
-  /** Returns the top docs that were collected by this collector. */
+  /// Returns the top documents collected so far.
   pub fn top_docs_with_how_many(&mut self, how_many: usize) -> Result<TopDocs<ScoreDoc>> {
     if how_many == 0 || how_many > self.total_hits {
       return Err(LuceneError::illegal_argument(
@@ -67,10 +67,7 @@ impl LargeNumHitsTopDocsCollector {
 
     Ok(self.new_top_docs(Some(results)))
   }
-  /**
-   * Populates the results array with the ScoreDoc instances. This can be
-   * overridden in case a different ScoreDoc type should be returned.
-   */
+  /// Populates the results with the requested number of `ScoreDoc` values.
   fn populate_results(&mut self, how_many: usize) -> Result<Vec<ScoreDoc>> {
     if let Some(pq) = &mut self.pq {
       debug_assert!(self.total_hits > self.requested_hit_count);
@@ -81,7 +78,7 @@ impl LargeNumHitsTopDocsCollector {
       return Ok(results);
     }
 
-    // Total number of hits collected were less than requestedHitCount
+    // The number of collected hits is at most `requested_hit_count`.
     debug_assert!(self.total_hits <= self.requested_hit_count);
     let hits = self
       .hits
@@ -92,10 +89,7 @@ impl LargeNumHitsTopDocsCollector {
     Ok(hits[..how_many].to_vec())
   }
 
-  /**
-   * Returns a TopDocs instance containing the given results. If results is
-   * None it means there are no results to return.
-   */
+  /// Wraps the collected hits in `TopDocs`, or returns empty results for `None`.
   fn new_top_docs(&self, results: Option<Vec<ScoreDoc>>) -> TopDocs<ScoreDoc> {
     match results {
       None => EMPTY_TOP_DOCS.clone(),
@@ -103,7 +97,7 @@ impl LargeNumHitsTopDocsCollector {
     }
   }
 
-  /** Returns the top docs that were collected by this collector. */
+  /// Returns the top documents collected so far.
   pub fn top_docs(&mut self) -> Result<TopDocs<ScoreDoc>> {
     self.top_docs_with_how_many(std::cmp::min(self.total_hits, self.requested_hit_count))
   }

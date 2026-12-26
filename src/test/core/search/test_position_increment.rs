@@ -35,7 +35,7 @@ use crate::test_framework::core::util::lucene_test_case::{
 };
 use std::collections::HashMap;
 
-/** Term position unit test. */
+/// Term position test.
 #[allow(dead_code)] // for quick search
 struct TestPositionIncrement;
 

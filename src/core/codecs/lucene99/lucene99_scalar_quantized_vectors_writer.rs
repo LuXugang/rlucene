@@ -1089,7 +1089,7 @@ where
     let mut num_vectors = 0usize;
     let float_vector_values = merge_float_vector_values(field_info, merge_state)?;
     let mut iter = float_vector_values.iterator()?;
-    // iterate vectorValues and increment numVectors
+    // Count the vectors in the merged iterator.
     loop {
       let doc = iter.next_doc()?;
       if doc == NO_MORE_DOCS {

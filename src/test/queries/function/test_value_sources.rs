@@ -691,7 +691,7 @@ fn test_term_freq() -> Result<()> {
 
 #[test]
 fn test_multi_bool_function() -> Result<()> {
-  // Verify toString and description.
+  // Verify `to_string` and `description`.
   let value_sources = vec![
     ConstValueSource::new(4.1).into(),
     ConstValueSource::new(1.2).into(),

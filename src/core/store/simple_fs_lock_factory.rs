@@ -90,7 +90,7 @@ impl FSLockFactory for SimpleFSLockFactory {
     {
       Ok(file) => {
         file.close()?;
-        // Snapshot the path after creation, as Files.createFile/readAttributes do.
+        // Snapshot the path after creation, matching Java's `Files.createFile` and `Files.readAttributes`.
         let metadata = fs::metadata(&lock_file)
           .map_err(|e| LuceneError::io_with_path(lock_file.to_string_lossy().into_owned(), e))?;
         let creation_time = metadata

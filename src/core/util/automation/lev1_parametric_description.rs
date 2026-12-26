@@ -23,7 +23,7 @@ use crate::core::util::automation::levenshtein_automata::{
 // This package is available under the MIT License, see NOTICE.txt
 // for more details.
 // This source file is auto-generated, Please do not modify it directly.
-// You should modify the gradle/generation/moman/createAutomata.py instead.
+// The transition tables come from the upstream gradle/generation/moman/createAutomata.py generator.
 
 /*
  Parametric transitions for LEV1.
@@ -69,10 +69,10 @@ impl ParametricDescriptionBase for Lev1ParametricDescription {
     vector: i32,
     base: &ParametricDescription,
   ) -> i32 {
-    // None absState should never be passed in
+    // The `-1` sentinel for a missing state is invalid here.
     debug_assert_ne!(abs_state, -1);
 
-    // decode absState -> state, offset
+    // Decode `abs_state` into a state and offset.
     let mut state = abs_state / (base.w + 1);
     let mut offset = abs_state % (base.w + 1);
     debug_assert!(offset >= 0);
@@ -102,10 +102,10 @@ impl ParametricDescriptionBase for Lev1ParametricDescription {
     }
 
     if state == -1 {
-      // None state
+      // No transition from this state.
       -1
     } else {
-      // translate back to abs
+      // Encode the state and offset as an absolute state.
       state * (base.w + 1) + offset
     }
   }

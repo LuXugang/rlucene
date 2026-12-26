@@ -505,7 +505,7 @@ impl LRUQueryCache {
 
   /// Expert: callback when one or more [`DocIdSet`]s are removed from this cache.
   ///
-  /// See also [`on_docidset_cache`](Self::on_docidset_cache).
+  /// See also [`Self::on_doc_id_set_cache`].
   ///
   /// Experimental: this API follows the original Lucene experimental status.
   pub(crate) fn on_doc_id_set_eviction(
@@ -590,7 +590,7 @@ impl LRUQueryCache {
   {
     debug_assert!({ !matches!(query.as_ref(), Query::Boost(_)) });
     debug_assert!({ !matches!(query.as_ref(), Query::ConstantScore(_)) });
-    // under a lock to make sure that mostRecentlyUsedQueries and cache remain sync'ed
+    // Hold the write lock to keep the recency order and cached results in sync.
     let mut inner = self.inner.write();
 
     let (singleton, inserted) = {

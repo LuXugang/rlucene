@@ -47,7 +47,7 @@ pub fn any_exists<V: FunctionValues>(doc: i32, values: &mut [V]) -> Result<bool>
   Ok(false)
 }
 
-/// Two-argument overload of all_exists.
+/// Returns whether both values are present for the document.
 pub fn all_exists_two<A: FunctionValues, B: FunctionValues>(
   doc: i32,
   first: &mut A,
@@ -56,7 +56,7 @@ pub fn all_exists_two<A: FunctionValues, B: FunctionValues>(
   Ok(first.exists(doc)? && second.exists(doc)?)
 }
 
-/// Two-argument overload of any_exists.
+/// Returns whether at least one of the two values is present for the document.
 pub fn any_exists_two<A: FunctionValues, B: FunctionValues>(
   doc: i32,
   first: &mut A,

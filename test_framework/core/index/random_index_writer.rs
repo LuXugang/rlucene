@@ -53,7 +53,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::thread;
 /// randomizes the indexing experience.
 /// EG it may swap in a different merge policy/scheduler;
-/// may commit periodically; may or may not forceMerge in the end,
+/// may commit periodically; may or may not `force_merge` in the end,
 /// may flush by doc count instead of RAM, etc.
 pub struct RandomIndexWriter<D>
 where
@@ -668,13 +668,13 @@ where
     if self.do_random_force_merge.load(Ordering::SeqCst) {
       let seg_count = INDEX_WRITER_ACCESS.get_segment_count(&self.w);
       if r.random() || seg_count == 0 {
-        // full forceMerge
+        // full force_merge
         if cfg!(feature = "test_log_verbose") {
           println!("RIW: doRandomForceMerge(1)");
         }
         self.w.force_merge(1)?;
       } else if r.random() {
-        // partial forceMerge
+        // partial force_merge
         let limit = TestUtil::next_usize(r, 1, seg_count);
         if cfg!(feature = "test_log_verbose") {
           println!("RIW: doRandomForceMerge({})", limit);
@@ -746,8 +746,8 @@ where
         if !INDEX_WRITER_ACCESS.is_closed(&self.w) {
           maybe_change_live_index_writer_config(r, self.w.get_config()?)?;
         }
-        // if someone isn't using getReader() API, we want to be sure to
-        // forceMerge since presumably they might open a reader on the dir.
+        // If callers don't obtain the reader through `get_reader`, we want to
+        // force_merge since presumably they might open a reader on the dir.
         if !self.get_reader_called.load(Ordering::SeqCst)
           && r.random_range(0..8) == 2
           && !INDEX_WRITER_ACCESS.is_closed(&self.w)
@@ -773,7 +773,7 @@ where
     }
   }
 
-  /// Forces a forceMerge.
+  /// Runs a forced merge.
   ///
   /// NOTE: this should be avoided in tests unless absolutely necessary, as it will result in less
   /// test coverage.

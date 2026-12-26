@@ -51,16 +51,16 @@ impl Default for ByteBuffersDataOutput {
 }
 
 impl ByteBuffersDataOutput {
-  /// Smallest `minBitsPerBlock` allowed
+  /// Smallest `min_bits_per_block` allowed
   pub const LIMIT_MIN_BITS_PER_BLOCK: i32 = 1;
-  /// Largest `maxBitsPerBlock` allowed
+  /// Largest `max_bits_per_block` allowed
   pub const LIMIT_MAX_BITS_PER_BLOCK: i32 = 31;
-  ///Maximum number of blocks at the current `blockBits` block size before we
+  /// Maximum number of blocks at the current `block_bits` block size before we
   /// increase the block size (and thus decrease the number of blocks).
   pub const MAX_BLOCKS_BEFORE_BLOCK_EXPANSION: usize = 100;
-  ///Default `maxBitsPerBlock`
+  /// Default `max_bits_per_block`
   pub const DEFAULT_MAX_BITS_PER_BLOCK: i32 = 26;
-  /// Default `minBitsPerBlock`
+  /// Default `min_bits_per_block`
   pub const DEFAULT_MIN_BITS_PER_BLOCK: i32 = 10;
 
   pub fn new() -> Self {

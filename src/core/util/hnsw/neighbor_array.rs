@@ -38,7 +38,7 @@ use crate::core::util::ram_usage_estimator::size_of_vec;
 #[derive(Clone, Default)]
 pub struct NeighborArray<const DESC_ORDER: bool> {
   size: usize,
-  // One aligned owner for the two Java-style 32-bit columns. For capacity N,
+  // One aligned owner for the two 32-bit columns. For capacity N,
   // the first N cells are node ordinals and the last N cells are f32 scores.
   // Existing typed views keep the columns independent, including final node sorting.
   data: Vec<u64>,
@@ -116,7 +116,7 @@ impl<const DESC_ORDER: bool> NeighborArray<DESC_ORDER> {
   ///
   /// # Arguments
   ///
-  /// * `node_id` - Node ID of the owner of this [`NeighborArray`](crate::core::util::hnsw::neighbor_array::NeighborArray).
+  /// * `node_id` - Node ID of the owner of this [`NeighborArray`].
   pub(crate) fn add_and_ensure_diversity<T>(
     &mut self,
     new_node: usize,
@@ -245,7 +245,7 @@ impl<const DESC_ORDER: bool> NeighborArray<DESC_ORDER> {
   pub fn size(&self) -> usize {
     self.size
   }
-  /// Direct access to the 32-bit node ordinals, matching Java int[] storage.
+  /// Returns the node ordinals as a slice of 32-bit values.
   /// Provided for efficient graph writing without a conversion buffer.
   pub fn nodes(&self) -> &[u32] {
     &cast_slice::<u64, u32>(&self.data)[..self.data.len()]

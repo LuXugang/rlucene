@@ -924,7 +924,7 @@ fn test_no_stall_merge_threads() -> Result<()> {
 /*
  * This test tries to produce 2 merges running concurrently with 2 segments per merge. While these
  * merges run we kick off a forceMerge that puts a pending merge in the queue but waits for things to happen.
- * While we do this we reduce maxMergeCount to 1. If concurrency in CMS is not right the forceMerge will wait forever
+ * While we do this we reduce max_merge_count to 1. If concurrency in CMS is not right the forceMerge will wait forever
  * since none of the currently running merges picks up the pending merge. This test fails every time.
  */
 #[test]

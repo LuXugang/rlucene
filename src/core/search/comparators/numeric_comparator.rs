@@ -481,15 +481,14 @@ where
     top: T::V,
     comparator: &mut NumericComparator<T::V>,
   ) -> bool {
-    // if queue is full, compare with bottom first,
-    // if competitive, then check if we can compare with topValue
+    // With a full queue, compare against `bottom` first. If competitive, check `top`.
     if comparator.queue_full {
       let result = comparator
         .missing_value_as_long
         .cmp(&self.convert.value_to_long(bottom))
         .to_int();
-      // in reverse (desc) sort missingValue is competitive when it's greater or equal to bottom,
-      // in asc sort missingValue is competitive when it's smaller or equal to bottom
+      // A missing value competes if it is above `bottom` in descending order or below `bottom`
+      // in ascending order. Ties are allowed unless the pruning mode excludes them.
       let competitive = if comparator.reverse {
         if comparator.pruning == Pruning::GreaterThanOrEqualTo {
           result > 0
@@ -514,9 +513,8 @@ where
         .missing_value_as_long
         .cmp(&self.convert.value_to_long(top))
         .to_int();
-      // in reverse (desc) sort missingValue is competitive when it's smaller or equal to
-      // topValue,
-      // in asc sort missingValue is competitive when it's greater or equal to topValue
+      // The missing value competes at or below `top` in descending order, or at or above
+      // `top` in ascending order.
 
       return if comparator.reverse {
         result <= 0
@@ -682,10 +680,10 @@ where
     let max = self.as_long.bytes_to_long(max_packed_value);
 
     if min > self.max_value_as_long || max < self.min_value_as_long {
-      // 1. cmp ==0 and pruning==Pruning.GREATER_THAN_OR_EQUAL_TO : if the sort is
-      // ascending then maxValueAsLong is bottom's next less value, so it is competitive
-      // 2. cmp ==0 and pruning==Pruning.GREATER_THAN: maxValueAsLong equals to
-      // bottom, but there are multiple comparators, so it could be competitive
+      // On an ascending sort with `cmp == 0` and `Pruning::GreaterThanOrEqualTo`,
+      // `max_value_as_long` is immediately below the bottom value.
+      // With `Pruning::GreaterThan`, `max_value_as_long` equals the bottom value,
+      // which can still compete when there are multiple comparators.
       Ok(Relation::CellOutsideQuery)
     } else if min < self.min_value_as_long || max > self.max_value_as_long {
       Ok(Relation::CellCrossesQuery)

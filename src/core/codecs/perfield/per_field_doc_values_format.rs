@@ -191,7 +191,7 @@ where
         if field.get_doc_values_gen() != -1 && !ignore_current_format {
           let attributes = field.attributes();
           let suffix_attribute = attributes.get(PER_FIELD_SUFFIX_KEY);
-          // Even when dvGen is != -1, it can still be a new field that never
+          // Even with a doc values generation other than -1, a field can be new and never
           // existed in the segment and therefore doesn't have the recorded
           // attributes yet.
           if let Some(suffix_attribute) = suffix_attribute {
@@ -527,7 +527,7 @@ where
         let field_name = &field_info.name;
         let attributes = field_info.attributes();
         let Some(format_name) = attributes.get(PER_FIELD_FORMAT_KEY) else {
-          // Null format name means the field is in field infos, but has no doc values.
+          // A missing format name means the field is in field infos, but has no doc values.
           continue;
         };
         let suffix = attributes.get(PER_FIELD_SUFFIX_KEY).ok_or_else(|| {

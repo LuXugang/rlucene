@@ -748,7 +748,7 @@ fn test_disjunction_with_min_should_match_lead_cost() -> Result<()> {
     subs.insert(occur, Vec::new());
   }
 
-  // minShouldMatch is 2 so the 2 least costly clauses will lead iteration
+  // `min_should_match` is 2, so the two least costly clauses will lead iteration.
   // and their cost will be 30+12=42
   subs
     .get_mut(&Occur::Should)
@@ -774,7 +774,7 @@ fn test_disjunction_with_min_should_match_lead_cost() -> Result<()> {
     subs.insert(occur, Vec::new());
   }
 
-  // If the leadCost is less than the msm cost, then it wins
+  // Use `lead_cost` when it is lower than the minimum-should-match cost.
   subs
     .get_mut(&Occur::Should)
     .unwrap()

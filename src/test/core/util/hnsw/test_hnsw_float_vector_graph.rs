@@ -398,7 +398,7 @@ fn test_search_with_skewed_accept_ords() -> Result<()> {
       sum += node.doc;
     }
 
-    // We still expect to get reasonable recall. The lowest non-skipped docIds
+    // We still expect reasonable recall. The lowest document IDs that are not skipped
     // are closest to the query vector: sum(500,509) = 5045.
     assert!(sum < 5100, "sum(result docs)={sum}");
 

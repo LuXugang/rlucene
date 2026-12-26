@@ -28,7 +28,8 @@ use std::sync::Arc;
 /// This is an internal API.
 #[derive(Debug)]
 pub struct RecyclingByteBlockAllocator {
-  // The length is Java's freeBlocks. The reserved capacity covers the entire buffer limit.
+  // The vector length corresponds to Java's `freeBlocks` count.
+  // The reserved capacity covers the entire buffer limit.
   free_byte_blocks: Vec<Vec<u8>>,
   max_buffered_blocks: usize,
   bytes_used: SharedCounter,

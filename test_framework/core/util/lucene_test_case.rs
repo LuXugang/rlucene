@@ -956,7 +956,7 @@ where
   };
 
   // The Rust test framework does not yet have a suite-level close registry equivalent to
-  // closeAfterSuite; directory owners remain responsible for explicitly closing the wrapper.
+  // Java's `closeAfterSuite`. Directory owners explicitly close the wrapper.
   if bare {
     DirEnum::A(Box::new(RawDirectoryWrapper::new(random, directory)))
   } else {
@@ -1242,7 +1242,7 @@ where
   R: Rng + ?Sized,
 {
   if *old_context == *IO_CONTEXT_READ_ONCE {
-    // Don't modify the READONCE SINGLETON
+    // Preserve `IO_CONTEXT_READ_ONCE` because its read behavior is significant.
     return Ok(old_context.clone());
   }
 
@@ -1251,15 +1251,13 @@ where
   let size = random.random_range(0..512) * random_num_docs as i64;
 
   if let Some(flush_info) = old_context.get_flush_info() {
-    // Always return at least the estimatedSegmentSize of the incoming
-    // IOContext
+    // Keep at least the incoming context's estimated segment size.
     Ok(IOContext::with_flush(FlushInfo::new(
       random_num_docs,
       size.max(flush_info.get_estimated_segment_size()),
     ))?)
   } else if let Some(merge_info) = old_context.get_merge_info() {
-    // Always return at least the estimatedMergeBytes of the incoming
-    // IOContext
+    // Keep at least the incoming context's estimated merge size.
     IOContext::with_merge(MergeInfo::new(
       random_num_docs,
       size.max(merge_info.get_estimated_merge_bytes()),
@@ -1268,8 +1266,7 @@ where
       random.random_range(1..=100),
     ))
   } else {
-    // Make a totally random IOContext, except READONCE which has semantic
-    // implications
+    // Exclude `IO_CONTEXT_READ_ONCE` from random selection because it changes read behavior.
     let context_type = random.random_range(0..3);
     match context_type {
       0 => IO_CONTEXT_DEFAULT.clone(),

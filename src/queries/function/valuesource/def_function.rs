@@ -146,8 +146,7 @@ impl<V: FunctionValues> FunctionValues for DefValues<V> {
     multi_function::any_exists(doc, &mut self.values)
   }
 
-  // TODO: getValueFiller needs ValueSource.type() to determine the correct type.
-  // Inherit the default float filler from FunctionValues.
+  // Use the default `FunctionValues` filler until the value source exposes its type.
   fn to_string(&mut self, doc: i32) -> Result<String> {
     multi_function::to_string(DefFunction::name(), &mut self.values, doc)
   }

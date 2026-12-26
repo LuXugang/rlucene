@@ -61,17 +61,15 @@ pub struct TermOrdValComparator {
   pub(crate) ords: Box<[i32]>,
   /// Values for each slot.
   pub(crate) values: Box<[Option<BytesRef<Vec<u8>>>]>,
-  /// Which reader last copied a value into the slot. When
-  ///   we compare two slots, we just compare-by-ord if the
-  ///  readerGen is the same; else we must compare the
-  ///  values (slower).
+  /// Identifies the reader that last copied a value into each slot.
+  /// Slots from the same reader can be compared by ordinal. Other comparisons use values.
   pub(crate) reader_gen: Box<[i32]>,
   /// Gen of current reader we are on.
   pub(crate) current_reader_gen: i32,
   pub(crate) field: String,
   reverse: bool,
   sort_missing_last: bool,
-  /// Bottom value (same as `values[bottomSlot]` once bottomSlot is set).  Cached for faster compares.
+  /// Slot holding the cached bottom value, when a bottom slot has been recorded.
   pub(crate) bottom_value: Option<usize>,
   /// Bottom slot, or None if the queue isn't full yet.
   pub(crate) bottom_slot: Option<usize>,
@@ -204,7 +202,7 @@ where
   terms_index: Box<D>,
   /// True if current bottom slot matches the current reader.
   pub(crate) bottom_same_reader: bool,
-  /// Bottom ord (same as ords[bottomSlot] once bottomSlot is set).  Cached for faster compares.
+  /// Cached bottom ordinal, equal to `ords[bottom_slot]` once the bottom slot is set.
   pub(crate) bottom_ord: i32,
   pub(crate) top_same_reader: bool,
   pub(crate) top_ord: i32,
@@ -235,7 +233,7 @@ where
       -1
     };
     let (top_ord, top_same_reader) = if let Some(ref top_value) = comparator.top_value {
-      // Recompute topOrd/SameReader
+      // Recompute `top_ord` and `top_same_reader`.
       let ord = terms_index.lookup_term(top_value.as_ref()?)?;
       if ord >= 0 {
         (ord, true)
@@ -342,7 +340,7 @@ where
         if self.top_same_reader {
           min_ord = self.top_ord;
         } else {
-          // In the case when the top value doesn't exist in the segment, topOrd is set as the
+          // When the top value is absent from this segment, `top_ord` is set to the
           // previous ord, and we are only interested in values that compare strictly greater than
           // this.
           min_ord = self.top_ord + 1;
@@ -457,7 +455,7 @@ where
       let has_value = comparator.values[bottom_slot].is_some();
       match has_value {
         false => {
-          // missingOrd is None for all segments
+          // `missing_ord` is the same for every segment.
           debug_assert!(comparator.ords[bottom_slot] == self.missing_ord);
           self.bottom_ord = self.missing_ord;
           self.bottom_same_reader = true;
@@ -514,7 +512,7 @@ where
       Ok(self.bottom_ord - doc_ord)
     } else if self.bottom_ord >= doc_ord {
       // the equals case always means bottom is > doc
-      // (because we set bottomOrd to the lower bound in setBottom):
+      // (because `set_bottom` sets `bottom_ord` to the lower bound):
       Ok(1)
     } else {
       Ok(-1)
@@ -540,7 +538,7 @@ where
       Ok(self.top_ord - ord)
     } else if ord <= self.top_ord {
       // the equals case always means doc is < value
-      // (because we set topOrd to the lower bound)
+      // (because we set `top_ord` to the lower bound)
       Ok(1)
     } else {
       Ok(-1)
@@ -670,7 +668,7 @@ where
       disjunction: None,
     })
   }
-  /// Update this iterator to only match postings whose term has an ordinal between `minOrd` included and `maxOrd` included.
+  /// Updates this iterator to match postings with term ordinals in `min_ord..=max_ord`.
   fn update(
     &mut self,
     doc_values: &mut impl SortedDocValues,

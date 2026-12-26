@@ -41,7 +41,7 @@ pub trait PostingsWriterBase: Closeable {
   type TermState: TermState + AsRef<BlockTermState> + AsMut<BlockTermState>;
 
   /// Called once after startup, before any terms have been added.
-  /// Implementations typically write a header to the provided `termsOut`.
+  /// Implementations typically write a header to the provided `terms_out`.
   fn init<D1, D2, IO>(
     &mut self,
     terms_out: &mut IO,

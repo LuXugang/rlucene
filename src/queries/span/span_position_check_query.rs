@@ -91,7 +91,7 @@ impl<S: Spans, Q: SpanPositionCheckQuery> SpanAcceptor<S> for Q {
 
 /// Creates scorers for span position checks.
 ///
-/// @lucene.internal
+/// This API is for internal use.
 pub struct SpanPositionCheckWeight<Q, SIM: Similarity> {
   query: Q,
   match_weight: Box<SpanQueryWeight<SIM>>,

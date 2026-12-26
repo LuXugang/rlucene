@@ -169,7 +169,7 @@ impl OrdinalMap {
 /// terms, and may require non-trivial RAM once done. It's better to
 /// operate in segment-private ordinal space instead when possible.
 ///
-/// @lucene.internal
+/// This API is intended for internal use.
 pub struct OrdinalMap {
   /// Cache key of whoever asked for this awful thing
   pub owner: Option<CacheKey>,
@@ -231,10 +231,9 @@ impl OrdinalMap {
   /// # Parameters
   ///
   /// * `owner` – For caching purposes.
-  /// * `subs` – A `TermsEnum[]`, where each index corresponds to a segment.
-  /// * `segment_map` – Provides two maps, `newToOld` which lists segments in descending "weight"
-  ///   order（see [`SegmentMap`] for more details）and an `oldToNew` map which maps each original
-  ///   segment index to their position in `newToOld`.
+  /// * `subs` – A vector of term iterators, indexed by segment.
+  /// * `segment_map` – Maps positions in descending weight order to original segment indices,
+  ///   and original segment indices back to those positions. See [`SegmentMap`].
   /// * `acceptable_overhead_ratio` – Acceptable overhead memory usage for some packed data structures.
   ///
   /// # Errors
@@ -379,7 +378,7 @@ impl OrdinalMap {
         )
       };
 
-    // ordDeltas is typically the bottleneck, so let's see what we can do to make it faster
+    // ord_deltas is typically the bottleneck, so let's see what we can do to make it faster
     let mut segment_to_global_ords = Vec::with_capacity(sub_len);
     ram_bytes_used += size_of_vec(&segment_to_global_ords);
     for (i, mut builder) in ord_deltas.into_iter().enumerate() {

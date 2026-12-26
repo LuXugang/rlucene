@@ -356,7 +356,7 @@ fn test_random_interleaved_slices() -> Result<()> {
 
     // We don't rely on the buffers being filled with zeros because the
     // SliceWriter keeps the slice length as state, but
-    // ByteSlicePool.allocKnownSizeSlice asserts on zeros in the
+    // `ByteSlicePool::alloc_known_size_slice` checks for zeros in the
     // buffer.
     pool.reset(true, random.random_bool(0.5));
   }

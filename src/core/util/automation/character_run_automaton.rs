@@ -20,7 +20,7 @@ use crate::core::util::error::lucene_error::Result;
 use std::char::decode_utf16;
 use std::hash::{Hash, Hasher};
 
-/// Automaton representation for matching char[].
+/// Automaton that matches strings and UTF-16 code units.
 pub struct CharacterRunAutomaton {
   pub base: RunAutomaton,
 }

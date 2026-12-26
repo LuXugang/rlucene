@@ -67,9 +67,7 @@ pub trait IndexInput: DataInput + TryClone + CloseableRef {
   /// # See Also
   /// [`get_file_pointer`](IndexInput::get_file_pointer)
   fn seek(&mut self, pos: usize) -> Result<()>;
-  /// Inherits documentation from the parent implementation.
-  ///
-  /// # Behavior
+  /// Skips `num_bytes` from the current file position.
   /// This is functionally equivalent to seeking to `get_file_pointer() +
   /// num_bytes`.
   ///

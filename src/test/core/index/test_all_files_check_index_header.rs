@@ -140,7 +140,7 @@ where
               return IOUtils::use_or_suppress_result(Err(err), out.close());
             },
           };
-          // keeps same file length, but replaces the first wrongBytes with random bytes:
+          // keeps same file length, but replaces the first wrong_bytes with random bytes:
           let attempt_result = (|| -> Result<bool> {
             let mut bytes = vec![0u8; wrong_bytes];
             random.fill(&mut bytes[..]);

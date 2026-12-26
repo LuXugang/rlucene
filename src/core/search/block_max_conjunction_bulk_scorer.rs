@@ -189,7 +189,7 @@ where
         }
 
         {
-          // NOTE: these iterators may be on `doc` already if we called `continue advanceHead` on the
+          // These iterators may already be on `doc` if the `advance_head` loop continued on the
           // previous loop iteration.
           let it = &mut *iter;
           if DocIdSetIterator::doc_id(&it) < doc {
@@ -243,7 +243,7 @@ where
     while window_min < max {
       let shallow = self.scorers[0].advance_shallow(window_min)?;
       // Use impacts of the least costly scorer to compute windows
-      // NOTE: windowMax is inclusive
+      // The window's upper document bound is inclusive.
       let window_max = shallow.min(max - 1);
 
       let mut max_window_score = f32::INFINITY;

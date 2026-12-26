@@ -182,8 +182,8 @@ pub trait FunctionValues {
   }
 
   /// Returns the native representation of this document's value.
-  // Most FunctionValues represent functions, so Java defaults to returning
-  // floatVal(doc) as a Float. Rust implementations supply the concrete object type.
+  // Java's default implementation of `objectVal` boxes `floatVal(doc)`.
+  // Rust implementations supply their concrete object type.
   fn object_val(&mut self, doc: i32) -> Result<Option<Self::Object>>;
 
   /// Returns true if there is a value for this document.
@@ -219,7 +219,7 @@ pub trait FunctionValues {
   /// [`Self::float_val`] into a reusable [`MutableValueFloat`] without calling
   /// [`Self::exists`].
   ///
-  /// @lucene.experimental
+  /// This API is experimental.
   fn get_value_filler(&mut self) -> impl ValueFiller
   where
     Self: Sized,
@@ -230,8 +230,7 @@ pub trait FunctionValues {
     }
   }
 
-  // These overloads apply only to functions that can work with multiple
-  // values from the same document.
+  // These methods fill a caller-provided slice with multiple values from one document.
   fn byte_val_into(&mut self, _doc: i32, _vals: &mut [i8]) -> Result<()> {
     Err(LuceneError::unsupported_operation("byteVal"))
   }
@@ -792,7 +791,7 @@ impl<
         value: v.long_val(doc)?,
         exists: v.exists(doc)?,
       }),
-      // IfFunction and DefFunction inherit the default float filler, which does not check exists.
+      // `IfFunction` and `DefFunction` use the default float filler, which does not check `exists`.
       ValueObject => MutableValueEnum::Float(MutableValueFloat {
         value: v.float_val(doc)?,
         exists: true,
@@ -844,7 +843,7 @@ pub(super) fn float_range_bounds(
 /// Implementations of [`FunctionValues`] that produce values other than floats
 /// should provide their own [`ValueFiller`].
 ///
-/// @lucene.experimental
+/// This API is experimental.
 pub trait ValueFiller {
   type Value: MutableValue;
 
@@ -874,8 +873,8 @@ impl<V: FunctionValues> ValueFiller for FloatValueFiller<'_, V> {
   }
 }
 
-// The default range scorer in FunctionValues uses floatVal. Other numeric types
-// override both the matcher and the range parser in their DocValues implementation.
+// The default range scorer uses `FunctionValues::float_val`. Other numeric types
+// supply their own matcher and range parser in their doc values implementations.
 impl FloatRange {
   pub fn get_range_scorer<V: FunctionValues, LR: LeafReader>(
     values: V,

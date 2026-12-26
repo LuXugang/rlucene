@@ -84,7 +84,7 @@ impl DisjunctionScoreBlockBoundaryPropagator {
     }
 
     // If the maximum scoring clauses are beyond `target`, then we use their
-    // docID as a boundary. It helps not consider them when computing the
+    // document ID as a boundary. It helps not consider them when computing the
     // maximum score and get a lower score upper bound.
     let mut i = self.cost.len() - 1;
     while i > self.lead_index {

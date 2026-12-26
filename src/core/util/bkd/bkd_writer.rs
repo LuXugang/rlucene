@@ -305,7 +305,7 @@ where
     self.docs_seen.set(doc_id as usize)?;
     Ok(())
   }
-  /// Write a field from a [`MutablePointTree`](crate::core::codecs::mutable_point_tree::MutablePointTree). This way of writing points is
+  /// Write a field from a [`MutablePointTree`]. This way of writing points is
   /// faster than regular writes with `BKDWriter::add` since there is
   /// opportunity for reordering points before writing them to disk. This
   /// method does not use transient disk in order to reorder points.
@@ -593,7 +593,7 @@ where
     reader.visit_doc_values(&mut intersect_visitor)?;
     intersect_visitor.one_dim_writer.finish()
   }
-  /// More efficient bulk-add for incoming implementations of [`PointValues`](crate::core::index::point_values::PointValues).
+  /// More efficient bulk-add for incoming implementations of [`PointValues`].
   /// This does a merge sort of the already sorted values and currently only
   /// works when num_dims==1. This returns `None` if all documents
   /// containing dimensional values were deleted.
@@ -713,7 +713,7 @@ where
     }
     Ok(())
   }
-  /// Writes the BKD tree to the provided [`IndexOutput`](crate::core::store::index_output::IndexOutput)s and returns an
+  /// Writes the BKD tree to the provided [`IndexOutput`]s and returns an
   /// `IORunnable` that writes the index of the tree if at least one point
   /// has been added, or `None` otherwise.
   pub fn finish<IO>(&mut self, data_out: &mut IO) -> Result<Option<IORunnable>>
@@ -747,19 +747,14 @@ where
 
     self.check_max_leaf_node_count(num_leaves)?;
 
-    // NOTE: we could save the `1+` here, to use a bit less heap at search
-    // time, but then we'd need a somewhat costly check at each step
-    // of the recursion to recompute the split dim:
-
-    // Indexed by nodeID, but first (root) nodeID is 1.
-    // We do `1+` because the lead byte at each recursion says which dim we
-    // split on.
+    // Store one split dimension per inner node alongside its split value.
+    // Omitting the dimension would save space but require recomputing it
+    // at every recursive step. Node IDs begin at 1 for the root.
     let mut split_packed_values = vec![0u8; num_splits * self.config.bytes_per_dim];
     let mut split_dimension_values =
       smallvec::SmallVec::from_iter(std::iter::repeat_n(0u8, num_splits));
 
-    // +1 because leaf count is power of 2 (e.g. 8), and innerNodeCount is
-    // power of 2 minus 1 (e.g. 7)
+    // A full binary tree has one more leaf than inner nodes.
     let mut leaf_block_fps = vec![0usize; num_leaves];
 
     // Make sure the math above "worked":
@@ -927,7 +922,7 @@ where
     Ok(index)
   }
 
-  /// Appends the current contents of writeBuffer as another block on the
+  /// Appends the current contents of `write_buffer` as another block on the
   /// growing in-memory file.
   fn append_block(
     &self,
@@ -948,8 +943,8 @@ where
     write_buffer.reset();
     block_len
   }
-  /// lastSplitValues is per-dimension split value previously seen; we use
-  /// this to prefix-code the split bytes on each inner node
+  /// `last_split_values` stores the previous split value for each dimension.
+  /// The current inner node uses it to prefix-code its split bytes.
   #[allow(clippy::too_many_arguments)]
   fn recurse_pack_index<T: BKDTreeLeafNodes>(
     &self,
@@ -1025,8 +1020,8 @@ where
       } else {
         0
       };
-      // pack the prefix, splitDim and delta first diff byte into a single
-      // vInt:
+      // Pack the prefix length, split dimension, and first differing byte delta
+      // into one VInt.
       let code = (first_diff_byte_delta * (1 + self.config.bytes_per_dim) + prefix)
         * self.config.num_index_dims
         + split_dim;
@@ -1046,8 +1041,8 @@ where
       let copy_source =
         &last_split_values[last_split_values_start..last_split_values_start + suffix];
       sav_split_value[..copy_source.len()].copy_from_slice(copy_source);
-      // copy our split value into lastSplitValues for our children to
-      // prefix-code against
+      // Copy this split value into `last_split_values` so the children can
+      // prefix-code their split bytes against it.
       let split_bytes_start = address + prefix;
       let copy_source = &split_bytes[split_bytes_start..split_bytes_start + suffix];
       last_split_values[last_split_values_start..][..copy_source.len()]
@@ -1167,8 +1162,8 @@ where
     meta_out.write_vint(packed_index_len as i32)?;
     meta_out.write_long(data.data_start_fp as i64)?;
     let (file_pointer, v) = match &index_out {
-      // If metaOut and indexOut are the same file, we account for the fact
-      // that writing a long makes the index start 8 bytes later.
+      // If `meta_out` and `index_out` share a file, writing the 64-bit offset
+      // moves the start of the index by eight bytes.
       None => (meta_out.get_file_pointer()?, BitUtil::LONG_BYTES),
       Some(io) => (io.get_file_pointer()?, 0),
     };
@@ -1176,7 +1171,7 @@ where
     meta_out.write_long((file_pointer + v) as i64)?;
     match index_out {
       None => {
-        // metaOut and indexOut are the same file
+        // The metadata and the packed index share the same file.
         meta_out.write_bytes_range(packed_index, 0, packed_index_len)?;
       },
       Some(index_out) => {
@@ -1234,7 +1229,7 @@ where
         // all values in this block are different
         (0, 1)
       } else {
-        // compute cost of runLen compression
+        // Compute the cost of run-length compression.
         let mut num_run_lens = 0;
         let mut i = 0;
         while i < count {
@@ -1251,7 +1246,7 @@ where
           i += run_len;
         }
 
-        // Add cost of runLen compression
+        // Add the cost of run-length compression.
         let packed_len = self.config.packed_bytes_length();
 
         let value = packed_len
@@ -1365,7 +1360,7 @@ where
 
     let mut i = 0;
     while i < count {
-      // Do run-length compression on the byte at compressedByteOffset
+      // Apply run-length compression to the byte at `compressed_byte_offset`.
       let run_len = Self::run_len(
         packed_values,
         i,
@@ -1763,7 +1758,7 @@ where
         }
 
         // Find the dimension that has the least number of unique bytes
-        // at commonPrefixLengths[dim]
+        // at `common_prefix_lengths[dim]`.
         if self.used_bytes.is_empty() {
           self.used_bytes =
             smallvec::SmallVec::from_iter(std::iter::repeat_n(None, self.config.num_dims));
@@ -1803,7 +1798,7 @@ where
           }
         }
 
-        // sort by sortedDim
+        // Sort by `sorted_dim`.
         MutablePointTreeReaderUtils::sort_by_dim_with_bytes::<_, N>(
           &self.config,
           sorted_dim,
@@ -2097,9 +2092,8 @@ where
 
     IOUtils::use_or_suppress_caught_result(result, close_result)
   }
-  /// The point writer contains the data that is going to be splitted using
-  /// radix selection. /* This method is used when we are merging
-  /// previously written segments, in the numDims > 1 case.
+  /// Splits the points with radix selection when merging previously written
+  /// segments with more than one dimension.
   #[allow(clippy::too_many_arguments)]
   fn build<IO>(
     &mut self,
@@ -2382,7 +2376,7 @@ where
     self.finished = true;
     if let Some(PointWriterEnum::Offline(offline_point_writer)) = self.point_writer.as_mut() {
       let close_result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-        // Exception cleanup closes the output directly, without writing a footer.
+        // On failure, close the output directly without writing a footer.
         // Record the attempt so Rust Drop does not repeat the writer-level close.
         offline_point_writer.close_attempted = true;
         match offline_point_writer.out.as_mut() {
@@ -2991,7 +2985,7 @@ where
     } else if cmp > 0 {
       Ok(false)
     } else {
-      // Tie break by sorting smaller docIDs earlier:
+      // Break ties by sorting smaller document IDs first.
       Ok(a.doc_id < b.doc_id)
     }
   }

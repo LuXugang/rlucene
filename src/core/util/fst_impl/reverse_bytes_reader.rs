@@ -23,7 +23,7 @@ use crate::core::util::error::lucene_error::Result;
 use crate::core::util::fst_impl::fst::BytesReader;
 use crate::core::util::group_vint_util::GroupVIntUtil;
 
-/// Reads in reverse from a single byte array.
+/// Reads bytes in reverse order from one buffer.
 pub struct ReverseBytesReader {
   bytes: Rc<Vec<u8>>,
   pos: i64,

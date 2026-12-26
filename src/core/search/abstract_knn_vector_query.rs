@@ -432,7 +432,7 @@ where
 }
 /// Merges all segment-level kNN results to get the index-level kNN results.
 ///
-/// The default implementation delegates to [`TopDocs::merge`] to find the
+/// Uses [`merge_top_docs`] to find the
 /// overall top `k`, which requires input results to be sorted.
 ///
 /// This method is useful for reading and / or modifying the final results as needed.

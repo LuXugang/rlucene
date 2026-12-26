@@ -36,9 +36,8 @@ impl MatchingReaders {
   where
     CR: CodecReader,
   {
-    // If the i'th reader is a SegmentReader and has
-    // identical fieldName -> number mapping, then this
-    // array will be present at position i:
+    // The entry for each reader records whether all its field names and
+    // numbers match the merged field infos.
     let num_readers = merge_state.max_docs.len();
     let mut matching_readers = Vec::with_capacity(num_readers);
     let mut matched_count = 0;

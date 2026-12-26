@@ -40,7 +40,7 @@ pub trait TopTermsRewrite: TermCollectingRewrite {
   /// return the maximum priority queue size
   fn get_size(&self) -> usize;
   /// Return the maximum size of the priority queue (for boolean rewrites this is
-  /// [`BooleanQuery::get_max_clause_count`]).
+  /// [`get_max_clause_count`](crate::core::search::index_searcher::get_max_clause_count)).
   fn get_max_size(&self) -> usize;
   fn default_rewrite<IRC, Q, SIM>(
     &self,

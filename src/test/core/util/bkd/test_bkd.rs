@@ -467,8 +467,8 @@ fn test_with_exceptions() -> Result<()> {
     {
       Ok(()) => {},
       Err(LuceneErrorKind::IllegalArgument(iae)) => {
-        // This just means we got a too-small maxMB for the
-        // maxPointsInLeafNode; just retry w/ more heap
+        // The heap budget is too small for `max_points_in_leaf_node`.
+        // Retry with a larger budget.
         assert!(
           iae
             .message
@@ -2028,7 +2028,7 @@ fn test_estimate_point_count() -> Result<()> {
   input.seek(index_fp)?;
   let point_values = get_point_values(Arc::new(Mutex::new(input)))?;
 
-  // If all points match, then the point count is numValues
+  // If all points match, the estimated point count is `num_values`.
   assert_eq!(
     point_values.estimate_point_count(&IntersectVisitorMock6)?,
     num_values as i64
@@ -2038,9 +2038,8 @@ fn test_estimate_point_count() -> Result<()> {
     point_values.estimate_point_count(&IntersectVisitorMock7)?,
     0
   );
-  // If only one point matches, then the point count is
-  // (actualMaxPointsInLeafNode + 1) / 2 in general, or maybe 2x that if
-  // the point is a split value
+  // If one point matches, the estimate is usually half the leaf's point count,
+  // rounded up. A matching split value can contribute two leaves.
   let point_count = point_values.estimate_point_count(&IntersectVisitorMock8 {
     unique_point_value: &unique_point_value,
     num_bytes_per_dim,

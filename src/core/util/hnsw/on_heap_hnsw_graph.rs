@@ -48,9 +48,8 @@ pub struct OnHeapHnswGraph {
   // Upper levels only: index 0 holds the nodes on level 1. Generated when
   // get_nodes_on_level is first called for a non-zero level.
   level_to_nodes: Vec<Arc<Option<Vec<usize>>>>,
+  // Graph size at the last freeze, when `level_to_nodes` was generated.
   last_freeze_size: usize,
-  // remember the size we are at last time to freeze the graph and generate
-  // levelToNodes
   size: AtomicUsize,
   // Total node memberships across all upper levels.
   pub(crate) non_zero_level_size: AtomicUsize,
@@ -368,7 +367,7 @@ impl HnswGraph for OnHeapHnswGraph {
     } else {
       // The graph cannot be concurrently modified (and searched) if
       // we don't know the size beforehand, so it's safe to return the
-      // actual maxNodeId
+      // actual maximum node ID.
       self.max_node_id.as_ref().map(|v| v.load(Ordering::SeqCst))
     }
   }

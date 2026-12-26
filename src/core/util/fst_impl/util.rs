@@ -379,8 +379,7 @@ impl Util {
     }
   }
 
-  /// Decodes the Unicode codepoints from the provided string and places them
-  /// in the provided scratch [`IntsRef`], which must not be `None`, returning it.
+  /// Writes the Unicode code points of `s` into `scratch`.
   pub fn to_utf32<AV>(s: &str, scratch: &mut IntsRefBuilder<AV>) -> Result<()>
   where
     AV: SharedAccessVec<i32> + WritableVec<i32>,
@@ -388,9 +387,11 @@ impl Util {
     let len = s.len();
     Self::to_utf32_with_slice(s, 0, len, scratch)
   }
-  /// Decodes the Unicode codepoints from the provided `char[]` and places
-  /// them into the provided scratch [`IntsRef`], which must not be `None`,
-  /// and returns it.
+  /// Writes the Unicode code points of `s[offset..offset + length]` into `scratch`.
+  ///
+  /// # Panics
+  ///
+  /// Panics if the byte range is out of bounds or either end is not a UTF-8 character boundary.
   pub fn to_utf32_with_slice<AV>(
     s: &str,
     offset: usize,
@@ -451,8 +452,8 @@ impl Util {
     Ok(scratch.get_bytes_owner())
   }
 
-  /// Reads the first arc greater or equal than the given label into the
-  /// provided arc in place and returns it iff found, otherwise return `None`.
+  /// Writes the first arc with a label greater than or equal to `label` into `arc`.
+  /// Returns `Ok(Some(()))` if found or `Ok(None)` if no arc matches.
   ///
   /// * `label` - the label to ceil on
   /// * `fst` - the FST to operate on

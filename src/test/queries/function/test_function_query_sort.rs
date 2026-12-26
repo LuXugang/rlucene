@@ -147,7 +147,7 @@ fn test_search_after_when_sorting_by_function_values() -> Result<()> {
     assert_eq!(i + 1, value_from_doc);
   }
 
-  // Now get hits after hit #2 using IndexSearcher.searchAfter().
+  // Use `IndexSearcher::search_after` to fetch the hits after the second hit.
   let after_idx = 1;
   let after_hit = hits.score_docs()[after_idx].as_field().unwrap();
   let hits = searcher.search_after(

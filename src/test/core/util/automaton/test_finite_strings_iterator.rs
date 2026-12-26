@@ -121,7 +121,7 @@ fn test_random_finite_strings1() -> Result<()> {
   Ok(())
 }
 
-/// Basic test for getFiniteStrings
+/// Checks that the iterator returns both accepted strings.
 #[test]
 fn test_finite_strings_basic() -> Result<()> {
   let a = Operations::union(

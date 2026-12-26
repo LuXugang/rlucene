@@ -195,7 +195,7 @@ fn test_sortable_bytes() {
   }
 }
 
-/** Add a single value and search for it */
+/// Indexes one value and searches for it.
 #[test]
 fn test_basics() -> Result<()> {
   let mut random = random();
@@ -257,7 +257,7 @@ fn test_basics() -> Result<()> {
   Ok(())
 }
 
-/** Add a single multi-dimensional value and search for it */
+/// Indexes one multidimensional value and searches for it.
 #[test]
 fn test_basics_multi_dims() -> Result<()> {
   let mut random = random();

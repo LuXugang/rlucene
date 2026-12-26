@@ -54,11 +54,8 @@ impl Document {
   /// name. In this case, if the fields are indexed, their text is treated
   /// as though appended for the purposes of search.
   ///
-  /// Note that `add` like the `removeField(s)` methods only makes sense prior
-  /// to adding a document to an index. These methods cannot be used to
-  /// change the content oR an existing index! In order to achieve this, a
-  /// document has to be deleted from an index and a new changed version of
-  /// that document has to be added.
+  /// Adding a field changes this document before indexing. To update an
+  /// indexed document, delete it from the index and add the new version.
   #[inline(always)]
   pub fn add<T>(&mut self, field: T)
   where
@@ -75,11 +72,8 @@ impl Document {
   /// that has been added. If there is no field with the specified name,
   /// the document remains unchanged.
   ///
-  /// Note that the `removeField(s)` methods, like the `add` method, only make
-  /// sense prior to adding a document to an index. These methods cannot
-  /// be used to change the content of an existing index! In order to
-  /// achieve this, a document has to be deleted from an index and a new
-  /// changed version of that document has to be added.
+  /// Removing fields changes this document before indexing. To update an
+  /// indexed document, delete it from the index and add the new version.
   pub fn remove_field(&mut self, name: &str) {
     if let Some(index) = self.fields.iter().position(|field| field.name() == name) {
       self.fields.remove(index);
@@ -88,17 +82,13 @@ impl Document {
   /// Removes all fields with the given name from the document. If there is no
   /// field with the specified name, the document remains unchanged.
   ///
-  /// Note that the `removeField(s)` methods, like the `add` method, only make
-  /// sense prior to adding a document to an index. These methods cannot
-  /// be used to change the content of an existing index! In order to
-  /// achieve this, a document has to be deleted from an index and a new
-  /// changed version of that document has to be added.
+  /// Removing fields changes this document before indexing. To update an
+  /// indexed document, delete it from the index and add the new version.
   pub fn remove_fields(&mut self, name: &str) {
     self.fields.retain(|field| field.name() != name);
   }
-  /// Returns an array of byte arrays for the fields that have the name
-  /// specified as the method parameter. This method returns an empty
-  /// array when there are no matching fields. It never returns `None`.
+  /// Returns the binary values of all fields with the given name.
+  /// A document without matching binary values returns an empty vector.
   ///
   /// # Parameters
   /// - `name`: the name of the field
@@ -119,10 +109,8 @@ impl Document {
     }
     Ok(result)
   }
-  /// Returns an array of bytes for the first (or only) field that has the
-  /// name specified as the method parameter. This method will return
-  /// `None` if no binary fields with the specified name are available.
-  /// There may be non-binary fields with the same name.
+  /// Returns the binary value of the first field with the given name.
+  /// Returns `None` if that field has no binary value or no field matches.
   ///
   /// # Parameters
   /// - `name`: the name of the field.
@@ -149,7 +137,7 @@ impl Document {
   /// - `name`: the name of the field.
   ///
   /// # Returns
-  /// An `Option<Arc>`,  `None` means no matching field is found.
+  /// A borrowed field, or `None` if no field matches.
   pub fn get_field(&self, name: &str) -> Option<&Fields> {
     self.fields.iter().find(|field| field.name() == name)
   }
@@ -161,15 +149,14 @@ impl Document {
     self.fields.iter_mut().find(|field| field.name() == name)
   }
 
-  /// Returns an array of [`IndexableField`]s with the given name. This method
-  /// returns an empty array when there are no matching fields. It never
-  /// returns `None`.
+  /// Returns borrowed fields with the given name as a vector.
+  /// A document without matching fields returns an empty vector.
   ///
   /// # Parameters
   /// - `name`: the name of the field.
   ///
   /// # Returns
-  /// A `Vec<Arc>` array containing the matching fields.
+  /// A vector of references to matching fields.
   pub fn get_fields_with_name(&self, name: &str) -> Vec<&Fields> {
     self
       .fields
@@ -178,30 +165,25 @@ impl Document {
       .collect()
   }
 
-  /// Returns a `Vec<Arc>` containing all the fields in a document.
+  /// Borrows the slice of all fields in the document.
   ///
   /// # Note
   /// Fields that are not stored are not available in documents retrieved from
   /// the index, for example when using
   /// [`StoredFields::document`](crate::core::index::stored_fields::StoredFields::document).
-  ///
-  /// # Returns
-  /// An immutable `Vec<Arc>` containing all fields in the document.
   pub fn get_fields(&self) -> &[Fields] {
     &self.fields
   }
-  /// Returns an array of values of the field specified by the `name`. This
-  /// method returns an empty array when there are no matching fields. It
-  /// never returns `None`. For a numeric [`StoredField`](crate::core::document::stored_field::StoredField), it returns the
-  /// string representation of the number. To get the actual numeric field
-  /// instances, use `getFields`.
+  /// Returns all string values for fields with the given name.
+  /// A numeric [`StoredField`](crate::core::document::stored_field::StoredField) yields its
+  /// string representation. Use [`Self::get_fields_with_name`] to retrieve the fields themselves.
   ///
   /// # Parameters
   /// - `name`: the name of the field.
   ///
   /// # Returns
-  /// A `Vec<Arc<String>`, which is an empty vector if no matching fields are
-  /// found.
+  /// A vector of borrowed or owned strings. A document without matching string values
+  /// returns an empty vector.
   pub fn get_values(&self, name: &str) -> Result<Vec<Cow<'_, str>>> {
     let mut result = Vec::new();
     for field in &self.fields {
@@ -220,7 +202,7 @@ impl Document {
   /// name, this method returns the first value added. If only binary
   /// fields with this name exist, returns `None`. For a numeric
   /// [`StoredField`](crate::core::document::stored_field::StoredField), it returns the string value of the number. To get the
-  /// actual numeric field instance, use `getField`.
+  /// actual numeric field instance, use [`Self::get_field`].
   ///
   /// # Parameters
   /// - `name`: the name of the field.

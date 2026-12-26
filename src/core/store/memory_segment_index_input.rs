@@ -370,7 +370,7 @@ impl MemorySegmentIndexInput {
         *position += count;
         filled += count;
       } else {
-        // Keep readByte's directory/EOF transition, including the old loaded
+        // Keep read_byte's directory/EOF transition, including the old loaded
         // segment when advancing beyond the directory fails.
         bytes[filled] = Self::read_byte_boundary(file, range, state, position)?;
         filled += 1;
@@ -401,7 +401,7 @@ impl MemorySegmentIndexInput {
     if self.scratch.len() < len && self.grow_scratch_for_crossing(len)? {
       return Ok(Cow::Borrowed(self.scratch.as_slice()));
     }
-    // The current range check already ruled out readBytes's single-segment path.
+    // The current range check already ruled out read_bytes's single-segment path.
     let scratch = &mut self.scratch[..len];
     Self::read_bytes_from_segments(
       &self.file,
@@ -719,7 +719,7 @@ impl MemorySegmentIndexInput {
       if count == 0 {
         if *position >= segment.len() {
           // A complete element in the next segment does not need byte-wise
-          // decoding. Preserve readByte's order of directory and cursor updates.
+          // decoding. Preserve read_byte's order of directory and cursor updates.
           loop {
             Self::advance_segment(state);
             if state.index

@@ -169,7 +169,7 @@ pub trait DoubleValuesSource: Clone + Display {
     DoubleValuesSortField::new(self.clone().into(), reverse).map(Into::into)
   }
 
-  /// Converts this source to a long source by casting its double values to longs.
+  /// Converts this source to a long values source by casting its `f64` values to `i64`.
   fn to_long_values_source(self) -> LongDoubleValuesSource<Self> {
     LongDoubleValuesSource { inner: self }
   }
@@ -811,8 +811,8 @@ impl<IRC: IndexReaderContext + 'static, SIM: Similarity> RewrittenDoubleValuesSo
 
 /// Returns similarity scores for each document against the byte query vector.
 ///
-/// `ctx` identifies the leaf and `vector_field` is the name of its kNN byte field.
-/// `None` acts like [`DoubleValues.EMPTY`](crate::core::search::double_values::EMPTY).
+/// `ctx` identifies the leaf and `vector_field` names its byte vector field.
+/// `None` acts like [`double_values::EMPTY`](crate::core::search::double_values::EMPTY).
 /// Callers scanning a leaf can skip it before entering the document loop.
 pub fn similarity_to_query_vector_u8<LR: LeafReader>(
   ctx: &LeafReaderContext<LR>,
@@ -834,8 +834,8 @@ pub fn similarity_to_query_vector_u8<LR: LeafReader>(
 
 /// Returns similarity scores for each document against the float query vector.
 ///
-/// `ctx` identifies the leaf and `vector_field` is the name of its kNN float field.
-/// `None` acts like [`DoubleValues.EMPTY`](crate::core::search::double_values::EMPTY).
+/// `ctx` identifies the leaf and `vector_field` names its `f32` vector field.
+/// `None` acts like [`double_values::EMPTY`](crate::core::search::double_values::EMPTY).
 /// Callers scanning a leaf can skip it before entering the document loop.
 pub fn similarity_to_query_vector_f32<LR: LeafReader>(
   ctx: &LeafReaderContext<LR>,
@@ -858,7 +858,7 @@ pub fn similarity_to_query_vector_f32<LR: LeafReader>(
 /// Creates a [`DoubleValuesSource`] that wraps a generic NumericDocValues field.
 ///
 /// `field` must have numeric doc values. The decoder converts each stored
-/// long value to a double, for example `from_field("cents", |v| v as f64 / 100.0)`.
+/// `i64` value to `f64`, for example `from_field("cents", |v| v as f64 / 100.0)`.
 /// Queries and sorts share the decoder across leaves and require it to be
 /// `Send + Sync + 'static`.
 pub fn from_field<F, D>(field: F, decoder: D) -> FieldValuesSource<LongToDoubleFunction<D>>

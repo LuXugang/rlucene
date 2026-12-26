@@ -36,7 +36,7 @@ pub static MAX_LON_ENCODED: LazyLock<i32> = LazyLock::new(|| {
     "MAX_LON_INCL is a valid longitude"
   )
 });
-/// Quantizes double (64 bit) longitude into 32 bits (rounding down: in the direction of -180)
+/// Quantizes an `f64` longitude to 32 bits, rounding down toward −180°.
 ///
 /// # Arguments
 ///
@@ -68,7 +68,7 @@ impl GeoEncodingUtils {
   const LON_SCALE: f64 = (1u64 << Self::BITS) as f64 / 360.0;
   const LON_DECODE: f64 = 1.0 / Self::LON_SCALE;
 
-  /// Quantizes double (64 bit) latitude into 32 bits (rounding down: in the direction of -90)
+  /// Quantizes an `f64` latitude to 32 bits, rounding down toward −90°.
   ///
   /// # Arguments
   ///
@@ -91,7 +91,7 @@ impl GeoEncodingUtils {
     Ok((latitude / Self::LAT_DECODE).floor() as i32)
   }
 
-  /// Quantizes double (64 bit) latitude into 32 bits (rounding up: in the direction of +90)
+  /// Quantizes an `f64` latitude to 32 bits, rounding up toward +90°.
   ///
   /// # Arguments
   ///
@@ -114,7 +114,7 @@ impl GeoEncodingUtils {
     Ok((latitude / Self::LAT_DECODE).ceil() as i32)
   }
 
-  /// Quantizes double (64 bit) longitude into 32 bits (rounding down: in the direction of -180)
+  /// Quantizes an `f64` longitude to 32 bits, rounding down toward −180°.
   ///
   /// # Arguments
   ///
@@ -131,7 +131,7 @@ impl GeoEncodingUtils {
     encode_longitude(longitude)
   }
 
-  /// Quantizes double (64 bit) longitude into 32 bits (rounding up: in the direction of +180)
+  /// Quantizes an `f64` longitude to 32 bits, rounding up toward +180°.
   ///
   /// # Arguments
   ///
@@ -154,7 +154,7 @@ impl GeoEncodingUtils {
     Ok((longitude / Self::LON_DECODE).ceil() as i32)
   }
 
-  /// Turns quantized value from `encode_latitude` back into a double.
+  /// Decodes the quantized latitude from [`Self::encode_latitude`] into an `f64`.
   ///
   /// # Arguments
   ///
@@ -169,11 +169,11 @@ impl GeoEncodingUtils {
     result
   }
 
-  /// Turns quantized value from byte array back into a double.
+  /// Decodes a quantized coordinate from the byte slice into an `f64`.
   ///
   /// # Arguments
   ///
-  /// * `src` - byte array containing 4 bytes to decode at `offset`
+  /// * `src` - byte slice containing four bytes to decode at `offset`
   /// * `offset` - offset into `src` to decode from.
   ///
   /// # Returns
@@ -183,7 +183,7 @@ impl GeoEncodingUtils {
     Self::decode_latitude(NumericUtils::sortable_bytes_to_int(src, offset))
   }
 
-  /// Turns quantized value from [`encode_longitude`] back into a double.
+  /// Decodes the quantized longitude from [`Self::encode_longitude`] into an `f64`.
   ///
   /// # Arguments
   ///
@@ -198,11 +198,11 @@ impl GeoEncodingUtils {
     result
   }
 
-  /// Turns quantized value from byte array back into a double.
+  /// Decodes a quantized coordinate from the byte slice into an `f64`.
   ///
   /// # Arguments
   ///
-  /// * `src` - byte array containing 4 bytes to decode at `offset`
+  /// * `src` - byte slice containing four bytes to decode at `offset`
   /// * `offset` - offset into `src` to decode from.
   ///
   /// # Returns
@@ -261,7 +261,7 @@ impl GeoEncodingUtils {
   /// Create a predicate that checks whether points are within a geometry. It works the same way as
   /// [`Self::create_distance_predicate`].
   ///
-  /// @lucene.internal
+  /// This is intended for internal Lucene use.
   pub fn create_component_predicate<C>(tree: C) -> Result<Component2DPredicate<C>>
   where
     C: Component2D,
@@ -490,7 +490,7 @@ fn compute_shift(a: i64, b: i64) -> u32 {
     shift += 1;
   }
 }
-/// A predicate that checks whether a given point is within a component2D geometry.
+/// A predicate that tests whether a point is inside a [`Component2D`] geometry.
 pub struct Component2DPredicate<C> {
   base: Grid,
   tree: C,

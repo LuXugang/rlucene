@@ -79,7 +79,7 @@ impl std::ops::IndexMut<usize> for CacheEntries {
 /// in order not to run expensive similarity score computations multiple times
 /// on the same data.
 ///
-/// @lucene.internal
+/// This API is for internal use.
 pub struct MaxScoreCache<IS, SS> {
   pub(crate) impacts_source: IS,
   pub(crate) scorer: SS,
@@ -108,9 +108,9 @@ where
   IS: ImpactsSource,
   SS: SimScorer,
 {
-  /// Implement the contract of [`Scorer::advance_shallow`](ImpactsSource::advance_shallow) based on the wrapped [`ImpactsSource`].
+  /// Shallow-advances the wrapped [`ImpactsSource`] and returns its first level's upper bound.
   ///
-  /// See also [`Scorer::advance_shallow`].
+  /// See [`Scorer::advance_shallow`](crate::core::search::scorer::Scorer::advance_shallow).
   pub fn advance_shallow(&mut self, target: i32) -> Result<i32> {
     self.impacts_source.advance_shallow(target)?;
     let impacts = self.impacts_source.get_impacts()?;
@@ -139,7 +139,7 @@ where
     }
     max_score
   }
-  /// Return the maximum score up to upTo included.
+  /// Returns the maximum score up to and including `upto`.
   pub fn get_max_score(&mut self, upto: i32) -> Result<f32> {
     match self.get_level(upto)? {
       Some(level) => self.get_max_score_with_level(level),

@@ -46,8 +46,8 @@ pub trait BaseExplanationTestCase {
   fn initialize(&mut self) -> Result<()> {
     Ok(())
   }
-  /// check the expDocNrs match and have scores that match the explanations. Query may be randomly
-  /// wrapped in a BooleanQuery with a term that matches no documents.
+  /// Checks that the matches are `exp_doc_nrs` and that their scores agree with the explanations.
+  /// The query may be wrapped in a `BooleanQuery` with a term that matches no documents.
   fn q_test<R, Q>(
     &self,
     random: &mut R,
@@ -86,9 +86,7 @@ pub trait BaseExplanationTestCase {
     CheckHits::check_hit_collector(random, q, FIELD, searcher, exp_doc_nrs)
   }
 
-  /// Tests a query using qtest after wrapping it with both optB and reqB
-  ///
-  /// See also: q_test, req_b, opt_b.
+  /// Runs `q_test` separately with the optional and required wrappers, `opt_b` and `req_b`.
   fn bq_test<R, Q>(
     &self,
     random: &mut R,

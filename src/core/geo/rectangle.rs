@@ -66,8 +66,7 @@ impl Rectangle {
   pub fn crosses_dateline(&self) -> bool {
     self.max_lon < self.min_lon
   }
-  /// returns true if rectangle (defined by minLat, maxLat, minLon, maxLon) contains the lat lon
-  /// point
+  /// Returns `true` if the point (`lat`, `lon`) lies within the given bounds.
   pub fn contains_point(
     lat: f64,
     lon: f64,

@@ -384,7 +384,7 @@ pub trait BaseFieldInfoFormatTestCase:
       None
     };
 
-    // Ensure softDeletesField and parentField are not equal.
+    // Ensure soft_deletes_field and parent_field are not equal.
     if soft_deletes_field.is_some() && soft_deletes_field == parent_field {
       parent_field = None;
     }

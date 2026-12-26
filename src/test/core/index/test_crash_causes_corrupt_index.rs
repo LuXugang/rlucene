@@ -55,7 +55,7 @@ impl TestCrashCausesCorruptIndex {
     })
   }
 
-  /** LUCENE-3627: This test fails. */
+  /// LUCENE-3627: This test fails.
   fn test_crash_corrupts_indexing(&mut self, random: &mut StdRng) -> Result<()> {
     self.index_and_crash_on_create_output_segments2(random)?;
 
@@ -66,10 +66,8 @@ impl TestCrashCausesCorruptIndex {
     self.search_for_fleas(random, 3)
   }
 
-  /**
-   * Index 1 document and commit. Prepare for crashing. Index 1 more document, and upon commit,
-   * creation of segments_2 will crash.
-   */
+  /// Index 1 document and commit. Prepare for crashing. Index 1 more document, and upon commit,
+  /// creation of segments_2 will crash.
   fn index_and_crash_on_create_output_segments2(&mut self, random: &mut StdRng) -> Result<()> {
     let real_directory = Arc::new(FSDirectories::open(self.path.clone())?);
     let crash_after_create_output = Arc::new(CrashAfterCreateOutput::new(real_directory));
@@ -103,7 +101,7 @@ impl TestCrashCausesCorruptIndex {
     crash_after_create_output.close()
   }
 
-  /** Attempts to index another 1 document. */
+  /// Attempts to index another 1 document.
   fn index_after_restart(&mut self, random: &mut StdRng) -> Result<()> {
     let real_directory = new_fs_directory_from_path(random, self.path.clone())?;
 
@@ -124,7 +122,7 @@ impl TestCrashCausesCorruptIndex {
     real_directory.close()
   }
 
-  /** Run an example search. */
+  /// Run an example search.
   fn search_for_fleas(&self, random: &mut StdRng, expected_total_hits: usize) -> Result<()> {
     let real_directory = new_fs_directory_from_path(random, self.path.clone())?;
     let index_reader = directory_reader::open(real_directory.clone())?;
@@ -136,7 +134,7 @@ impl TestCrashCausesCorruptIndex {
     real_directory.close()
   }
 
-  /** Gets a document with content "my dog has fleas". */
+  /// Gets a document with content "my dog has fleas".
   fn get_document(&mut self, random: &mut StdRng) -> Result<Document> {
     let mut document = Document::new();
     document.add(new_text_field(
@@ -152,10 +150,8 @@ impl TestCrashCausesCorruptIndex {
 
 const TEXT_FIELD: &str = "text";
 
-/**
- * This test type provides direct access to "simulating" a crash right after
- * `real_directory.create_output(..)` has been called on a certain specified name.
- */
+/// This test type provides direct access to "simulating" a crash right after
+/// `real_directory.create_output(..)` has been called on a certain specified name.
 struct CrashAfterCreateOutput<D> {
   id: Identity,
   in_: Arc<D>,

@@ -85,7 +85,7 @@ use std::sync::Arc;
 /// phrase order. A term with no match stops the query immediately. Segments
 /// where a term is absent can be skipped when expanding later terms.
 ///
-/// @lucene.experimental
+/// This API is experimental.
 #[derive(Clone)]
 pub struct PhraseWildcardQuery {
   id: Identity,

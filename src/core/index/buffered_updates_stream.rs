@@ -107,7 +107,7 @@ impl BufferedUpdatesStream {
     let inner = self.inner.lock();
     inner.updates.len()
   }
-  /// Only used by IW.rollback
+  /// Only used when the index writer rolls back.
   #[allow(dead_code)]
   pub(crate) fn clear(&self) {
     let mut inner = self.inner.lock();
@@ -134,7 +134,7 @@ impl BufferedUpdatesStream {
     };
     self.wait_apply(wait_for, writer)
   }
-  /// Returns true if this delGen is still running.
+  /// Returns true if this delete generation is still running.
   pub(crate) fn still_running(&self, del_gen: i64) -> bool {
     self.finished_segments.still_running(del_gen)
   }
@@ -366,7 +366,7 @@ pub(crate) struct Inner {
   /// Largest del gen, inclusive, for which all prior packets have finished applying.
   completed_del_gen: i64,
   /// This lets us track the "holes" in the current frontier of applying del gens;
-  /// once the holes are filled in we can advance completedDelGen.
+  /// once the holes are filled in we can advance `completed_del_gen`.
   finished_del_gens: HashSet<i64>,
 }
 impl FinishedSegments {

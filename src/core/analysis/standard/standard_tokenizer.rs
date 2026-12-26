@@ -25,7 +25,7 @@ use crate::core::analysis::tokenizer::{Tokenizer, TokenizerBase};
 use crate::core::util::attribute_source::{AttributeKey, AttributeSource, Attributes};
 use crate::core::util::close::Closeable;
 use crate::core::util::error::lucene_error::{LuceneError, Result};
-/// A grammar-based tokenizer constructed with JFlex.
+/// A grammar-based tokenizer derived from Lucene's JFlex tokenizer.
 ///
 /// This struct implements the Word Break rules from the Unicode Text
 /// Segmentation algorithm, as specified in
@@ -40,7 +40,7 @@ pub struct StandardTokenizer<A: TokenStreamAttributes = Attributes> {
 }
 
 struct StandardTokenizerState {
-  /// A private instance of the JFlex-constructed scanner
+  /// The Rust port of Lucene's JFlex-generated scanner.
   scanner: StandardTokenizerImpl,
   skipped_positions: i32,
   max_token_length: usize,
@@ -93,7 +93,7 @@ const REQUIRED_ATTRIBUTES: &[AttributeKey] = &[
 impl StandardTokenizer<Attributes> {
   /// Creates a new instance of [`StandardTokenizer`].
   ///
-  /// Attaches `input` to the newly created JFlex scanner.
+  /// Supply the input with [`TokenStream::set_reader`] before resetting the token stream.
   ///
   /// See <http://issues.apache.org/jira/browse/LUCENE-1068>
   pub fn new() -> Result<Self> {

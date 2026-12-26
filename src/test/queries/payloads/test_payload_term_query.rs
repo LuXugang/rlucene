@@ -189,7 +189,7 @@ impl TestPayloadTermQuery {
     config.set_merge_policy(new_log_merge_policy(&mut random)?);
     let writer = RandomIndexWriter::with_config(&mut random, directory.clone(), config);
 
-    // writer.infoStream = System.out;
+    // The Java fixture leaves `writer.infoStream = System.out` disabled.
     let mut field_to_type = HashMap::new();
     for i in 0..1000 {
       let mut doc = Document::new();
@@ -201,7 +201,7 @@ impl TestPayloadTermQuery {
         Store::Yes,
         &mut field_to_type,
       )?;
-      // noPayloadField.setBoost(0);
+      // The Java fixture leaves `noPayloadField.setBoost(0)` disabled.
       doc.add(no_payload_field);
       doc.add(new_text_field(
         &mut random,

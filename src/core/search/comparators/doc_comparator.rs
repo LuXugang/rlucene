@@ -110,10 +110,10 @@ impl DocLeafComparator {
     let doc_base = context.doc_base as i32;
 
     let (min_doc, max_doc, competitive_iterator) = if comparator.enable_skipping {
-      // Skip docs before topValue, but include docs starting with topValue.
-      // Including topValue is necessary when doing sort on [_doc, other fields]
+      // Skip documents before `top_value` and include the document at `top_value`.
+      // Including `top_value` is necessary when sorting on `[_doc, other fields]`
       // in a distributed search where there are docs from different indices
-      // with the same docID.
+      // with the same document ID.
       let min_doc = comparator.top_value;
       let max_doc = context.reader().max_doc()?;
       let it = Some(DocComparatorIterator::new(
@@ -183,7 +183,7 @@ impl LeafFieldComparator for DocLeafComparator {
   where
     S: Scorable + ?Sized,
   {
-    // No overflow risk because docIDs are non-negative
+    // Document IDs are non-negative, so the subtraction cannot overflow.
     Ok(comparator.bottom - (self.doc_base + doc))
   }
 

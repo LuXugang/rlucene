@@ -35,7 +35,7 @@ use std::borrow::Cow;
 use std::sync::Arc;
 
 /// A [`Fields`] implementation that merges multiple
-/// [`Fields`](crate::core::index::fields::Fields) instances into one,
+/// [`Fields`] instances into one,
 /// while accounting for deleted documents.
 ///
 /// This implementation is used during index merging.

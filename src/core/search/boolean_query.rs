@@ -1023,7 +1023,7 @@ impl Builder {
   pub fn add_clause(&mut self, clause: BooleanClause) -> Result<&mut Self> {
     // We do the final deep check for max clauses count limit during
     // `IndexSearcher::rewrite` but do this check to short circuit in case
-    // a single query holds more than numClauses.
+    // a single query exceeds `get_max_clause_count()`.
     //
     // NOTE: this is not just an early check for optimization -- it's
     // necessary to prevent run-away rewriting of bad queries from

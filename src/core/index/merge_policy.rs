@@ -1776,7 +1776,7 @@ impl MergePolicyBase {
       max_cfs_segment_size,
     }
   }
-  /// Returns current `noCFSRatio`.
+  /// Returns current `no_cfs_ratio`.
   ///
   /// See `set_no_cfs_ratio`.
   pub fn get_no_cfs_ratio(&self) -> f64 {
@@ -1806,7 +1806,7 @@ impl MergePolicyBase {
   /// If a merged segment will be more than this value (MB), leave the segment as non-compound
   /// even if compound file is enabled.
   ///
-  /// Set this to `f64::INFINITY` and `noCFSRatio` to `1.0` to always use CFS regardless of size.
+  /// Set this to `f64::INFINITY` and `no_cfs_ratio` to `1.0` to always use CFS regardless of size.
   pub fn set_max_cfs_segment_size_mb(&mut self, mut v: f64) -> Result<()> {
     if v < 0.0 {
       return Err(LuceneError::illegal_argument(format!(
@@ -1842,7 +1842,7 @@ where
   pub(crate) uses_pooled_readers: bool,
   /// Estimated size in bytes of the merged segment.
   pub estimated_merge_bytes: Arc<AtomicI64>,
-  /// Sum of sizeInBytes of all SegmentInfos; set by IW.mergeInit
+  /// Total size in bytes of the input segments, set by the writer's `merge_init`.
   pub(crate) total_merge_bytes: AtomicI64,
   merge_readers: Vec<MergeReader<CR>>,
   /// Total number of documents in segments to be merged, not accounting for deletions.
@@ -2939,7 +2939,7 @@ pub enum PauseReason {
 pub struct OneMergeProgress {
   pause_lock: Mutex<()>,
   pausing: Condvar,
-  /// Pause times (in nanoseconds) for each [`PauseReason`](PauseReason).
+  /// Pause times (in nanoseconds) for each [`PauseReason`].
   pause_times: PauseTimes,
   aborted: AtomicBool,
   /// This field is for sanity-check purpos only. Only the same thread that

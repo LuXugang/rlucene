@@ -74,7 +74,7 @@ where
   let mut previous = a.get_ref().len() + random.random_range(0..100);
 
   loop {
-    // simulate a.prevSetBit
+    // Find the expected previous set bit by scanning backwards.
     let expected = (0..previous).rev().find(|&index| a.contains(index));
     let actual = if b.length() == 0 || previous == 0 {
       None

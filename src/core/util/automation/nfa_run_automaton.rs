@@ -400,8 +400,7 @@ impl NFARunAutomaton {
     let dstate = &mut self.dstates[index];
     debug_assert_eq!(self.states_set.size(), 0);
     debug_assert!(dstate.computed_transitions >= char_class);
-    // it's also possible that some transitions after the charClass has already
-    // been explored
+    // Some transitions after `char_class` may already have been explored.
     // no more outgoing transitions, set rest of transition to MISSING
     if char_class < dstate.transitions.len() {
       debug_assert!(
@@ -428,8 +427,7 @@ impl NFARunAutomaton {
     {
       let transitions = &self.dstates[t.source as usize].transitions;
       let transition_upto = loop {
-        // this shouldn't return AIOOBE as long as this function is only called
-        // numTransitions times
+        // Calling this once per outgoing transition keeps the index in bounds.
         let idx = t.transition_upto.map_or(0, |upto| upto + 1);
         t.transition_upto = Some(idx);
         if transitions[idx] != Self::MISSING {

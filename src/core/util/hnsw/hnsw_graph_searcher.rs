@@ -254,7 +254,7 @@ where
   /// Add the closest neighbors found to a priority queue (heap).
   ///
   /// These are returned in **REVERSE** proximity order —
-  /// the most distant neighbor of the topK found (i.e., the one with the
+  /// the most distant of the retained neighbors (the one with the
   /// lowest score/comparison value) will be at the top of the heap, while
   /// the closest neighbor will be the last to be popped.
   pub(crate) fn search_level_with_collector<S, V, T, T2>(

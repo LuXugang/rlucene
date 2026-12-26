@@ -71,7 +71,7 @@ pub trait CharTermAttribute: Attribute + Display {
 
   /// Appends the subsequence at the Rust `char` indices `start..end`.
   /// These indices count Unicode scalar values, like [`Self::length`].
-  /// A missing sequence is treated as `"null"`.
+  /// If `csq` is `None`, the indices apply to the string `"null"`.
   ///
   /// # Returns
   ///

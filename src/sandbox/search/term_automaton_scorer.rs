@@ -198,7 +198,7 @@ where
       let index = self.pos_queue.pop(&self.subs)?;
 
       // This is a graph intersection, and pos is the state this token
-      // leaves from. Until index stores posLength (which we could
+      // leaves from. Until the index stores position lengths (which we could
       // stuff into a payload using a simple TokenFilter), this token
       // always transitions from state=pos to state=pos+1:
       let pos = self.subs[index].pos;
@@ -287,7 +287,7 @@ where
       }
 
       if sub.pos_left > 0 {
-        // Put this sub back into the posQueue:
+        // Put this sub-scorer back into `pos_queue`.
         sub.pos = sub.pos_enum.next_position()?;
         sub.pos_left -= 1;
         self.pos_queue.add(index, &self.subs);
@@ -362,7 +362,7 @@ where
       self.doc_id_queue.add(index, &self.subs);
     }
 
-    // 2. Advance subsOnDoc
+    // 2. Advance `subs_on_doc`.
     for i in 0..self.subs_on_doc.len() {
       let index = self.subs_on_doc[i];
       self.subs[index].pos_enum.advance(target)?;

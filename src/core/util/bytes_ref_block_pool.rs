@@ -123,7 +123,7 @@ impl BytesRefBlockPool {
 
     let bytes_slice = bytes.as_byte_slice();
     // We first encode the length, followed by the bytes. Length is
-    // encoded as vInt, but will consume 1 or 2 bytes at
+    // encoded as a VInt, consuming one or two bytes at
     // most (we reject too-long terms, above).
     let new_length = if length < 128 {
       // 1 byte to store length

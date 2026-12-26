@@ -31,6 +31,6 @@ fn test_overrides() -> Result<()> {
 
 #[test]
 fn test_unwrap() -> Result<()> {
-  // Rust Lucene does not expose the FilterIndexInput#getDelegate/unwrap API.
+  // Rust Lucene does not expose Java's `FilterIndexInput.getDelegate` or `unwrap` APIs.
   test_not_required_in_rust_lucene!();
 }

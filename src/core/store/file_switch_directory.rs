@@ -59,7 +59,7 @@ pub fn get_extension(name: &str) -> &str {
 /// primary directory; others are delegated to the secondary directory. Ideally,
 /// both [`Directory`] instances should use the same lock factory.
 ///
-/// @lucene.experimental
+/// This API is experimental.
 pub struct FileSwitchDirectory<D>
 where
   D: Directory,

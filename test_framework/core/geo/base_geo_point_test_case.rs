@@ -235,10 +235,10 @@ pub trait BaseGeoPointTestCase {
     Ok(())
   }
 
-  /// Null field name not allowed.
+  /// Upstream test entry for a missing field name.
   #[allow(dead_code)]
   fn test_box_null(&self) -> Result<()> {
-    // These concrete test entries are ignored because `&str` cannot be null.
+    // The Java test passes `null`, which cannot be represented by `&str`.
     Ok(())
   }
 
@@ -287,10 +287,10 @@ pub trait BaseGeoPointTestCase {
     Ok(())
   }
 
-  /// Null field name not allowed.
+  /// Upstream test entry for a missing field name.
   #[allow(dead_code)]
   fn test_distance_null(&self) -> Result<()> {
-    // These concrete test entries are ignored because `&str` cannot be null.
+    // The Java test passes `null`, which cannot be represented by `&str`.
     Ok(())
   }
 
@@ -484,10 +484,10 @@ pub trait BaseGeoPointTestCase {
     Ok(())
   }
 
-  /// Null field name not allowed.
+  /// Upstream test entry for a missing field name.
   #[allow(dead_code)]
   fn test_polygon_null_field(&self) -> Result<()> {
-    // These concrete test entries are ignored because `&str` cannot be null.
+    // The Java test passes `null`, which cannot be represented by `&str`.
     Ok(())
   }
 

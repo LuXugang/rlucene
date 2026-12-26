@@ -198,9 +198,9 @@ fn test_basic_slop() -> Result<()> {
   CloseableRef::close(dir.as_ref())
 }
 
-// Verify posLength is "respected" at query time: index "speedy wifi
+// Verify that position lengths are used at query time: index "speedy wifi
 // network", search on "fast wi fi network" using (simulated!)
-// query-time syn filter to add "wifi" over "wi fi" with posLength=2.
+// query-time synonym filter to add "wifi" over "wi fi" with a position length of 2.
 // To make this real we need a version of TS2A that operates on whole
 // terms, not characters.
 #[test]
@@ -878,7 +878,7 @@ fn test_empty_string() -> Result<()> {
 #[test]
 fn test_rewrite_no_match() -> Result<()> {
   let mut query = TermAutomatonQuery::new("field");
-  query.create_state(); // initState
+  query.create_state(); // Initial state.
   query.finish()?;
 
   let mut random = random();

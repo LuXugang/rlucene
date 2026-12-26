@@ -66,20 +66,13 @@ impl DocBaseBitSetIterator {
       pending_word: 0,
     })
   }
-  /// Gets the [`FixedBitSet`]. A `docId` will exist in this
-  /// [`DocIdSetIterator`] if the bitset
-  /// contains `(docId - get_doc_base())`.
-  ///
-  /// # Returns
-  /// The offset `docId` bitset.
+  /// Returns the underlying bit set. A document ID at or above the base is
+  /// represented by the bit at `doc_id - doc_base`.
   pub fn get_bit_set(&self) -> &FixedBitSet {
     &self.bits
   }
 
-  /// Gets the `docBase`. It is guaranteed that `docBase` is a multiple of 64.
-  ///
-  /// # Returns
-  /// The `docBase`.
+  /// Returns the document ID base, which is always a multiple of 64.
   pub fn get_doc_base(&self) -> usize {
     self.doc_base
   }

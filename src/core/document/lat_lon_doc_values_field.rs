@@ -43,7 +43,7 @@ use std::borrow::Cow;
 use std::fmt::{Display, Formatter};
 use std::sync::LazyLock;
 
-/// Type for a [`LatLonDocValuesField`](crate::core::document::lat_lon_doc_values_field::LatLonDocValuesField).
+/// Type for a [`LatLonDocValuesField`].
 ///
 /// Each value stores an `i64` where the upper 32 bits are the encoded latitude, and the
 /// lower 32 bits are the encoded longitude.
@@ -122,7 +122,7 @@ impl LatLonDocValuesField {
     Ok(())
   }
 
-  /// Checks field information and returns an error if it is definitely not a [`LatLonDocValuesField`](crate::core::document::lat_lon_doc_values_field::LatLonDocValuesField).
+  /// Checks field information and returns an error if it is definitely not a [`LatLonDocValuesField`].
   pub(crate) fn check_compatible(field_info: &FieldInfo) -> Result<()> {
     if *field_info.get_doc_values_type() != DocValuesType::None
       && field_info.get_doc_values_type() != TYPE.doc_values_type()

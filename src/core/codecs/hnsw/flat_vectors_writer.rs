@@ -42,7 +42,7 @@ pub trait FlatVectorsWriter: KnnVectorsWriter<Self::IndexOutput> {
   ///
   /// # Arguments
   ///
-  /// * `field_info` - fieldInfo of the field to add
+  /// * `field_info` - Metadata for the field to add.
   ///
   /// # Returns
   ///

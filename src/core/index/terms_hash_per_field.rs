@@ -42,9 +42,9 @@ use crate::core::util::{
 pub struct TermsHashPerField<PA: PostingsArray = FreqProxPostingsArray> {
   slice_pool: ByteSlicePool,
   // for each term we store an integer per stream that points into the
-  // bytePool above the address is updated once data is written to the
+  // byte_pool above the address is updated once data is written to the
   // stream to point to the next free offset in the terms stream. The
-  // start address for the stream is stored in postingsArray.
+  // start address for the stream is stored in postings_array.
   // `byte_starts[term_id]` is initialized in `add_term`,
   // either to a brand new per term stream if the term is new or
   // to the addresses where the term stream was written to when we saw it the
@@ -63,7 +63,7 @@ pub struct TermsHashPerField<PA: PostingsArray = FreqProxPostingsArray> {
   pub(crate) index_options: IndexOptions,
 }
 impl<PA: PostingsArray> TermsHashPerField<PA> {
-  ///  streamCount: how many streams this field stores per term. E.g.
+  ///  `stream_count`: how many streams this field stores per term. E.g.
   /// doc(+freq) is 1 stream, prox+offset is a second.
   pub(crate) fn new(
     stream_count: i32,

@@ -18,7 +18,7 @@ use crate::core::util::bit_util::BitUtil;
 use crate::core::util::error::lucene_error::Result;
 use crate::core::util::fst_impl::fst::BytesReader;
 
-/// Static helper methods for [`FST::Arc::BitTable`](crate::core::util::fst_impl::fst::FST::Arc::BitTable).
+/// Bit operations used by [`BitTable`](super::fst::BitTable) for direct-addressing FST arcs.
 ///
 /// # Experimental
 pub(crate) struct BitTableUtil;
@@ -90,16 +90,15 @@ impl BitTableUtil {
     let mut bit_count = 0u32;
     let num_long_blocks = bit_index >> 6;
     for _ in 0..num_long_blocks {
-      // Count the bits set for all plain longs.
+      // Count the set bits in all complete 64-bit words.
       bit_count += Self::bit_count_8_bytes(reader)?;
     }
     let remaining_bits = bit_index & (i64::BITS - 1) as i32;
     if remaining_bits != 0 {
       let num_remaining_bytes = (remaining_bits + (i8::BITS - 1) as i32) >> 3;
-      // Prepare a mask with 1s on the right up to bitIndex exclusive.
+      // Mask off the bits beyond the remaining part of the last word.
       let mask = 1u64.wrapping_shl(bit_index as u32).wrapping_sub(1); // Shifts are mod 64.
-      // Count the bits set only within the mask part, so up to bitIndex
-      // exclusive.
+      // Count the set bits in the masked portion.
       let l = Self::read_upto_8_bytes(num_remaining_bytes, reader)?;
       bit_count += (l & mask).count_ones();
     }

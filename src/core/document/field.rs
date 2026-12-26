@@ -344,7 +344,7 @@ impl<FT: Borrow<FieldType>> Field<FT> {
   }
   /// Expert: changes the value of this field. This can be used during
   /// indexing to re-use a single [`Field`] instance to improve indexing
-  /// speed by reducing GC overhead from creating and reclaiming
+  /// speed by reducing the overhead of allocating and dropping
   /// [`Field`] instances. Typically, a single [`Document`](crate::core::document::document::Document) instance is also
   /// re-used, which is especially beneficial for small documents.
   ///

@@ -57,7 +57,7 @@ struct SearcherManagerBase<DR> {
 /// better to use a separate background thread that periodically calls `maybe_refresh`. Call
 /// [`close`](Self::close) when finished.
 ///
-/// @lucene.experimental
+/// This API is experimental.
 pub struct SearcherManager<DR>
 where
   DR: DirectoryReader<DirectoryReader = DR> + 'static,

@@ -19,11 +19,12 @@ use crate::core::util::automation::levenshtein_automata::{
   ParametricDescription, ParametricDescriptionBase,
 };
 
-/// Parametric description for generating a Levenshtein automaton of degree 2,
-/// with transpositions as primitive edits. The comment in [`Lev1ParametricDescription`]
-/// may help explain this type.
+/// Parametric description for a Levenshtein automaton of degree 2 that counts
+/// transpositions as primitive edits.
 ///
-/// See [`Lev1ParametricDescription`].
+/// See the [`Lev1ParametricDescription`] source for the transition table conventions.
+///
+/// [`Lev1ParametricDescription`]: super::lev1_parametric_description::Lev1ParametricDescription
 pub(crate) struct Lev2TParametricDescription;
 
 // state map

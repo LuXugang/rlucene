@@ -272,10 +272,10 @@ impl ByteBlockPool {
     Ok(())
   }
 
-  /// Appends the provided byte array at the current position.
+  /// Appends the selected range of the byte slice at the current position.
   ///
   /// # Arguments
-  /// * `bytes` - The byte array to write.
+  /// * `bytes` - The byte slice to write.
   pub fn append(&mut self, bytes: &[u8]) -> Result<()> {
     let length = bytes.len();
     self.append_range(bytes, 0, length)
@@ -321,7 +321,7 @@ impl ByteBlockPool {
   }
 
   /// Reads bytes out of the pool starting at the given offset with the given
-  /// length into the given byte array at offset `off`.
+  /// length into the destination byte slice at offset `off`.
   ///
   /// # Note
   /// This method allows copying across block boundaries.

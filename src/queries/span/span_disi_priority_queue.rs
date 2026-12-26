@@ -80,7 +80,7 @@ impl SpanDisiPriorityQueue {
     entry
   }
 
-  // The recursive topList overload visits the subtree rooted at i.
+  // Recursively visits the queue subtree rooted at `i`.
   fn top_list_at<S>(
     &self,
     mut list: usize,

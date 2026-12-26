@@ -53,7 +53,7 @@ impl<V, F: FnMut(&mut V, i32) -> Result<bool>> ValueSourceMatcher<V> for F {
 ///
 /// See also `FunctionQuery`.
 ///
-/// @lucene.experimental
+/// This API is experimental.
 pub struct ValueSourceScorer<V, M> {
   disi: TwoPhaseIteratorAsDocIdSetIterator<TwoPhaseIteratorImpl<V, M>>,
 }
@@ -126,7 +126,7 @@ impl<V: FunctionValues, M: ValueSourceMatcher<V>> TwoPhaseIterator for ValueSour
   /// Returns the cost of confirming a match with this scorer's [`TwoPhaseIterator`].
   /// Supply a custom `match_cost` to [`Self::new`] to override the default estimate.
   ///
-  /// @lucene.experimental
+  /// This API is experimental.
   fn match_cost(&self) -> f32 {
     self.disi.two_phase_iterator.match_cost()
   }
@@ -141,8 +141,8 @@ impl<V: FunctionValues, M: ValueSourceMatcher<V>> Scorable for ValueSourceScorer
     Self: 'a;
 
   fn score(&mut self) -> Result<f32> {
-    // Same scoring as FunctionQuery, without qWeight.
-    // TODO: Consider making qWeight configurable.
+    // Uses the raw function value as the score. `FunctionQuery` also applies a query weight.
+    // TODO: Consider making the query weight configurable.
     let doc = self.disi.doc_id();
     let score = self.values_mut().float_val(doc)?;
     // Lucene's priority queues cannot handle NaN or negative infinity, so

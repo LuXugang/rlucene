@@ -35,8 +35,8 @@ impl VectorSimilarityCollector {
   /// Perform a similarity-based graph search.
   ///
   /// The graph is traversed until no better scoring nodes are available, or
-  /// the best candidate has a score below `traversalSimilarity`. All
-  /// traversed nodes with scores above `resultSimilarity` are collected.
+  /// the best candidate has a score below `traversal_similarity`. All
+  /// traversed nodes with scores above `result_similarity` are collected.
   ///
   /// # Arguments
   ///
@@ -107,7 +107,7 @@ impl KnnCollector for VectorSimilarityCollector {
 
   fn top_docs(&mut self) -> Result<TopDocs<ScoreDoc>> {
     // Results are not returned in a sorted order to prevent unnecessary
-    // calculations (because we do not need to maintain the topK)
+    // calculations (because we do not need to maintain a queue of the top `k` hits)
     let relation = if AbstractKnnCollector::early_terminated(self) {
       Relation::GreaterThanOrEqualTo
     } else {

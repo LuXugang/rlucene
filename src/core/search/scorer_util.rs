@@ -20,7 +20,7 @@ use crate::core::util::priority_queue::{Compare, PriorityQueue};
 
 pub(crate) struct ScorerUtil;
 impl ScorerUtil {
-  /// the idea here is the following: a boolean query c1,c2,...cn with minShouldMatch=m
+  /// A boolean query `c1, c2, …, cn` with `min_should_match = m`
   /// could be rewritten to:
   /// (c1 AND (c2..cn|msm=m-1)) OR (!c1 AND (c2..cn|msm=m))
   /// if we assume that clauses come in ascending cost, then
@@ -31,7 +31,7 @@ impl ScorerUtil {
   /// since it is a disjunction overall, the total cost is the sum of the costs of these
   /// two parts
   /// If we recurse infinitely, we find out that the cost of a msm query is the sum of the
-  /// costs of the num_scorers - minShouldMatch + 1 least costly scorers
+  /// costs of the `num_scorers - min_should_match + 1` least costly scorers
   pub fn cost_with_min_should_match<I>(
     costs: I,
     num_scorers: usize,

@@ -1178,7 +1178,7 @@ impl FieldNumbers {
     Ok(())
   }
 
-  /// Constructs a new [`FieldInfo`](crate::core::index::field_info::FieldInfo) based on the options in global field
+  /// Constructs a new [`FieldInfo`] based on the options in global field
   /// numbers. This method needs no lock because all options it uses are immutable.
   ///
   /// # Parameters
@@ -1189,7 +1189,7 @@ impl FieldNumbers {
   /// # Returns
   /// - `None` if `field_name` does not exist in the map or is not of the same
   ///   `dv_type`.
-  /// - Otherwise, returns a new [`FieldInfo`](crate::core::index::field_info::FieldInfo) based on the options in global
+  /// - Otherwise, returns a new [`FieldInfo`] based on the options in global
   ///   field numbers.
   pub fn construct_field_info(
     &self,

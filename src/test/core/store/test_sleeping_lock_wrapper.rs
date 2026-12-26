@@ -26,7 +26,7 @@ use rand::RngExt;
 use std::path::PathBuf;
 use std::sync::Arc;
 
-/** Simple tests for SleepingLockWrapper */
+/// Simple tests for SleepingLockWrapper
 #[allow(dead_code)] // for quick search
 struct TestSleepingLockWrapper;
 

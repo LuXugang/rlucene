@@ -47,7 +47,7 @@ pub trait BulkScorer {
   ///   strictly before this value must be ignored.
   /// - Although `max` would be a legal return value for this method, higher values
   ///   might help callers skip more efficiently over non-matching portions of the
-  ///   docID space.
+  ///   document ID space.
   ///
   /// # Returns
   ///

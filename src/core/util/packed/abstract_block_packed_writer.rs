@@ -339,7 +339,7 @@ where
   out.write_bytes_with_len(blocks, block_count)?;
   Ok(())
 }
-/// Same as DataOutput::writeVLong but accepts negative values.
+/// Writes a VLong, extending [`DataOutput::write_vlong`] to negative values.
 pub(crate) fn write_vlong<DO>(out: &mut DO, mut i: i64) -> Result<()>
 where
   DO: DataOutput,

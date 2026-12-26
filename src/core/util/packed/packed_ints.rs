@@ -189,7 +189,7 @@ impl PackedInts {
   /// Expert: Create a packed integer array writer for the given output,
   /// format, value count, and number of bits per value.
   ///
-  /// The resulting stream will be long-aligned. This means that depending on
+  /// The resulting stream will be aligned to 64-bit boundaries. Depending on
   /// the format which is used, up to 63 bits will be wasted. An easy way
   /// to make sure that no space is lost is to always use a `value_count`
   /// that is a multiple of 64.
@@ -227,7 +227,7 @@ impl PackedInts {
   ///   serialization.
   ///
   /// # Returns
-  /// A [`Writer`](crate::core::util::packed::packed_ints::Writer) instance.
+  /// A [`Writer`] instance.
   pub(crate) fn get_writer_no_header<T>(
     out: &mut T,
     format: Format,
@@ -276,8 +276,7 @@ impl PackedInts {
     if num_bits < 1 { 1 } else { num_bits as i32 }
   }
 
-  /// Calculates the maximum unsigned long that can be expressed with the
-  /// given number of bits.
+  /// Returns the largest nonnegative `i64` representable in `bits_per_value` bits.
   ///
   /// # Arguments
   ///
@@ -462,7 +461,7 @@ impl Default for Format {
     Format::Packed(PackedImpl::new(0))
   }
 }
-/// Represents a combination of Format and bitsPerValue.
+/// Pairs a packed integer [`Format`] with a number of bits per value.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct FormatAndBits {
   pub format: Format,
@@ -511,28 +510,25 @@ pub fn fastest_format_and_bits(
 }
 /// A decoder for packed integers.
 pub trait Decoder {
-  /// The minimum number of long blocks to encode in a single iteration, when
-  /// using `i64` encoding.
+  /// The minimum number of 64-bit blocks per iteration with word-oriented encoding.
   fn long_block_count(&self) -> usize;
 
-  /// The number of values that can be stored in `long_block_count()` long
-  /// blocks.
+  /// The number of values stored in [`Self::long_block_count`] 64-bit blocks.
   fn long_value_count(&self) -> usize;
 
-  /// The minimum number of byte blocks to encode in a single iteration, when
-  /// using byte encoding.
+  /// The minimum number of bytes per iteration with byte-oriented encoding.
   fn byte_block_count(&self) -> usize;
 
   /// The number of values that can be stored in `byte_block_count()` byte
   /// blocks.
   fn byte_value_count(&self) -> usize;
 
-  /// Read `iterations * block_count()` blocks from `blocks`, decode them, and
-  /// write `iterations * value_count()` values into `values`.
+  /// Decodes `iterations * long_block_count()` 64-bit blocks from `blocks`
+  /// into `iterations * long_value_count()` values in `values`.
   ///
   /// # Arguments
   ///
-  /// * `blocks` - The long blocks that hold packed integer values.
+  /// * `blocks` - The input buffer containing packed integer values.
   /// * `blocks_offset` - The offset where to start reading blocks.
   /// * `values` - The buffer to write the decoded values into.
   /// * `values_offset` - The offset where to start writing values.
@@ -546,12 +542,12 @@ pub trait Decoder {
     iterations: usize,
   );
 
-  /// Read `8 * iterations * block_count()` blocks from `blocks`, decode them,
-  /// and write `iterations * value_count()` values into `values`.
+  /// Decodes `iterations * byte_block_count()` bytes from `blocks`
+  /// into `iterations * byte_value_count()` values in `values`.
   ///
   /// # Arguments
   ///
-  /// * `blocks` - The long blocks that hold packed integer values.
+  /// * `blocks` - The input buffer containing packed integer values.
   /// * `blocks_offset` - The offset where to start reading blocks.
   /// * `values` - The buffer to write the decoded values into.
   /// * `values_offset` - The offset where to start writing values.
@@ -565,12 +561,12 @@ pub trait Decoder {
     iterations: usize,
   );
 
-  /// Read `iterations * block_count()` blocks from `blocks`, decode them, and
-  /// write `iterations * value_count()` values into `values`.
+  /// Decodes `iterations * long_block_count()` 64-bit blocks from `blocks`
+  /// into `iterations * long_value_count()` values in `values`.
   ///
   /// # Arguments
   ///
-  /// * `blocks` - The long blocks that hold packed integer values.
+  /// * `blocks` - The input buffer containing packed integer values.
   /// * `blocks_offset` - The offset where to start reading blocks.
   /// * `values` - The buffer to write the decoded values into.
   /// * `values_offset` - The offset where to start writing values.
@@ -584,12 +580,12 @@ pub trait Decoder {
     iterations: usize,
   ) -> Result<()>;
 
-  /// Read `8 * iterations * block_count()` blocks from `blocks`, decode them,
-  /// and write `iterations * value_count()` values into `values`.
+  /// Decodes `iterations * byte_block_count()` bytes from `blocks`
+  /// into `iterations * byte_value_count()` values in `values`.
   ///
   /// # Arguments
   ///
-  /// * `blocks` - The long blocks that hold packed integer values.
+  /// * `blocks` - The input buffer containing packed integer values.
   /// * `blocks_offset` - The offset where to start reading blocks.
   /// * `values` - The buffer to write the decoded values into.
   /// * `values_offset` - The offset where to start writing values.
@@ -605,16 +601,13 @@ pub trait Decoder {
 }
 /// An encoder for packed integers.
 pub trait Encoder {
-  /// The minimum number of long blocks to encode in a single iteration, when
-  /// using `i64` encoding.
+  /// The minimum number of 64-bit blocks per iteration with word-oriented encoding.
   fn long_block_count(&self) -> usize;
 
-  /// The number of values that can be stored in `long_block_count()` long
-  /// blocks.
+  /// The number of values stored in [`Self::long_block_count`] 64-bit blocks.
   fn long_value_count(&self) -> usize;
 
-  /// The minimum number of byte blocks to encode in a single iteration, when
-  /// using byte encoding.
+  /// The minimum number of bytes per iteration with byte-oriented encoding.
   fn byte_block_count(&self) -> usize;
 
   /// The number of values that can be stored in `byte_block_count()` byte

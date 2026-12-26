@@ -300,7 +300,7 @@ fn test_invalid_arguments() -> Result<()> {
   let td = tdc.top_docs_with_start(num_results as i32)?;
   assert_eq!(td.score_docs.len(), 0);
 
-  // howMany < 0
+  // A negative `how_many` is invalid.
   let result = tdc.top_docs_with_start_limit(0, -1);
   assert!(
     matches!(result.as_ref().map_err(LuceneError::kind), Err(LuceneErrorKind::IllegalArgument(msg)) if msg.message.eq(

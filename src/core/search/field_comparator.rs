@@ -90,7 +90,7 @@ impl TermTopValue {
 ///
 /// This API is designed to achieve high performance sorting, by exposing a tight interaction with
 /// [`FieldValueHitQueue`](crate::core::search::field_value_hit_queue::FieldValueHitQueue) as it visits hits. Whenever a hit is competitive, it's enrolled into a
-/// virtual slot, which is an int ranging from 0 to numHits-1. Segment transitions are handled by
+/// virtual slot, represented by a `usize` in `0..num_hits`. Segment transitions are handled by
 /// creating a dedicated per-segment [`LeafFieldComparator`] which also needs to interact with the
 /// [`FieldValueHitQueue`](crate::core::search::field_value_hit_queue::FieldValueHitQueue) but can optimize based on the segment to collect.
 ///
@@ -103,11 +103,11 @@ impl TermTopValue {
 /// - `value` Return the sort value stored in the specified slot. This is only called at the end of
 ///   the search, in order to populate [`FieldDoc::fields`](crate::core::search::field_doc::FieldDoc) when returning the top results.
 ///
-/// See also:
-/// - [`LeafFieldComparator`]
-/// - `lucene.experimental`
+/// See also [`LeafFieldComparator`].
+///
+/// This API is experimental.
 pub trait FieldComparator {
-  // f64 f32 not implement Ord
+  // `f32` and `f64` implement `PartialOrd`.
   type V: PartialOrd;
   /// Compare hit at slot1 with hit at slot2.
   ///
@@ -137,8 +137,8 @@ pub trait FieldComparator {
   /// Get a per-segment [`LeafFieldComparator`] to collect the given
   /// [`LeafReaderContext`].
   ///
-  /// All docIDs supplied to this [`LeafFieldComparator`] are relative to the current reader
-  /// (you must add `docBase` if you need to map it to a top-level docID).
+  /// All document IDs supplied to this [`LeafFieldComparator`] are relative to the current reader
+  /// (add `doc_base` to obtain a top-level document ID).
   ///
   /// # Parameters
   /// - `context`: current reader context
@@ -196,7 +196,7 @@ pub trait FieldComparator {
 /// Sorts by descending relevance.
 ///
 /// NOTE: if you are sorting only by descending relevance and then
-/// secondarily by ascending docID, performance is faster using
+/// secondarily by ascending document ID, performance is faster using
 /// `TopScoreDocCollector` directly (which [`IndexSearcher::search`](crate::core::search::index_searcher::IndexSearcher) uses
 /// when no [`Sort`](crate::core::search::sort::Sort) is specified).
 pub struct RelevanceComparator {

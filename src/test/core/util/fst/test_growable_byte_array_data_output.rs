@@ -60,7 +60,7 @@ fn test_random() -> Result<()> {
           pos += 1;
         },
         1 => {
-          // write byte array
+          // Write a byte slice.
           let max_len = std::cmp::min(num_bytes - pos, 100);
           let len = TestUtil::next_usize(&mut random, 0, max_len - 1);
           let temp = &mut expected[pos..pos + len];

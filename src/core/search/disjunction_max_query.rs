@@ -575,7 +575,7 @@ where
   fn set_top_level_scoring_clause(&mut self) -> Result<()> {
     if self.tie_breaker_multiplier == 0.0 {
       for ss in self.scorer_suppliers.iter_mut() {
-        // sub scorers need to be able to skip too as calls to setMinCompetitiveScore get
+        // Sub-scorers also need to skip, since calls to `set_min_competitive_score` get
         // propagated
         ss.set_top_level_scoring_clause()?;
       }

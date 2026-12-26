@@ -330,7 +330,7 @@ where
 
     expected.sort();
 
-    // randomize the topN a bit
+    // Vary `top_n`.
     let top_n = TestUtil::next_usize(random, 1, doc_count);
     // sort by distance, then ID
     let mut distance_sort = XYDocValuesField::new_distance_sort("field", x, y)?;
@@ -353,7 +353,7 @@ where
       assert_eq!(expected[result_number], actual);
     }
 
-    // get page2 with searchAfter()
+    // Fetch the second page with `search_after`.
     if top_n < doc_count {
       let page2 = TestUtil::next_usize(random, 1, doc_count - top_n);
       let v = top_docs

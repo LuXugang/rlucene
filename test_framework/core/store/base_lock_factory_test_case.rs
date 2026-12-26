@@ -94,7 +94,7 @@ where
     Ok(())
   }
 
-  /// Test ensureValid returns true after acquire
+  /// Verifies that `ensure_valid` succeeds after acquiring the lock.
   fn test_valid_after_acquire<R>(&self, random: &mut R) -> Result<()>
   where
     R: Rng + ?Sized,
@@ -107,7 +107,7 @@ where
     Ok(())
   }
 
-  /// Test ensureValid returns error after close
+  /// Verifies that `ensure_valid` returns an error after closing the lock.
   fn test_invalid_after_close<R>(&self, random: &mut R) -> Result<()>
   where
     R: Rng + ?Sized,

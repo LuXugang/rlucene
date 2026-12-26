@@ -214,7 +214,7 @@ impl Accountable for SpanOrQuery {
 
 /// Creates scorer instances for a SpanOrQuery.
 ///
-/// @lucene.internal
+/// This API is for internal use.
 pub struct SpanOrWeight<SIM: Similarity> {
   query: Arc<SpanOrQuery>,
   sub_weights: Vec<SpanQueryWeight<SIM>>,

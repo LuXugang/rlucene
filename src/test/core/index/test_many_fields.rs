@@ -181,8 +181,7 @@ fn test_diverse_docs() -> Result<()> {
       writer.add_document(doc)?;
     }
     // Next, many single term docs where only one term
-    // occurs but the terms are very long (heavy on
-    // char[] arrays)
+    // occurs but the terms are very long, increasing memory usage for term text.
     for j in 0..100 {
       let x = format!("{}.", j);
       let long_term = x.repeat(1000);

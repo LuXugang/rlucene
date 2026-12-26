@@ -128,8 +128,8 @@ where
     true
   }
 
-  /** Returns a number for the k-th character between 0 and
-   * `HISTOGRAM_SIZE`. */
+  /// Returns the bucket for the byte at offset `k` in entry `i`.
+  /// Bucket zero represents the end of the entry.
   #[inline]
   fn get_bucket(&mut self, i: usize, k: usize) -> Result<usize> {
     let v = self.sub_selector.byte_at(i, k)? + 1;
@@ -233,7 +233,7 @@ where
   }
 
   /// Reorder elements so that all of them that fall into `bucket` are
-  /// between offsets `bucketFrom` and `bucketTo`.
+  /// between offsets `bucket_from` and `bucket_to`.
   fn partition(
     &mut self,
     from: usize,
@@ -299,9 +299,8 @@ where
 }
 
 pub trait RadixSelectorBase: Selector {
-  /// Return the k-th byte of the entry at index `i`, or `-1\ if its length is
-  /// less than or equal to `k`. This may only be called with a value of
-  /// `k` between `0` included and `maxLength` excluded.
+  /// Returns the byte at offset `k` in entry `i`, or `-1` if `k` is at or
+  /// beyond the end of the entry. The caller must pass `k` in `0..max_length`.
   fn byte_at(&mut self, i: usize, k: usize) -> Result<i32>;
   /// Get a fall-back selector which may assume that the first `d` bytes of
   /// all compared strings are equal. This fallback selector is used when

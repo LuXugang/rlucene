@@ -228,7 +228,7 @@ where
     self
       .fields_stream
       .write_vint(((self.num_buffered_docs as i32) << 2) | dirty_bit | sliced_bit)?;
-    // save numStoredFields
+    // save num_stored_fields
     Self::save_ints(
       &self.num_stored_fields,
       self.num_buffered_docs,
@@ -265,7 +265,7 @@ where
 
     self.write_header(sliced, dirty_chunk)?;
     let mut byte_buffers = self.buffered_docs.get_data_input_ref()?;
-    // compress stored fields to fieldsStream.
+    // compress stored fields to fields_stream.
     if sliced {
       let capacity = byte_buffers.length();
       let mut compressed = 0;
@@ -907,7 +907,7 @@ pub(crate) const DAY_ENCODING: i32 = 0xC0;
 /// ZFloat --> Header, Bytes*?
 ///
 /// - Header -->
-///   [`DataOutput::write_byte`](crate::core::store::data_output::DataOutput::write_byte)
+///   [`DataOutput::write_byte`]
 ///   (Uint8). When it is equal to `0xFF` then the value is negative and
 ///   stored in the next 4 bytes. Otherwise, if the first bit is set, then
 ///   the other bits in the header encode the value plus one and no other
@@ -942,7 +942,7 @@ where
 /// ZFloat --> Header, Bytes*?
 ///
 /// - Header -->
-///   [`DataOutput::write_byte`](crate::core::store::data_output::DataOutput::write_byte)
+///   [`DataOutput::write_byte`]
 ///   (Uint8). When it is equal to `0xFF` then the value is negative and
 ///   stored in the next 8 bytes. When it is equal to `0xFE` then the value
 ///   is stored as a float in the next 4 bytes. Otherwise if the first bit

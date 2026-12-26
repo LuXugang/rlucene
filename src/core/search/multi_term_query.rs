@@ -63,8 +63,8 @@ use std::sync::Arc;
 /// If you need scoring (like [`FuzzyQuery`], use [`TopTermsScoringBooleanQueryRewrite`] which uses
 /// a priority queue to only collect competitive terms and not hit this limitation.
 ///
-/// Note that org.apache.lucene.queryparser.classic.QueryParser produces MultiTermQueries using
-/// [`ConstantScoreRewrite`] by default.
+/// The classic [`QueryParser`](crate::queryparser::classic::query_parser::QueryParser) uses
+/// [`ConstantScoreBlendedRewrite`] by default.
 pub trait MultiTermQuery: QueryBase + Clone {
   /// Returns the field name for this query
   fn get_field(&self) -> &str;

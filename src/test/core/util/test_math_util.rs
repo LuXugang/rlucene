@@ -201,11 +201,11 @@ fn test_atanh_method() {
   assert_eq!(0, MathUtil::atanh(0.0).to_bits());
   // atanh(-0) == -0
   assert_eq!((-0.0f64).to_bits(), MathUtil::atanh(-0.0).to_bits());
-  // atanh(1) == POSITIVE_INFINITY
+  // `atanh(1.0)` returns `f64::INFINITY`.
   assert_eq!(f64::INFINITY.to_bits(), MathUtil::atanh(1.0).to_bits());
-  // atanh(-1) == NEGATIVE_INFINITY
+  // `atanh(-1.0)` returns `f64::NEG_INFINITY`.
   assert_eq!(f64::NEG_INFINITY.to_bits(), MathUtil::atanh(-1.0).to_bits());
-  // atanh(x) : Math.abs(x) > 1 == NaN
+  // `atanh(x)` returns `NaN` if `x.abs() > 1.0`.
   assert!(MathUtil::atanh(1.1).is_nan()); // x > 1
   assert!(MathUtil::atanh(f64::INFINITY).is_nan()); // x == Inf
   assert!(MathUtil::atanh(-1.1).is_nan()); // x < -1

@@ -110,7 +110,7 @@ impl BM25Similarity {
   /// ```
   ///
   /// Note that [`CollectionStatistics::get_doc_count`] is used instead of
-  /// `IndexReader::numDocs()` because also [`TermStatistics::get_doc_freq`] is used,
+  /// `IndexReader::num_docs()` because also [`TermStatistics::get_doc_freq`] is used,
   /// and when the latter is inaccurate, so is [`CollectionStatistics::get_doc_count`],
   /// and in the same direction. In addition, [`CollectionStatistics::get_doc_count`]
   /// does not skew when fields are sparse.

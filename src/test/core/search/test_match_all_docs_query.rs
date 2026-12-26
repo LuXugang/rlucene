@@ -93,7 +93,7 @@ fn test_query() -> Result<()> {
       .as_ref()
   );
 
-  // some artificial queries to trigger the use of skipTo():
+  // Build synthetic queries to exercise iterator skipping with `advance`.
 
   let mut bq = Builder::new();
   bq.add(MatchAllDocsQuery::new(), Occur::Must)?;

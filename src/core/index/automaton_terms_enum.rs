@@ -58,7 +58,7 @@ pub struct AutomatonTermsEnum {
   seek_bytes_ref: BytesRefBuilder<Vec<u8>>,
   // true if we are enumerating an infinite portion of the DFA.
   // in this case it is faster to drive the query based on the terms dictionary.
-  // when this is true, linearUpperBound indicate the end of range
+  // when this is true, linear_upper_bound indicate the end of range
   // of terms where we should simply do sequential reads instead.
   linear: bool,
   linear_upper_bound: BytesRef<Vec<u8>>,
@@ -201,7 +201,7 @@ impl AutomatonTermsEnum {
       if !self.finite {
         self.cur_gen = self.cur_gen.wrapping_add(1);
         if self.cur_gen == 0 {
-          // Clear the visited states every time curGen wraps (so very infrequently to not
+          // Clear the visited states every time cur_gen wraps (so very infrequently to not
           // impact average perf).
           self.visited.fill(u16::MAX);
         }

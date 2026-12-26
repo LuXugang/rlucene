@@ -95,7 +95,8 @@ fn test_modify_on_unmodifiable() -> Result<()> {
 
 #[test]
 fn test_unmodifiable_set() -> Result<()> {
-  // TODO: CharArraySet::unmodifiable_set and null argument checks have not been migrated.
+  // TODO: Port the read-only behavior tested by Java's `CharArraySet.unmodifiableSet`.
+  // The null-argument case is specific to Java.
   Ok(())
 }
 

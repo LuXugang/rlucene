@@ -30,7 +30,7 @@ use std::net::IpAddr;
 #[allow(dead_code)] // for quick search
 struct TestInetAddressPoint;
 
-/** Add a single address and search for it */
+/// Add a single address and search for it
 #[test]
 fn test_basics() -> Result<()> {
   let mut random = random();
@@ -100,7 +100,7 @@ fn test_basics() -> Result<()> {
   Ok(())
 }
 
-/** Add a single address and search for it */
+/// Add a single address and search for it
 #[test]
 fn test_basics_v6() -> Result<()> {
   let mut random = random();

@@ -153,9 +153,8 @@ where
       if first_k_results_collected
         || (AbstractKnnCollector::visited_count(&self.sub_collector) & self.interval) == 0
       {
-        // `BlockingFloatHeap::offer` requires ascending input, so we cannot
-        // pass in the underlying updatesQueue array as-is since it is only partially ordered
-        // (see GH#13462):
+        // `BlockingFloatHeap::offer_array` requires ascending input. Poll `updates_queue`
+        // into a buffer to obtain sorted scores (see GH#13462).
         let len = self.updates_queue.size();
         if len > 0 {
           for i in 0..len {

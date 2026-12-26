@@ -2036,8 +2036,8 @@ impl Eq for MaxScoreWrapperQuery {}
 
 impl PartialEq for MaxScoreWrapperQuery {
   fn eq(&self, other: &Self) -> bool {
-    // Compare maxScore with primitive `==`. The identity case keeps `Eq` reflexive
-    // when maxScore is NaN.
+    // Compare `max_score` with `==`. The identity case keeps `Eq` reflexive when the
+    // score is NaN.
     std::ptr::eq(self, other)
       || (self.query == other.query
         && self.max_range == other.max_range

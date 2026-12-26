@@ -20,7 +20,7 @@ use crate::core::search::top_docs::TopDocs;
 use crate::core::search::total_hits::Relation::{EqualTo, GreaterThanOrEqualTo};
 use crate::core::search::total_hits::TotalHits;
 use crate::core::util::error::lucene_error::Result;
-/// Wraps a provided KnnCollector object, translating the provided vectorId ordinal to a documentId
+/// Wraps a [`KnnCollector`] and translates vector ordinals into document IDs.
 pub struct OrdinalTranslatedKnnCollector<'a, K: ?Sized, F> {
   in_: &'a mut K,
   vector_ordinal_to_doc_id: F,

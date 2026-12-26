@@ -646,7 +646,7 @@ fn test_simple() -> Result<()> {
   // final size:
 
   let outputs = PositiveIntOutputs::get_singleton();
-  // Build an FST mapping BytesRef -> Long
+  // Build an FST mapping byte strings to `i64` values.
 
   let mut fst_compiler = Builder::new(InputType::Byte1, outputs.clone()).build()?;
 
@@ -680,13 +680,13 @@ fn test_simple() -> Result<()> {
   assert!(seek_result.is_some());
   assert_eq!(seek_result.as_ref().unwrap().output, Some(17));
 
-  // seekFloor("aa") -> goes to "a"
+  // `seek_floor` finds "a" for the key "aa".
   let aa = new_bytes_ref_from_string(&mut random, "aa")?;
   seek_result = fst_enum.seek_floor(&aa)?;
   assert!(seek_result.is_some());
   assert_eq!(seek_result.as_ref().unwrap().output, Some(17));
 
-  // seekCeil("aa") -> goes to "b"
+  // `seek_ceil` finds "b" for the key "aa".
   let aa_ceil = new_bytes_ref_from_string(&mut random, "aa")?;
   debug_assert!(aa_ceil.is_valid().is_ok());
   seek_result = fst_enum.seek_ceil(&aa_ceil)?;

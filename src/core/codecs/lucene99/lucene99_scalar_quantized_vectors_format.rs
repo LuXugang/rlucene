@@ -88,7 +88,7 @@ impl Lucene99ScalarQuantizedVectorsFormat {
   ///
   /// # Arguments
   ///
-  /// - `confidence_interval`: the confidenceInterval for scalar quantizing the vectors, when
+  /// - `confidence_interval`: the confidence interval for scalar quantizing the vectors, when
   ///   `None` it is calculated based on the vector dimension. When `0`, the quantiles are
   ///   dynamically determined by sampling many confidence intervals and determining the most
   ///   accurate pair.

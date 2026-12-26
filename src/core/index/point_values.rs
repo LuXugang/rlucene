@@ -257,7 +257,7 @@ where
 }
 
 /// Estimate if the point count that would be matched by `intersect`
-/// with the given [`IntersectVisitor`](crate::core::index::point_values::IntersectVisitor) is greater than or equal to the
+/// with the given [`IntersectVisitor`] is greater than or equal to the
 /// `upper_bound`.
 pub(crate) fn is_estimated_point_count_greater_than_or_equal_to<V, T>(
   visitor: &V,
@@ -457,7 +457,7 @@ pub trait PointTree: TryClone {
 /// recursion.
 pub trait IntersectVisitor {
   /// Called for all documents in a leaf cell that's fully contained by the
-  /// query. The consumer should blindly accept the docID.
+  /// query. The consumer should blindly accept the doc ID.
   fn visit(&mut self, doc_id: i32) -> Result<()>;
 
   /// Similar to `visit(doc_id)`, but a bulk visit and implementations may
@@ -492,11 +492,11 @@ pub trait IntersectVisitor {
   /// Called for all documents in a leaf cell that crosses the query.
   /// The consumer should scrutinize the `packed_value` to decide whether to
   /// accept it. In the 1D case, values are visited in increasing order,
-  /// and in the case of ties, in increasing docID order.
+  /// and in the case of ties, in increasing doc ID order.
   fn visit_with_packed_value(&mut self, doc_id: i32, packed_value: &[u8]) -> Result<()>;
 
   /// Similar to `visit_with_packed_value(doc_id, packed_value)` but in this
-  /// case the `packed_value` can have more than one docID associated to
+  /// case the `packed_value` can have more than one `doc_id` associated to
   /// it. The provided iterator should not escape the scope of this method
   /// so that implementations of PointValues are free to reuse it.
   fn visit_iterator_with_packed_value<I>(

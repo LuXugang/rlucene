@@ -37,7 +37,7 @@ pub struct StringHelper;
 impl StringHelper {
   /// Compares two [`BytesRef`], element by element, and returns the number of
   /// elements common to both arrays (from the start of each). This method
-  /// assumes `currentTerm` comes after `priorTerm`.
+  /// assumes `current_term` comes after `prior_term`.
   ///
   /// # Arguments
   ///

@@ -319,7 +319,7 @@ fn test_nearest_neighbor_random() -> Result<()> {
         return cmp;
       }
 
-      // tie break by smaller docID:
+      // Break ties in favor of the smaller document ID.
       a.0.cmp(&b.0)
     });
 

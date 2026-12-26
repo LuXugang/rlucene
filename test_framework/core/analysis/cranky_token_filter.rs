@@ -25,7 +25,7 @@ use rand::prelude::StdRng;
 use std::io::Error;
 use std::sync::Arc;
 
-/// Throws IO errors from random [`TokenStream`] methods.
+/// Randomly returns I/O errors from [`TokenStream`] methods.
 ///
 /// This can be used to simulate a buggy analyzer in `IndexWriter`, where we must delete the
 /// document but not abort everything in the buffer.

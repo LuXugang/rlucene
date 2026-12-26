@@ -47,7 +47,7 @@ mod simple_fs_lock_factory_tests {
   use crate::test_framework::core::store::base_lock_factory_test_case::BaseLockFactoryTestCase;
   use crate::test_framework::core::util::lucene_test_case::create_temp_dir;
 
-  /// delete the lockfile and test ensureValid fails
+  /// Verifies that `ensure_valid` fails after deleting the lock file.
   #[test]
   fn test_delete_lock_file() -> Result<()> {
     run_case(|case, random| {

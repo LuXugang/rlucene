@@ -38,7 +38,7 @@ use rand::RngExt;
 use std::io::Cursor;
 use std::sync::{Arc, LazyLock};
 
-/** Test adding to the info stream when field analysis returns an error. */
+/// Test adding to the info stream when field analysis returns an error.
 #[allow(dead_code)] // for quick
 struct TestDocInverterPerFieldErrorInfo;
 

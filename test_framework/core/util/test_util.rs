@@ -81,7 +81,7 @@ pub type DefaultNormsFormat = <DefaultCodec as Codec>::NormsFormat;
 pub type DefaultLiveDocsFormat = <DefaultCodec as Codec>::LiveDocsFormat;
 pub type DefaultPointsFormat = <DefaultCodec as Codec>::PointsFormat;
 
-/// Static dispatch for the two `IndexReader` shapes accepted by `TestUtil.checkReader`.
+/// Dispatches [`TestUtil::check_reader`] for composite and leaf readers.
 pub trait CheckReaderContextKind<I>
 where
   I: IndexReader,
@@ -547,14 +547,13 @@ impl TestUtil {
     Ok(())
   }
 
-  // used by TestUtil.checkReader to check some things really unrelated to the index,
-  // just looking for bugs in indexreader implementations.
+  // `TestUtil::check_reader` uses this to catch violations of the reader API contract.
   fn check_reader_sanity<I>(reader: &I) -> Result<()>
   where
     I: LeafReader,
   {
     for info in reader.get_field_infos()?.iter() {
-      // reader shouldn't return normValues if the field does not have them
+      // Readers return no norm values for fields without norms.
       if !info.has_norms() && reader.get_norm_values(&info.name)?.is_some() {
         return Err(LuceneError::illegal_state(format!(
           "field: {} should omit norms but has them!",
@@ -562,8 +561,8 @@ impl TestUtil {
         )));
       }
 
-      // reader shouldn't return docValues if the field does not have them
-      // reader shouldn't return multiple docvalues types for the same field.
+      // Readers return only the declared doc-values type for each field.
+      // A field without doc values must return none for all types.
       let has_multiple_types = match info.get_doc_values_type() {
         DocValuesType::None => {
           reader.get_binary_doc_values(&info.name)?.is_some()

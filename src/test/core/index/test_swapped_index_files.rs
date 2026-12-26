@@ -41,7 +41,7 @@ use std::sync::Arc;
 #[allow(dead_code)] // for quick search
 struct TestSwappedIndexFiles;
 
-/** Test that the same file name, but from a different index, is detected as foreign. */
+/// Test that the same file name, but from a different index, is detected as foreign.
 #[test]
 fn test() -> Result<()> {
   let mut random = random();
@@ -116,7 +116,7 @@ where
   dir_copy.set_check_index_on_close(false);
   let context = IO_CONTEXT_DEFAULT.as_ref().map_err(Clone::clone)?;
 
-  // Copy all files from dir1 to dirCopy, except victim which we copy from dir2:
+  // Copy all files from dir1 to dir_copy, except victim which we copy from dir2:
   for name in dir1.list_all()? {
     if name != victim {
       dir_copy.copy_from(dir1.as_ref(), &name, &name, context)?;

@@ -47,9 +47,8 @@ impl<O> FST<O, OnHeapFSTStore>
 where
   O: Outputs,
 {
-  /// Load a previously saved FST with a DataInput for metadata using an
-  /// [`OnHeapFSTStore`] with `maxBlockBits` set to
-  /// [`DEFAULT_MAX_BLOCK_BITS`]
+  /// Loads a previously saved FST into an [`OnHeapFSTStore`] with
+  /// [`DEFAULT_MAX_BLOCK_BITS`] as its block size exponent.
   pub fn from_on_heap_store<DI>(metadata: FSTMetadata<O>, input: &mut DI) -> Result<Self>
   where
     DI: DataInput,
@@ -100,7 +99,7 @@ where
   ///
   /// # Arguments
   ///
-  /// * `metaOut` - the DataOutput to write the metadata to
+  /// * `meta_out` - the [`DataOutput`] to write the metadata to
   /// * `out` - the DataOutput to write the FST bytes to
   pub fn save<DO, DO2>(&mut self, meta_out: &mut DO, out: &mut DO2) -> Result<()>
   where
@@ -184,7 +183,7 @@ where
     }
     arc.output = None;
     // If there are no nodes, ie, the FST only accepts the
-    // empty string, then startNode is 0
+    // empty string, then `start_node` is 0.
     arc.target = self.metadata.start_node;
   }
   /// Returns the virtual start arc without constructing default output slots.
@@ -301,7 +300,7 @@ where
     debug_assert!(arc.is_last());
     Ok(arc)
   }
-  /// Reads an unpacked node target address (as a `vLong`) from the input.
+  /// Reads an unpacked node target address (as a VLong) from the input.
   fn read_unpacked_node_target<T>(&self, reader: &mut T) -> Result<i64>
   where
     T: BytesReader,
@@ -584,7 +583,7 @@ where
         // Special arc which is actually a node header for fixed length
         // arcs.
         let num_arcs = input.read_vint()?;
-        input.read_vint()?; // Skip bytesPerArc.
+        input.read_vint()?; // Skip the byte count per arc.
         if flags == ARCS_FOR_BINARY_SEARCH {
           input.read_byte()?; // Skip arc flags.
         } else if flags == ARCS_FOR_DIRECT_ADDRESSING {
@@ -1024,7 +1023,7 @@ impl<T> Arc<T> {
   /// [`ARCS_FOR_BINARY_SEARCH`] or
   /// [`ARCS_FOR_DIRECT_ADDRESSING`]
   /// or [`ARCS_FOR_CONTINUOUS`] (other value
-  /// when bytesPerArc == 0).
+  /// when `bytes_per_arc` is zero).
   pub fn node_flags(&self) -> u8 {
     self.node_flags
   }
@@ -1043,15 +1042,14 @@ impl<T> Arc<T> {
     self.bytes_per_arc
   }
 
-  /// How many arcs; only valid if bytesPerArc != 0 (fixed length arcs). For a
+  /// The arc count on a node with fixed-length arcs (`bytes_per_arc != 0`). For a
   /// node designed for binary search this is the array size. For a node
   /// designed for direct addressing, this is the label range.
   pub fn num_arcs(&self) -> i32 {
     self.num_arcs
   }
 
-  /// First label of a direct addressing node. Only valid if nodeFlags ==
-  /// [`ARCS_FOR_DIRECT_ADDRESSING`] or
+  /// First label of a node with flags [`ARCS_FOR_DIRECT_ADDRESSING`] or
   /// [`ARCS_FOR_CONTINUOUS`].
   pub fn first_label(&self) -> i32 {
     self.first_label
@@ -1069,7 +1067,7 @@ impl<T: Clone> Arc<T> {
     self.node_flags = other.node_flags();
     self.bytes_per_arc = other.bytes_per_arc();
     // Fields for arcs belonging to a node with fixed length arcs.
-    // We could avoid copying them if bytesPerArc() == 0 (this was the case
+    // We could avoid copying them if `bytes_per_arc()` is zero (this was the case
     // with previous code, and the current code
     // still supports that), but it may actually help external uses of FST
     // to have consistent arc state, and debugging
@@ -1306,7 +1304,7 @@ impl<O: Outputs> FSTMetadata<O> {
   }
 }
 
-/// Specifies allowed range of each int input label for this FST.
+/// Specifies the allowed range of each `i32` input label for this FST.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum InputType {
   #[default]
@@ -1436,10 +1434,10 @@ pub const ARCS_FOR_BINARY_SEARCH: u8 = BIT_ARC_HAS_FINAL_OUTPUT;
 /// and bit table designed for direct addressing.
 pub const ARCS_FOR_DIRECT_ADDRESSING: u8 = 1 << 6;
 
-///  Value of the arc flags to declare a node with continuous arcs designed
-/// for pos the arc directly  with labelToPos - firstLabel. like
-/// [`ARCS_FOR_BINARY_SEARCH`] we use flag
-/// combinations  that will not occur at the same time.
+/// Arc flags for a node with consecutive labels. To find an arc's position,
+/// subtract the node's first label from the target label. Like
+/// [`ARCS_FOR_BINARY_SEARCH`], this uses a flag combination that would not
+/// otherwise occur.
 pub const ARCS_FOR_CONTINUOUS: u8 = ARCS_FOR_DIRECT_ADDRESSING + ARCS_FOR_BINARY_SEARCH;
 
 /// Format name for the FST file.
@@ -1483,11 +1481,11 @@ pub(crate) fn flag_mod(flags: u8, bit: u8) -> bool {
 ///
 /// # Type Parameters
 ///
-/// * `T` - the output type
+/// * `O` - the FST output implementation
 ///
 /// # Arguments
 ///
-/// * `metaIn` - the DataInput of the metadata
+/// * `meta_in` - the [`DataInput`] containing the metadata
 /// * `outputs` - the FST outputs
 ///
 /// # Returns
@@ -1606,7 +1604,7 @@ where
       arc.flags = BIT_LAST_ARC;
     } else {
       arc.flags = 0;
-      // NOTE: nextArc is a node (not an address!) in this case:
+      // In this case, `next_arc` identifies a node rather than an arc address.
       arc.next_arc = follow.target();
     }
     arc.output = follow.next_final_output();

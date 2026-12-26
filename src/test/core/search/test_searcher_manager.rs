@@ -251,10 +251,8 @@ impl ThreadedIndexingAndSearchingTestCase for TestSearcherManager {
     random: &mut StdRng,
   ) -> Result<Arc<ThreadedIndexSearcher<Self::Reader>>> {
     if random.random_range(0..10) == 7 {
-      // NOTE: not best practice to call maybeRefresh
-      // synchronous to your search threads, but still we
-      // test as apps will presumably do this for
-      // simplicity:
+      // Applications may call `maybe_refresh` synchronously on search threads for simplicity.
+      // Exercise that case here.
       if self
         .mgr
         .get()
@@ -340,7 +338,7 @@ impl ThreadedIndexingAndSearchingTestCase for TestSearcherManager {
   }
 
   fn get_directory(&self, directory: Arc<Self::Directory>) -> Arc<Self::Directory> {
-    // don't double-checkIndex, we do it ourselves.
+    // This test calls `check_index` explicitly.
     directory.set_check_index_on_close(false);
     directory
   }
@@ -579,7 +577,7 @@ fn test_evil_searcher_factory() -> Result<()> {
 
 #[test]
 fn test_maybe_refresh_blocking_lock() -> Result<()> {
-  // make sure that maybeRefreshBlocking releases the lock, otherwise other
+  // Ensure `maybe_refresh_blocking` releases the lock, otherwise other
   // threads cannot obtain it.
   let mut random = random();
   let directory = new_directory_shared(&mut random)?;
@@ -596,7 +594,7 @@ fn test_maybe_refresh_blocking_lock() -> Result<()> {
     Err(payload) => std::panic::resume_unwind(payload),
   }
 
-  // if maybeRefreshBlocking didn't release the lock, this will fail.
+  // This fails if `maybe_refresh_blocking` still holds the lock.
   assert!(searcher_manager.maybe_refresh()?);
 
   searcher_manager.close()?;

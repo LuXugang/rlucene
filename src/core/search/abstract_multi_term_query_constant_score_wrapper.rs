@@ -310,7 +310,7 @@ where
 /// 1. If we don't know how many query terms there are, we assume that every term could be
 ///    in the MTQ and estimate the work as the total docs across all terms.
 /// 2. If we know how many query terms there are...
-///    2a. Assume every query term matches at least one document (queryTermsCount).
+///    2a. Assume every query term matches at least one document (`query_terms_count`).
 ///    2b. Determine the total number of docs beyond the first one for each term.
 ///    That count provides a ceiling on the number of extra docs that could match beyond
 ///    that first one. (We omit the first since it's already been counted in 2a).

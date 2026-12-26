@@ -24,9 +24,7 @@ pub(crate) const SKIP_BUFFER_SIZE: usize = 1024;
 pub trait ChecksumIndexInput: IndexInput {
   /// Returns the current checksum value.
   fn get_checksum(&mut self) -> i64;
-  /// Inherits documentation from the parent implementation.
-  ///
-  /// # Note
+  /// Seeks forward while updating the checksum.
   /// [`ChecksumIndexInput`] can only seek forward, and seeks are expensive
   /// because they require reading the bytes between the current position
   /// and the target position to update the checksum.

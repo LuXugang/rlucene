@@ -427,7 +427,7 @@ where
       // seeking within the current (or next page if ReadAdvice::Normal) doesn't increment the
       // counter
     } else if !self.state.pending_fetch.get_or(|| Cell::new(false)).get() {
-      // If multiple prefetch calls are performed without a readXXX() call in-between, count a
+      // If multiple prefetch calls occur without an intervening read, count a
       // single increment as these I/O requests can be performed in parallel.
       self.state.counter.fetch_add(1, Ordering::Relaxed);
       page_state.pending_pages.clear();

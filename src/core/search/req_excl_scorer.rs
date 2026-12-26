@@ -404,7 +404,7 @@ where
 
 pub type Tpi<S1, S2> =
   TwoPhaseIteratorEnum2<TwoPhaseIteratorImpl1<S1, S2>, TwoPhaseIteratorImpl2<S1, S2>>;
-/// Estimation of the number of operations required to call DISI.advance.
+/// Estimated number of operations for `DocIdSetIterator::advance`.
 /// This is likely completely wrong,
 /// especially given that the cost of this method usually depends on how far you want to advance,
 /// but it's probably better than nothing.
@@ -426,8 +426,8 @@ where
     let extra = excl_scorer.match_cost();
     (ADVANCE_COST as f32) + extra
   };
-  // upper value for the ratio of documents that reqApproximation matches that
-  // exclApproximation also matches
+  // Upper bound on the fraction of documents matched by the required approximation that
+  // are also matched by the excluded approximation.
   let req_cost = req_scorer.approx_cost()?;
   let excl_cost = excl_scorer.approx_cost()?;
 

@@ -345,7 +345,7 @@ where
     let mut bb = b.clone();
     bb.flip_range(from_index, to_index);
 
-    do_iterate(random, &aa, bb)?; //  a problem here is from flip or doIterate
+    do_iterate(random, &aa, bb)?; // A failure here comes from `flip_range` or `do_iterate`.
 
     from_index = random.random_range(0..(sz / 2));
     to_index = from_index + random.random_range(0..(sz - from_index));
@@ -354,7 +354,7 @@ where
     bb = b.clone();
     bb.clear_range(from_index, to_index)?;
 
-    do_next_set_bit(&aa, &bb); // a problem here is from clear() or nextSetBit
+    do_next_set_bit(&aa, &bb); // A failure here comes from `clear_range` or `next_set_bit`.
 
     do_prev_set_bit(&aa, &bb);
 
@@ -365,7 +365,7 @@ where
     bb = b.clone();
     bb.set_with_range(from_index, to_index);
 
-    do_next_set_bit(&aa, &bb); // a problem here is from set() or nextSetBit
+    do_next_set_bit(&aa, &bb); // A failure here comes from `set_with_range` or `next_set_bit`.
 
     do_prev_set_bit(&aa, &bb);
 
@@ -428,7 +428,7 @@ fn test_small() -> Result<()> {
 
 #[test]
 fn test_equals() -> Result<()> {
-  // This test can't handle numBits==0:
+  // This test requires a nonzero bit count.
   let mut random = random();
   let num_bits = random.random_range(0..2000) + 1;
   let mut b1 = FixedBitSet::new(num_bits);

@@ -30,7 +30,7 @@ use crate::core::search::collector::Collector;
 /// requires specific handling in the collector manager implementation, because the collection of an
 /// entire segment may be split across threads.
 ///
-/// See also: `IndexSearcher::search(query, manager)`
+/// See also `IndexSearcher::search_with_collector_manager`.
 use crate::core::util::error::lucene_error::Result;
 /// A manager of collectors. This trait supports parallel search execution and has
 /// two main methods:
@@ -50,7 +50,7 @@ use crate::core::util::error::lucene_error::Result;
 /// collection of an entire segment may be split across threads.
 ///
 /// See also
-/// [`IndexSearcher::search`](crate::core::search::index_searcher::IndexSearcher::search).
+/// [`IndexSearcher::search_with_collector_manager`](crate::core::search::index_searcher::IndexSearcher::search_with_collector_manager).
 pub trait CollectorManager {
   /// The per-shard/per-task collector type to create.
   type C: Collector;
@@ -64,7 +64,7 @@ pub trait CollectorManager {
   /// Reduce the results of individual collectors into a meaningful result.
   ///
   /// For instance, a [`TopDocsCollector`](crate::core::search::top_docs_collector::TopDocsCollector) would compute the `top_docs()` of each collector
-  /// and then merge them, similar to `TopDocs::merge(...)`. This **must be called after**
+  /// and then combine the hits with `merge_top_docs`. This **must be called after**
   /// collection is finished on all provided collectors.
   fn reduce(&self, collectors: Vec<Self::C>) -> Result<Self::T>;
 }

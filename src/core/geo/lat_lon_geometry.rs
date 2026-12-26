@@ -27,7 +27,7 @@ use crate::core::index::point_values::Relation;
 use crate::core::util::error::lucene_error::{LuceneError, Result};
 use crate::impl_from_for_enum;
 
-/// Lat/Lon Geometry object.
+/// Geometry defined by latitude and longitude.
 pub trait LatLonGeometry: Geometry {}
 pub fn create<T>(xy_geometries: &[T]) -> Result<LatLonGeometryType<T::Component2D>>
 where

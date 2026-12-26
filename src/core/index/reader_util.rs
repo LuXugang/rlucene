@@ -21,7 +21,7 @@ use crate::core::index::leaf_reader_context::{LeafReaderContext, TopParentMeta};
 /// [`IndexReader`](crate::core::index::index_reader::IndexReader)s and
 /// [`IndexReaderContext`](crate::core::index::index_reader_context::IndexReaderContext)s.
 ///
-/// @lucene.internal
+/// This API is intended for internal use.
 pub struct ReaderUtil;
 impl ReaderUtil {
   /// Walks up the reader tree and returns the given context's top

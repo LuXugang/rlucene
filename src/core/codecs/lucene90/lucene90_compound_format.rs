@@ -126,7 +126,7 @@ impl Lucene90CompoundFormat {
         // verify footer (checksum) matches for the incoming file we are
         // copying
         let checksum = CodecUtil::check_footer(&mut file_input)?;
-        // this is poached from CodecUtil.writeFooter, but we need to use
+        // This follows `CodecUtil::write_footer`, but we need to use
         // our own checksum, not `data.get_checksum()`, but I think
         // adding a public method to CodecUtil to do that is somewhat
         // dangerous:

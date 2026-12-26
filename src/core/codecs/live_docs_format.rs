@@ -44,7 +44,7 @@ pub trait LiveDocsFormat {
 
   /// Persist live docs bits. Use
   /// [`SegmentCommitInfo#
-  /// getNextDelGen`](SegmentCommitInfo::get_next_write_del_gen) to determine
+  /// get_next_write_del_gen`](SegmentCommitInfo::get_next_write_del_gen) to determine
   /// the generation of the deletes file you should write to.
   fn write_live_docs<D, T, D2>(
     &self,

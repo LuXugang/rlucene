@@ -62,7 +62,7 @@ type ManagedSearcher = IndexSearcher<IndexReaderContextType<Arc<DefaultCRReader>
 #[allow(dead_code)] // for quick search
 struct ShardSearchingTestBase;
 
-/// Thrown when the lease for a searcher has expired.
+/// Error returned when the lease for a searcher has expired.
 pub struct SearcherExpiredException {
   message: String,
 }
@@ -117,8 +117,7 @@ struct TermAndShardVersion {
 // We share collection stats for these fields on each node reopen:
 const FIELDS_TO_SHARE: [&str; 2] = ["body", "title"];
 
-// Represent the two concrete result types explicitly because TopFieldDocs
-// does not inherit from TopDocs.
+// Preserve the concrete result type for score-sorted and field-sorted searches.
 enum SearchNodeResult {
   Score(TopDocs<ScoreDoc>),
   Field(TopFieldDocs),
@@ -517,8 +516,8 @@ impl ShardIndexSearcher {
       .ok_or_else(|| LuceneError::illegal_state("shard searching state was dropped"))?;
     let nodes = state.nodes();
     let mut shard_hits = Vec::with_capacity(self.node_versions.len());
-    // Results are merged in that order: score, shardIndex, doc. Therefore we set
-    // after to after.score and depending on the nodeID we set doc to either:
+    // Score merging orders by score, shard index, and document ID. Copy `after.score`
+    // and choose a local cutoff document ID based on the shard:
     // - not collect any more documents with that score (only with worse score)
     // - collect more documents with that score (and worse) following the last collected document
     // - collect all documents with that score (and worse)
@@ -529,8 +528,8 @@ impl ShardIndexSearcher {
         // worse scores.
         let searcher = node.acquire_versions(&self.node_versions)?;
         let body_result = catch_unwind(AssertUnwindSafe(|| -> Result<i32> {
-          // Setting after.doc to reader.maxDoc-1 tells TopScoreDocCollector that no more docs with
-          // that score should be collected. In practice the sending shard won't have maxDoc at
+          // Setting `after.doc` to `reader.max_doc() - 1` excludes further hits with that
+          // score. In practice the sending shard will not have that document bound at
           // hand, so it sends an arbitrary value that is fixed on the other end.
           Ok(searcher.get_index_reader().max_doc()? - 1)
         }));
@@ -655,8 +654,7 @@ impl NodeState {
       searchers: Arc::new(SearcherLifetimeManager::new()),
       mgr,
       my_node_id: node_id,
-      // Init w/ 0s... caller above will do initial
-      // "broadcast" by calling initSearcher:
+      // Start with zero versions. The caller broadcasts the initial versions through `init_searcher`.
       current_node_versions: RwLock::new(vec![0; num_nodes]),
       collection_stats_cache: Mutex::new(HashMap::new()),
       term_stats_cache: Mutex::new(HashMap::new()),
@@ -707,11 +705,8 @@ impl NodeState {
         .read()
         .clone()
         .ok_or_else(|| LuceneError::illegal_state("shard searcher is not initialized"))?;
-      // In theory the reader could get decRef'd to 0
-      // before we have a chance to incRef, ie if a reopen
-      // happens right after the above line, this thread
-      // gets stalled, and the old IR is closed. So we
-      // must try/retry until incRef succeeds:
+      // A concurrent reopen may close the old reader before we increment its reference count.
+      // Retry until `try_inc_ref` succeeds.
       if searcher.get_index_reader().try_inc_ref() {
         return Ok(searcher);
       }

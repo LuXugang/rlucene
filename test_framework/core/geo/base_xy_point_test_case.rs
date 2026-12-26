@@ -176,10 +176,10 @@ pub trait BaseXYPointTestCase {
     Ok(())
   }
 
-  /// Null field name not allowed.
+  /// Upstream test entry for a missing field name.
   #[allow(dead_code)]
   fn test_box_null(&self) -> Result<()> {
-    // These concrete test entries are ignored because `&str` cannot be null.
+    // The Java test passes `null`, which cannot be represented by `&str`.
     Ok(())
   }
 
@@ -212,10 +212,10 @@ pub trait BaseXYPointTestCase {
     Ok(())
   }
 
-  /// Null field name not allowed.
+  /// Upstream test entry for a missing field name.
   #[allow(dead_code)]
   fn test_distance_null(&self) -> Result<()> {
-    // These concrete test entries are ignored because `&str` cannot be null.
+    // The Java test passes `null`, which cannot be represented by `&str`.
     Ok(())
   }
 
@@ -388,10 +388,10 @@ pub trait BaseXYPointTestCase {
     Ok(())
   }
 
-  /// Null field name not allowed.
+  /// Upstream test entry for a missing field name.
   #[allow(dead_code)]
   fn test_polygon_null_field(&self) -> Result<()> {
-    // These concrete test entries are ignored because `&str` cannot be null.
+    // The Java test passes `null`, which cannot be represented by `&str`.
     Ok(())
   }
   // A particularly tricky adversary for BKD tree.
@@ -527,7 +527,7 @@ pub trait BaseXYPointTestCase {
     let dir = new_directory_shared(random)?;
     let mut iwc = new_index_writer_config(random)?;
 
-    // We rely on docID order:
+    // We rely on document ID order:
     iwc.set_merge_policy(new_log_merge_policy(random)?);
     // and on seeds being able to reproduce:
     iwc.set_merge_scheduler(SerialMergeScheduler::new());

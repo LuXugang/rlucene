@@ -163,7 +163,7 @@ fn check_strings<I: FunctionValues, V: FunctionValues<Object = String>>(
     assert!(values.object_val(i)?.is_some());
     let expected = &vals[ids.int_val(i)? as usize];
     if ty == DocValuesType::Sorted {
-      values.ord_val(i)?; // no exception
+      values.ord_val(i)?; // Ordinal lookup must succeed.
       assert!(values.num_ord()? >= 1);
     }
     assert_eq!(Some(expected.as_str()), values.object_val(i)?.as_deref());

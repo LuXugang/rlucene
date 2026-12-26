@@ -95,7 +95,7 @@ impl BlockPackedReaderIterator {
       ord: 0,
     })
   }
-  /// Reset the current reader to wrap a stream of `valueCount` values
+  /// Resets the current reader to wrap a stream of `value_count` values
   /// contained in `data_input`. The block size remains unchanged.
   ///
   /// # Arguments

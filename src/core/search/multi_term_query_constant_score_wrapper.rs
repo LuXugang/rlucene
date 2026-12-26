@@ -45,7 +45,7 @@ use std::fmt::{Debug, Formatter};
 use std::hash::Hash;
 use std::sync::Arc;
 
-/// This struct implements the logic behind [`MultiTermQuery::ConstantScoreRewrite`](crate::core::search::multi_term_query::MultiTermQuery::ConstantScoreRewrite).
+/// This struct implements the logic behind [`ConstantScoreRewrite`](crate::core::search::multi_term_query::ConstantScoreRewrite).
 ///
 /// It attempts to rewrite per-segment into a boolean query that produces a
 /// constant score. If that is not possible, it falls back to accumulating

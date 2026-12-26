@@ -75,14 +75,14 @@ where
   meta_data: Arc<LeafMetaData>,
   live_docs: Option<DocBits>,
   hard_live_docs: Option<DocBits>,
-  // Normally set to si.maxDoc - si.delDocCount, unless we
+  // Normally set to si.max_doc - si.delDocCount, unless we
   // were created as an NRT reader from IW, in which case IW
   // tells us the number of live docs:
   num_docs: i32,
   core: Arc<SegmentCoreReaders<D::IndexInput>>,
   seg_doc_values: Arc<SegmentDocValues<D::IndexInput>>,
-  /// True if we are holding RAM only liveDocs or DV updates,
-  /// i.e. the SegmentCommitInfo delGen doesn't match our liveDocs.
+  /// True if we are holding RAM only live-docs mask or DV updates,
+  /// i.e. the SegmentCommitInfo delGen doesn't match our live-docs mask.
   pub(crate) is_nrt: bool,
   doc_values_producer: Option<Arc<DocValuesProducers<D::IndexInput>>>,
   field_infos: Arc<FieldInfos>,
@@ -173,8 +173,8 @@ where
     unwrap_caught_result!(result)?;
     Ok(segment_reader)
   }
-  /// Creates a new [`SegmentReader`](crate::core::index::segment_reader::SegmentReader) sharing a core with a previous reader and using the provided `live_docs`.
-  /// and recording whether those liveDocs were carried in ram (isNRT=true).
+  /// Creates a new [`SegmentReader`] sharing a core with a previous reader and using the provided `live_docs`.
+  /// and recording whether those live-docs mask were carried in ram (`is_nrt`=true).
   pub(crate) fn new_from_reader(
     si: &SegmentCommitInfo<D>,
     sr: &SegmentReader<D>,

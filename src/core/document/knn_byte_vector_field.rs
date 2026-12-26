@@ -52,8 +52,8 @@ impl KnnByteVectorField {
   /// A field that contains a single byte numeric vector (or none) for each document. Vectors are dense
   /// that is, every dimension of a vector contains an explicit value, stored packed into an array
   /// (as a byte slice) whose length is the vector dimension. Values can be retrieved using
-  /// [`ByteVectorValues`], which is a forward-only docID-based iterator and also offers random-access by
-  /// dense ordinal (not docId). [`VectorSimilarityFunction`] may be used to compare vectors at
+  /// [`ByteVectorValues`](crate::core::index::byte_vector_values::ByteVectorValues), which
+  /// supports forward iteration by document ID and random access by dense ordinal. [`VectorSimilarityFunction`] may be used to compare vectors at
   /// query time (for example as part of result ranking). A [`KnnByteVectorField`] may be associated with a
   /// search similarity function defining the metric used for nearest-neighbor search among vectors of
   /// that field.

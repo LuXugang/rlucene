@@ -1288,7 +1288,7 @@ fn test_update_segment_with_no_doc_values() -> Result<()> {
     let mut ndv = r.get_numeric_doc_values("ndv")?.unwrap();
     assert_eq!(ndv.next_doc()?, 0);
     assert_eq!(ndv.long_value()?, 5);
-    // docID 1 has no ndv value
+    // doc ID 1 has no ndv value
     assert!(ndv.next_doc()? > 1);
   }
 

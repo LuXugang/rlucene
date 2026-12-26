@@ -50,12 +50,12 @@ use crate::test_framework::core::search::test_searcher_manager::{
 ///
 /// - Setting a custom scoring model: [`IndexSearcher::set_similarity`]
 /// - Parallel per-segment search
-/// - Returning custom subclasses of [`IndexSearcher`], for example for distributed scoring
+/// - Configuring an [`IndexSearcher`] for distributed scoring
 /// - Running queries to warm your [`IndexSearcher`] before it is used. Note: when using
 ///   near-realtime search you may also want to warm newly merged segments in the background,
 ///   outside of the reopen path.
 ///
-/// @lucene.experimental
+/// This API is experimental.
 pub struct SearcherFactory<IR> {
   hook: SearcherFactoryHook<IR>,
 }

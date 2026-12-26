@@ -37,7 +37,7 @@ pub struct HeapPointWriter<const N: usize = 0> {
   pub config: BKDConfig,
   pub scratch: Vec<u8>,
   pub(crate) dim_comparator: BKDBytes<N>,
-  // length is composed by the data dimensions plus the docID
+  // The length includes all data dimensions and the document ID.
   pub data_dims_and_doc_length: usize,
   pub next_write: usize,
   pub closed: bool,

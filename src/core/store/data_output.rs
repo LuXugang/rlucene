@@ -214,7 +214,7 @@ pub trait DataOutput {
     self.write_bytes_range(bytes, 0, bytes.len())
   }
 
-  /// Copy numBytes bytes from input to ourselves.
+  /// Copies `num_bytes` bytes from the input to this output.
   fn copy_bytes<I>(&mut self, input: &mut I, num_bytes: usize) -> Result<()>
   where
     Self: Sized,

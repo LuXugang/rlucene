@@ -671,7 +671,7 @@ impl<IRC: IndexReaderContext, S: SegmentCacheable<IRC>> SegmentCacheable<IRC>
   }
 }
 
-/// The DoubleValues returned by MultiplicativeBoostValuesSource.getValues.
+/// The values returned by `MultiplicativeBoostValuesSource::get_values`.
 pub(crate) struct MultiplicativeBoostValues<V> {
   in_: WithDefaultDoubleValues<V>,
 }
@@ -819,7 +819,7 @@ impl<IRC: IndexReaderContext + 'static, SIM: Similarity>
   }
 }
 
-/// The DoubleValues wrapped by QueryBoostValuesSource.getValues.
+/// The wrapped values returned by `QueryBoostValuesSource::get_values`.
 pub(crate) type QueryBoostValues<V> = WithDefaultDoubleValues<QueryBoostDoubleValues<V>>;
 
 pub(crate) struct QueryBoostDoubleValues<V> {

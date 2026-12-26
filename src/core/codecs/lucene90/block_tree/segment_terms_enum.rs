@@ -340,7 +340,7 @@ where
     self.target_before_current_length = target_before_current_length;
     self.output_accumulator.reset();
 
-    // -1 means equal to staticFrame
+    // -1 means equal to static_frame
     let mut arc_index;
     if self.current_frame_idx != STATIC_FRAME_IDX {
       let mut arc;
@@ -401,7 +401,7 @@ where
       } else if cmp > 0 {
         // Uncommon case: target term
         // is before current term; this means we can
-        // keep the currentFrame, but we must rewind it
+        // keep the current_frame, but we must rewind it
         // (so we scan from the start)
         self.target_before_current_length = self.stack[last_frame].ord;
         self.current_frame_idx = last_frame;
@@ -590,7 +590,7 @@ where
       // If seek was previously called and the term was
       // cached, or seek(TermState) was called, usually
       // caller is just going to pull a D/&PEnum or get
-      // docFreq, etc.  But, if they then call next(),
+      // doc_freq, etc.  But, if they then call next(),
       // this method catches up all internal state so next()
       // works properly:
       let v = std::mem::take(&mut self.term.bytes_ref);
@@ -1165,7 +1165,7 @@ impl OutputAccumulator {
     self.index = 0;
     self.current_index = 0;
   }
-  /// Set the last arc as the source of the floorData.  
+  /// Sets the last arc as the source for `floor_data`.
   /// This won't change the reading position of this [`OutputAccumulator`].
   pub(crate) fn set_floor_data(&self, floor_data: &mut ByteArrayDataInput<FloorData>) {
     debug_assert!(

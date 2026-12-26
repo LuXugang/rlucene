@@ -68,7 +68,7 @@ impl<S: Scorer, T> DisjunctionScorer<DisjunctionDISIApproximation<S>, T> {
     let mut has_approximation = false;
     let mut sum_match_cost = 0f32;
     let mut sum_approx_cost = 0i64;
-    // Compute matchCost as the average over the matchCost of the subScorers.
+    // Compute `match_cost` as the average match cost of the sub-scorers.
     // This is weighted by the cost, which is an expected number of matching documents.
     let (sub_iterators, all_scores) = approximation.sub_iterators_and_all_scores_mut();
     for idx in sub_iterators.iter() {
@@ -477,7 +477,7 @@ where
       let has_no_two_phase_view = (w.scorer.has_two_phase_iterator() == TwoPhaseState::No)
         || w.scorer.has_two_phase_iterator() == crate::core::search::scorer::TwoPhaseState::No;
       if has_no_two_phase_view {
-        // implicitly verified, move it to verifiedMatches
+        // implicitly verified, so move it to `verified_matches`.
         w.next = self.verified_matches;
         self.verified_matches = Some(w_idx);
 

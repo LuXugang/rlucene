@@ -149,10 +149,8 @@ where
       postings: postings_and_positions.into_boxed_slice(),
     })
   }
-  /**
-   * Advances the position iterator to the first position on or after `target`. Returns
-   * `false` if it is exhausted before reaching `target`, and `true` otherwise.
-   */
+  /// Advances the position iterator to the first position on or after `target`.
+  /// Returns `false` if it is exhausted before reaching `target`.
   #[inline(always)]
   fn advance_position(&mut self, idx: usize, target: i32) -> Result<bool> {
     let posting = &mut self.postings[idx];

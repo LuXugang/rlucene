@@ -125,7 +125,7 @@ where
     })
   }
 
-  /** Returns docID if found, else -1. */
+  /// Returns the document ID if found, or `-1` otherwise.
   pub fn lookup(&mut self, id: &BytesRef<Vec<u8>>) -> Result<i32> {
     for seg in 0..self.terms_enums.len() {
       if self.terms_enums[seg].seek_exact(id)? {
@@ -152,7 +152,7 @@ where
     Ok(-1)
   }
 
-  /** Reuse previous PerThreadPKLookup's termsEnum and postingsEnum. */
+  /// Reuses the previous lookup's term and postings iterators.
   pub fn reopen<IRC>(self, reader_context: Option<&IRC>) -> Result<Option<Self>>
   where
     IRC: IndexReaderContext<LeafReader = LR>,

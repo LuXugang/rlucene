@@ -42,21 +42,16 @@ use std::vec;
 
 pub type SloopyImpactsDISI<IE, SS> =
   SeparateImpactsDISI<ConjunctionDISIEnum<IE>, ImpactsSourceImpl, SS>;
-/**
- * Find all slop-valid position-combinations (matches) encountered while traversing/hopping the
- * PhrasePositions. <br>
- * The sloppy frequency contribution of a match depends on the distance: <br>
- * highest freq for distance=0 (exact match). <br>
- * freq gets lower as distance gets higher. <br>
- * Example: for query "a b"~2, a document "x a b a y" can be matched twice: once for "a b"
- * (distance=0), and once for "b a" (distance=2). <br>
- * Possibly not all valid combinations are encountered, because for efficiency we always propagate
- * the least PhrasePosition. This allows to base on PriorityQueue and move forward faster. As
- * result, for example, document "a b c b a" would score differently for queries "a b c"~4 and "c b
- * a"~4, although they really are equivalent. Similarly, for doc "a b c b a f g", query "c b"~2
- * would get same score as "g f"~2, although "c b"~2 could be matched twice. We may want to fix this
- * in the future (currently not, for performance reasons).
- */
+/// Finds position combinations within the slop while traversing the phrase positions.
+///
+/// The frequency contribution is highest at distance zero and decreases as the distance
+/// increases. For query `"a b"~2`, the document `x a b a y` can match twice, once for `a b`
+/// (distance 0) and once for `b a` (distance 2).
+///
+/// Advancing the least phrase position from the priority queue improves performance and can
+/// skip some valid combinations. For example, `a b c b a` can score differently for the
+/// equivalent queries `"a b c"~4` and `"c b a"~4`. For `a b c b a f g`, `"c b"~2` can
+/// receive the same score as `"g f"~2` even though `"c b"~2` could match twice.
 pub struct SloppyPhraseMatcher<IE, SS> {
   slop: usize,
   num_postings: usize,
@@ -600,7 +595,7 @@ where
     tord
   }
 
-  /// find repeating pps, and for each, if has multi-terms, update this.has_multi_term_rpts
+  /// Finds repeated phrase positions and sets `has_multi_term_rpts` for multi-term repetitions.
   fn repeating_pps(&mut self, rpt_terms: &LinkedHashMap<Term, usize>) -> Vec<usize> {
     let mut rp = Vec::with_capacity(self.pq.compare.phrase_positions.len());
     for (pp_idx, pp) in self.pq.compare.phrase_positions.iter().enumerate() {

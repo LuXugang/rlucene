@@ -66,7 +66,7 @@ impl TestRegExp {
   {
     use std::fmt::Write;
     // Generate and test a random regular expression which should match the given
-    // docValue
+    // document value.
     let mut result = String::new();
     let len = doc_value.len();
     // Pick a part of the string to change

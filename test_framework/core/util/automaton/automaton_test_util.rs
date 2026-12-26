@@ -187,11 +187,8 @@ impl AutomatonTestUtil {
       )),
     }
   }
-  /**
-   * below are original, unoptimized implementations of DFA operations for
-   * testing. These are from brics automaton, full license (BSD)
-   * below:
-   */
+  /// Unoptimized reference implementations of DFA operations for tests.
+  /// These come from dk.brics.automaton under the BSD license below.
   /*
    * dk.brics.automaton
    *

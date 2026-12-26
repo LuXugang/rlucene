@@ -141,7 +141,7 @@ where
   }
 }
 
-/// Returns a filtered codec reader with the given live docs and numDocs.
+/// Returns a filtered codec reader with the given live docs and document count.
 pub(crate) fn wrap_live_docs<CR>(
   reader: CR,
   live_docs: Option<FilterCodecReaderBits<CR::Bits>>,

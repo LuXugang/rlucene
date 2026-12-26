@@ -395,7 +395,7 @@ impl PointRangeWeight {
         } else {
           // we have reached a leaf node here.
           point_tree.visit_doc_values(visitor)?;
-          // leaf node count is saved in the matchingNodeCount array by the visitor
+          // The visitor accumulates the leaf's matches in `matching_node_count`.
         }
         Ok(())
       },
@@ -595,8 +595,8 @@ where
 
       // only 1D: we have the guarantee that it will actually run fast since there are at most 2
       // crossing leaves.
-      // docCount == size : counting according number of points in leaf node, so must be
-      // single-valued.
+      // The document count equals the point count, so every document with a point has
+      // exactly one value. We can count matches by counting points in leaf nodes.
       if query.num_dims == 1 && values.get_doc_count()? as usize == values.size()? {
         let mut tree = values.get_point_tree()?;
         // Keep the unsigned comparator concrete throughout the BKD walk.

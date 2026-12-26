@@ -35,14 +35,13 @@ pub struct MaxScoreBulkScorer<S1, S2> {
   // All scorers, sorted by increasing max score.
   pub(crate) all_scorers_idx: smallvec::SmallVec<usize, 4>,
   scratch: smallvec::SmallVec<usize, 4>,
-  // These are the last scorers from `allScorers` that are "essential", ie. required for a match to
-  // have a competitive score.
+  // A competitive match must match at least one scorer in this queue.
   essential_queue: DisiPriorityQueue,
-  // Index of the first essential scorer, ie. essentialQueue contains all scorers from
-  // allScorers[firstEssentialScorer:]. All scorers below this index are non-essential.
+  // Index of the first essential scorer. The `essential_queue` contains the scorers at or
+  // above this index in `all_scorers_idx`. Earlier scorers are nonessential.
   pub(crate) first_essential_scorer: usize,
   pub(crate) first_required_scorer: usize,
-  // The minimum value of minCompetitiveScore that would produce a more favorable partitioning.
+  // The smallest competitive score threshold that would produce a more favorable partitioning.
   pub(crate) next_min_competitive_score: f32,
   cost: i64,
   pub(crate) scorable: Score,
@@ -305,7 +304,7 @@ where
     Ok(())
   }
 
-  /// allScorers = [ w0, w1, w2, ..., w(n-3), w(n-2), w(n-1) ]
+  /// `all_scorers = [w0, w1, w2, ..., w(n-3), w(n-2), w(n-1)]`
   ///                                   ^       ^       ^
   ///                                   |       |       |
   ///                                block B  lead2   lead1
@@ -518,7 +517,7 @@ where
         .is_none_or(|filter| scorer.cost >= filter.cost)
       {
         let upto = scorer.scorer.advance_shallow(scorer.doc.max(window_min))? as i64;
-        window_max = (window_max as i64).min(upto + 1) as i32; // upTo is inclusive
+        window_max = (window_max as i64).min(upto + 1) as i32; // `upto` is inclusive.
       }
     }
 
@@ -668,9 +667,9 @@ where
       // the best one is not enough to yield a competitive match, the we know that hits must match
       // both the essential clause and the best non-essential clause. Here are some examples when
       // this optimization would kick in:
-      //   `quick fox`  when maxscore(quick) = 1, maxscore(fox) = 1, minCompetitiveScore = 1.5
+      //   `quick fox` when each term has a maximum score of 1 and the threshold is 1.5
       //   `the quick fox` when maxscore (the) = 0.1, maxscore(quick) = 1, maxscore(fox) = 1,
-      //       minCompetitiveScore = 1.5
+      //       the competitive score threshold is 1.5
       self.first_required_scorer = n - 1;
       let mut max_required_score =
         self.all_scorers[self.all_scorers_idx[self.first_essential_scorer]].max_window_score as f64;
@@ -697,7 +696,7 @@ where
     Ok(true)
   }
 
-  /// Return the next candidate on or after `rangeEnd`.
+  /// Returns the next candidate on or after `range_end`.
   fn next_candidate(&self, range_end: i32) -> i32 {
     if range_end >= self.max_doc {
       return NO_MORE_DOCS;

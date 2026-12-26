@@ -43,7 +43,7 @@ use crate::core::util::ints_ref_builder::IntsRefBuilder;
 /// Builds a minimal FST (maps an [`IntsRef`] term to an arbitrary output) from
 /// pre-sorted terms with outputs. The FST becomes an FSA if you use
 /// [`NoOutputs`](crate::core::util::fst_impl::no_outputs::NoOutputs). The FST is written on-the-fly into a compact serialized format
-/// byte array, which can be saved to / loaded from a [`Directory`](crate::core::store::directory::Directory) or used
+/// byte buffer, which can be saved to or loaded from a [`Directory`](crate::core::store::directory::Directory) or used
 /// directly for traversal. The FST is always finite (no cycles).
 ///
 ///
@@ -508,7 +508,7 @@ where
     }
     /*
      *
-     * LUCENE-4682: what is a fair heuristic here?
+     * Upstream LUCENE-4682 discussion of a possible heuristic:
      * It could involve some of these:
      * 1. how "busy" the node is: nodeIn.inputCount relative to frontier[0].inputCount?
      * 2. how much binSearch saves over scan: nodeIn.numArcs
@@ -769,8 +769,8 @@ where
   /// # Arguments
   ///
   /// * `dest_pos` - the position in the scratch bytes
-  /// * `bytes` - the source byte array
-  /// * `offset` - the offset inside the source byte array
+  /// * `bytes` - the source byte slice
+  /// * `offset` - the offset inside the source byte slice
   /// * `length` - the number of bytes to write
   #[allow(dead_code)]
   fn write_scratch_bytes(&mut self, _dest_pos: i32, _bytes: &[u8], _offset: i32, _length: i32) {
@@ -850,10 +850,10 @@ where
     } else {
       ARCS_FOR_DIRECT_ADDRESSING
     })?;
-    self.fixed_length_arcs_buffer.write_vint(label_range)?; // labelRange instead of numArcs.
+    self.fixed_length_arcs_buffer.write_vint(label_range)?; // Write the label range in place of the arc count.
     self
       .fixed_length_arcs_buffer
-      .write_vint(max_bytes_per_arc_without_label)?; // maxBytesPerArcWithoutLabel instead of maxBytesPerArc.
+      .write_vint(max_bytes_per_arc_without_label)?; // Write the arc byte width excluding the label.
     let header_len = self.fixed_length_arcs_buffer.get_position();
 
     self.scratch_bytes.set_position(0)?;
@@ -902,7 +902,7 @@ where
         presence_bits = 0;
         presence_index -= byte_size;
       }
-      // Set the bit at presenceIndex to flag that the corresponding arc
+      // Set the bit at `presence_index` to flag that the corresponding arc
       // is present.
       presence_bits |= 1 << presence_index;
       previous_label = label;
@@ -1431,14 +1431,11 @@ pub(crate) struct FixedLengthArcsBuffer {
 }
 impl FixedLengthArcsBuffer {
   pub(crate) fn new() -> Self {
-    // Initial capacity is the max length required for the header of a node
-    // with fixed length arcs: header(byte) + numArcs(vint) +
-    // numBytes(vint)
     let bytes = Vec::new();
     let bado = ByteArrayDataOutput::with_bytes(bytes);
     Self { bado }
   }
-  /// Ensures the capacity of the internal byte array. Enlarges it if needed.
+  /// Ensures the internal byte buffer can hold `capacity` bytes.
   pub(crate) fn ensure_capacity(&mut self, capacity: usize) -> Result<()> {
     if self.bado.bytes.len() < capacity {
       ArrayUtil::grow_no_copy(&mut self.bado.bytes, capacity, || 0)?;
@@ -1449,6 +1446,7 @@ impl FixedLengthArcsBuffer {
 
   pub(crate) fn reset_position(&mut self) -> Result<()> {
     if self.bado.bytes.is_empty() {
+      // Reserve space for a flag byte and two VInts: the arc count and byte width.
       self.ensure_capacity(11)?;
       return Ok(());
     }
@@ -1467,7 +1465,7 @@ impl FixedLengthArcsBuffer {
     self.bado.get_position()
   }
 
-  /// Gets the internal byte array.
+  /// Borrows the internal byte buffer.
   pub(crate) fn get_bytes(&mut self) -> &mut [u8] {
     &mut self.bado.bytes
   }

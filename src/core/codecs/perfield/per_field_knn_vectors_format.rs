@@ -364,7 +364,7 @@ where
           let field_name = &field_info.name;
           let attributes = field_info.attributes();
           let Some(format_name) = attributes.get(PER_FIELD_FORMAT_KEY) else {
-            // Null format name means the field is in field infos, but has no vectors.
+            // A missing format name means the field is in field infos, but has no vectors.
             continue;
           };
           let suffix = attributes.get(PER_FIELD_SUFFIX_KEY).ok_or_else(|| {

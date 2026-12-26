@@ -4508,7 +4508,7 @@ where
   }
 }
 /// Creates a factory for [`SortingValuesIterator`]. Does the work of computing the
-/// (new docId to old ordinal) mapping, and caches the result, enabling it to create
+/// (new doc ID to old ordinal) mapping, and caches the result, enabling it to create
 /// new iterators cheaply.
 ///
 /// # Arguments

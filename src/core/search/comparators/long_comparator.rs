@@ -34,7 +34,7 @@ use crate::core::util::error::lucene_error::Result;
 use crate::core::util::numeric_utils::NumericUtils;
 use std::sync::Arc;
 
-/// Comparator based on partial_cmp for numHits.
+/// Compares `i64` field values and retains values for the requested number of hits.
 /// This comparator provides a skipping functionality – an iterator that can skip over non-competitive documents.
 pub struct LongComparator {
   values: smallvec::SmallVec<i64, 2>,

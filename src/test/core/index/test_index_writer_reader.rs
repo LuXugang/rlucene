@@ -1395,7 +1395,7 @@ fn test_index_reader_writer_with_leaf_sorter() -> Result<()> {
     }
   }
 
-  // Test1: test that leafReaders are sorted according to leafSorter provided in
+  // Test1: test that leafReaders are sorted according to leaf_sorter provided in
   // IndexWriterConfig
   {
     let reader = directory_reader::open_from_writer(&writer)?;
@@ -1415,7 +1415,7 @@ fn test_index_reader_writer_with_leaf_sorter() -> Result<()> {
     reader2.close()?;
   }
 
-  // Test2: test that leafReaders are sorted according to the provided leafSorter
+  // Test2: test that leafReaders are sorted according to the provided leaf_sorter
   // when opened from directory
   {
     let reader = directory_reader::open_with_sorter::<_>(dir.clone(), leaf_sorter.clone())?;
@@ -1436,7 +1436,7 @@ fn test_index_reader_writer_with_leaf_sorter() -> Result<()> {
   }
 
   // Test3: test that FilterDirectoryReader sorts leaves according
-  // to leafSorter of its wrapped reader
+  // to leaf_sorter of its wrapped reader
   {
     let reader = AssertingDirectoryReader::new(directory_reader::open_with_sorter::<_>(
       dir.clone(),
@@ -1458,7 +1458,7 @@ fn test_index_reader_writer_with_leaf_sorter() -> Result<()> {
     reader2.close()?;
   }
 
-  // Test4: test that leafReaders are sorted according to the provided leafSorter
+  // Test4: test that leafReaders are sorted according to the provided leaf_sorter
   // when opened from commit
   {
     let commits = directory_reader::list_commits(dir.clone())?;
@@ -1489,7 +1489,7 @@ fn test_index_reader_writer_with_leaf_sorter() -> Result<()> {
 }
 
 /// Assert that the leaf readers of the provided directory reader are sorted
-/// according to the provided leafSorter.
+/// according to the provided `leaf_sorter`.
 fn assert_leaves_sorted<DR>(reader: &DR, sorter: &PointValueLeafSorter) -> Result<()>
 where
   DR: DirectoryReader,

@@ -467,8 +467,8 @@ where
         // If the required clause doesn't contribute scores, we can propagate the minimum
         // competitive score to the optional clause. This happens when the required clause is a
         // FILTER clause.
-        // In theory we could generalize this and set minScore - reqMaxScore as a minimum
-        // competitive score, but it's unlikely to help in practice unless reqMaxScore is much
+        // In theory we could use `min_score - req_max_score` as the minimum competitive score,
+        // but this is unlikely to help in practice unless `req_max_score` is much
         // smaller than typical scores of the optional clause.
         self.opt_scorer.set_min_competitive_score(self.min_score)?;
       }
@@ -608,7 +608,7 @@ where
     let opt_had_tpi = self.disi.opt_scorer.has_two_phase_iterator() == TwoPhaseState::Yes;
     if opt_had_tpi {
       // The below condition is rare and can only happen if we transitioned to
-      // optIsRequired=true
+      // `opt_is_required = true`
       // after the opt approximation was advanced and before it was confirmed.
       let req_doc = (self.disi.req_scorer).scoring_doc_id()?;
       let opt_doc = self.disi.opt_scorer.approx_doc_id();

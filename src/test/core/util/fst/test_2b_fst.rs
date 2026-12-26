@@ -61,7 +61,7 @@ fn test() -> Result<()> {
   let dir = MMapDirectory::new(temp_dir.path().to_path_buf())?;
 
   for _iter in 0..1 {
-    // Build FST with NoOutputs and stop when nodeCount > 2.2B.
+    // Build an FST with `NoOutputs` and stop after 2.2 billion nodes.
     {
       println!("\nTEST: ~2.2B nodes; output=NO_OUTPUTS");
       let outputs = NoOutputs::get_singleton().clone();

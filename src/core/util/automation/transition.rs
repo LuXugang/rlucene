@@ -60,7 +60,7 @@ impl Accountable for Transition {
 }
 
 impl std::fmt::Display for Transition {
-  /// Formats the transition as `source --> dest minChar-maxChar`.
+  /// Formats the transition as `source --> dest min-max`.
   fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
     write!(
       f,

@@ -199,7 +199,7 @@ where
       _bits: PhantomData,
     })
   }
-  /// add vectors in range [minOrd, maxOrd)
+  /// Adds the vectors with ordinals in `min_ord..max_ord`.
   pub(crate) fn add_vectors_with_range(&mut self, min_ord: usize, max_ord: usize) -> Result<()> {
     if self.frozen {
       return Err(LuceneError::illegal_state(
@@ -383,8 +383,8 @@ where
 
     Ok(result)
   }
-  // Try to link two nodes bidirectionally; the forward connection will always be
-  // made. Update notFullyConnected.
+  // Try to link two nodes bidirectionally. Always add the forward connection
+  // and update `not_fully_connected`.
   fn link(
     hnsw: &OnHeapHnswGraph,
     level: usize,
@@ -496,7 +496,7 @@ impl HnswGraphBuilderDefaults {
     T: RandomVectorScorerSupplier,
   {
     let max_conn_on_level = if level == 0 { m * 2 } else { m };
-    /* For each of the beamWidth nearest candidates (going from best to worst),
+    /* For each of the `beam_width` nearest candidates (going from best to worst),
      * select it only if it is closer to target than it is to any of the
      * already-selected neighbors (ie selected in this method,
      * since the node is new and has no prior neighbors).
@@ -553,7 +553,7 @@ impl HnswGraphBuilderDefaults {
     hnsw.with_neighbors_mut(level, node, |neighbors| {
       debug_assert_eq!(neighbors.size(), 0); // new node
       let mut i = candidates.size();
-      // Select the best maxConnOnLevel neighbors of the new node, applying the
+      // Select the best `max_conn_on_level` neighbors of the new node, applying the
       // diversity heuristic
       while neighbors.size() < max_conn_on_level && i > 0 {
         i -= 1;
@@ -687,7 +687,7 @@ impl HnswGraphBuilderDefaults {
         cur_max_level = builder.hnsw.num_levels()? - 1;
         // NOTE: the entry node and max level may not be paired, but because we get the
         // level first we ensure that the entry node we get later will
-        // always exist on the curMaxLevel
+        // always exist on `cur_max_level`.
         match builder.hnsw.entry_node()? {
           Some(v) => [v],
           None => {
@@ -730,7 +730,8 @@ impl HnswGraphBuilderDefaults {
         eps[0] = candidates.pop_node()?;
       }
 
-      // for levels <= nodeLevel search with topk = beamWidth, and add connections
+      // For levels up to the new node's level, search with the configured beam width
+      // and add connections.
       let candidates = &mut builder.beam_candidates;
       for i in (0..scratch_per_level.len()).rev() {
         let level = i + lowest_unset_level;
@@ -809,7 +810,8 @@ impl HnswGraphBuilderDefaults {
   }
 }
 
-/// Node insertion behavior selected by the existing Java builder class.
+/// Node insertion behavior supplied by the builder type.
+/// Each implementation corresponds to a Java builder class.
 pub trait HnswGraphBuilderBase<B, S, BS, const DEFAULT_SEARCHER: bool>: Sized
 where
   B: Bits,
@@ -991,8 +993,9 @@ where
   )
 }
 
-/// Equivalent to `HnswGraphBuilder::create(scorerSupplier, M, beamWidth,
-/// seed, graphSize)`
+/// Creates the default graph builder with a known graph size.
+///
+/// Corresponds to the Java `HnswGraphBuilder.create` overload that takes `graphSize`.
 pub fn create_with_graph_size<S>(
   scorer_supplier: S,
   m: usize,

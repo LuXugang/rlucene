@@ -177,7 +177,7 @@ impl PayloadHelper {
 
     // TODO: randomize this
     let writer = IndexWriter::new(directory, IndexWriterConfig::with_analyzer(analyzer)?)?;
-    // writer.infoStream = System.out;
+    // The Java fixture leaves `writer.infoStream = System.out` disabled.
     for i in 0..num_docs {
       let mut doc = Document::new();
       let text = English::int_to_english(i);

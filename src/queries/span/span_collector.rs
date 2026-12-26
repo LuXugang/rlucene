@@ -21,7 +21,7 @@ use crate::core::util::error::lucene_error::Result;
 /// A trait defining the collection of postings information from the
 /// leaves of a [`Spans`](crate::queries::span::spans::Spans)
 ///
-/// @lucene.experimental
+/// This API is experimental.
 pub trait SpanCollector {
   /// Collect information from postings
   ///

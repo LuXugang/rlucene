@@ -324,8 +324,8 @@ fn test_sort(use_from: bool) -> Result<()> {
           let manager = TopScoreDocCollectorManager::new(num_hits, i32::MAX as usize)?;
           let temp_top_hits = searcher.search_with_collector_manager(query.clone(), &manager)?;
           if from < temp_top_hits.score_docs.len() {
-            // Cannot use `TopDocs::top_docs(start, how_many)`, since it behaves differently when
-            // start >= hitCount than TopDocs#merge currently has.
+            // Slice the collected hits directly to match merge's behavior when `from` is
+            // past the end of the available hits.
             let end = std::cmp::min(from + size, temp_top_hits.score_docs.len());
             top_hits = TopDocs::new(
               temp_top_hits.total_hits,
@@ -353,8 +353,8 @@ fn test_sort(use_from: bool) -> Result<()> {
           let size = num_hits - from;
           page = Some((from, size));
           if from < top_field_docs.base.score_docs.len() {
-            // Cannot use `TopDocs::top_docs(start, how_many)`, since it behaves differently when
-            // start >= hitCount than TopDocs#merge currently has.
+            // Slice the collected hits directly to match merge's behavior when `from` is
+            // past the end of the available hits.
             let end = std::cmp::min(from + size, top_field_docs.base.score_docs.len());
             top_field_docs.base.score_docs =
               top_field_docs.base.score_docs.drain(from..end).collect();

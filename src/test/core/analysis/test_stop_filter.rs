@@ -130,14 +130,11 @@ fn test_token_positions_with_concatenated_stopword_filters() -> Result<()> {
   );
   input.set_reader(text.into())?;
 
-  // Here we create a stopFilter with the stopwords in the first partition and then we
-  // concatenate it with the stopFilter created with the stopwords in the second partition
+  // Chain two `StopFilter`s, one for each stopword partition.
   let stop_filter = StopFilter::new(input, first_stop_set);
   let mut concatenated_stop_filter = StopFilter::new(stop_filter, second_stop_set);
 
-  // ... and finally we check that the positions of the filtered tokens matched using the
-  // concatenated stopFilters match the positions of the filtered tokens using the unique
-  // original list of stopwords
+  // Check that the chained filters produce the same positions as the filter using all stopwords.
   do_test_stopwords_positions(
     &mut concatenated_stop_filter,
     &stopword_positions,
@@ -145,7 +142,7 @@ fn test_token_positions_with_concatenated_stopword_filters() -> Result<()> {
   )
 }
 
-// LUCENE-3849: make sure after .end() we see the "ending" posInc
+// LUCENE-3849: Check that `end()` exposes the final position increment.
 #[test]
 fn test_end_stopword() -> Result<()> {
   let mut random = random();
@@ -215,7 +212,7 @@ where
   stop_filter.reset()?;
   for i in 0..number_of_tokens {
     if stopword_positions.contains(&i) {
-      // if i is in stopwordPosition it is a stopword and we skip this position
+      // A position in `stopword_positions` is skipped because it contains a stopword.
       continue;
     }
     assert!(stop_filter.increment_token()?);

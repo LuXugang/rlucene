@@ -379,7 +379,7 @@ impl SpanQueryEnum {
 /// Builds a map of terms to [`TermStates`] for use in constructing span weights.
 /// The map is ordered by term, as in Java's TreeMap.
 ///
-/// @lucene.internal
+/// This API is for internal use.
 pub(crate) fn get_term_states<SIM: Similarity>(
   weights: &[SpanQueryWeight<SIM>],
 ) -> BTreeMap<Arc<Term>, Arc<TermStates>> {

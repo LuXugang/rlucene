@@ -30,7 +30,7 @@ pub trait CharFilter: Reader {
   }
   /// Implement this method to correct the current offset.
   fn correct(&self, current_off: i32) -> i32;
-  /// Chains the corrected offset through the input CharFilter(s).
+  /// Passes the corrected offset through any upstream character filters.
   fn correct_offset(&self, current_off: i32) -> i32 {
     let corrected = self.correct(current_off);
     let base_reader = self.get_reader();

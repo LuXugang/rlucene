@@ -102,7 +102,7 @@ impl GeoTestUtil {
       direction
     }
   }
-  /// returns next pseudorandom latitude, kinda close to otherLatitude
+  /// Returns a pseudorandom latitude near `other_latitude`.
   pub fn next_latitude_near<R>(random: &mut R, other_latitude: f64, mut delta: f64) -> Result<f64>
   where
     R: Rng + ?Sized,
@@ -126,7 +126,7 @@ impl GeoTestUtil {
       ))
     }
   }
-  /// returns next pseudorandom longitude, kinda close to otherLongitude
+  /// Returns a pseudorandom longitude near `other_longitude`.
   pub fn next_longitude_near<R>(random: &mut R, other_longitude: f64, mut delta: f64) -> Result<f64>
   where
     R: Rng + ?Sized,
@@ -150,9 +150,8 @@ impl GeoTestUtil {
       ))
     }
   }
-  /// returns next pseudorandom latitude, kinda close to `minLatitude/maxLatitude`
-  /// **NOTE:**minLatitude/maxLatitude are merely guidelines. the returned value is sometimes
-  /// outside of that range! this is to facilitate edge testing of lines
+  /// Returns a pseudorandom latitude near `min_latitude..=max_latitude`.
+  /// Occasionally returns a value outside those bounds to exercise line edge cases.
   pub fn next_latitude_between<R>(
     random: &mut R,
     min_latitude: f64,
@@ -173,9 +172,8 @@ impl GeoTestUtil {
       Ok(GeoTestUtil::next_double_internal(random, lower, upper))
     }
   }
-  /// returns next pseudorandom longitude, kinda close to `minLongitude/maxLongitude`
-  /// **NOTE:**minLongitude/maxLongitude are merely guidelines. the returned value is sometimes
-  /// outside of that range! this is to facilitate edge testing of lines
+  /// Returns a pseudorandom longitude near `min_longitude..=max_longitude`.
+  /// Occasionally returns a value outside those bounds to exercise line edge cases.
   pub fn next_longitude_between<R>(
     random: &mut R,
     min_longitude: f64,
@@ -390,10 +388,8 @@ impl GeoTestUtil {
     Self::next_box_internal(random, false)
   }
 
-  /// Makes an n-gon, centered at the provided lat/lon, and each vertex approximately
-  /// distanceMeters away from the center.
-  ///
-  /// Do not invoke me across the dateline or a pole!!
+  /// Creates a polygon with `gons` vertices approximately `radius_meters`
+  /// from the given center. The polygon must not cross the dateline or a pole.
   pub fn create_regular_polygon(
     center_lat: f64,
     center_lon: f64,

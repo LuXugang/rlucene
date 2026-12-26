@@ -368,7 +368,7 @@ where
         if !sort_fields.is_empty() && sort_fields[0].get_field() == Some(self.field().as_str()) {
           let sort_field = &sort_fields[0];
           let sort_field_type = get_sort_field_type(sort_field);
-          // The index sort optimization is only supported for Type.INT and Type.LONG
+          // The index sort optimization supports `SortFieldType::Int` and `SortFieldType::Long`.
           if sort_field_type == SortFieldType::Int || sort_field_type == SortFieldType::Long {
             let missing_long_value = match sort_field.get_missing_value() {
               None => 0i64,
@@ -584,7 +584,7 @@ where
   let doc = last_doc(point_tree, value, comparator)?;
 
   if doc == -1 {
-    // vd.docID was actually the last doc ID
+    // The doc-values iterator was already at the last document ID.
     Ok(vd.doc_id)
   } else {
     Ok(doc)
@@ -883,7 +883,7 @@ where
   };
 
   let point_values = reader.get_point_values(field)?;
-  // all documents have docValues or missing value falls outside the range
+  // All documents have doc values, or the missing value falls outside the range.
   let all_docs_have_values = match point_values {
     Some(point_values) => point_values.get_doc_count()? == reader.max_doc()?,
     _ => false,
@@ -1230,7 +1230,7 @@ where
 }
 
 fn get_sort_field_type(sort_field: &SortFieldEnum) -> SortFieldType {
-  // We expect the sortField to be SortedNumericSortField
+  // Expect a `SortedNumericSortField`.
   match sort_field {
     SortFieldEnum::SortedNumeric(sf) => sf.get_numeric_type(),
     _ => sort_field.get_type(),

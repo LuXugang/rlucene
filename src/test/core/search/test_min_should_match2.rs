@@ -274,7 +274,7 @@ where
   Ok(())
 }
 
-/// simple test for next(): minShouldMatch=2 on 3 terms (one common, one medium, one rare)
+/// Tests `next_doc` with `min_should_match = 2` and three terms of different frequencies.
 #[test]
 fn test_next_cmr2() -> Result<()> {
   let mut random = random();
@@ -300,7 +300,7 @@ fn test_next_cmr2() -> Result<()> {
 
   Ok(())
 }
-/// simple test for advance(): minShouldMatch=2 on 3 terms (one common, one medium, one rare)
+/// Tests `advance` with `min_should_match = 2` and three terms of different frequencies.
 #[test]
 fn test_advance_cmr2() -> Result<()> {
   let mut random = random();
@@ -328,7 +328,7 @@ fn test_advance_cmr2() -> Result<()> {
 
   Ok(())
 }
-/// test next with giant bq of all terms with varying minShouldMatch
+/// Tests `next_doc` on a large boolean query with varying minimum optional matches.
 #[test]
 fn test_next_all_terms() -> Result<()> {
   let mut random = random();
@@ -381,7 +381,7 @@ fn test_next_all_terms() -> Result<()> {
   Ok(())
 }
 
-/// test advance with giant bq of all terms with varying minShouldMatch
+/// Tests `advance` on a large boolean query with varying minimum optional matches.
 #[test]
 fn test_advance_all_terms() -> Result<()> {
   let mut random = random();
@@ -436,7 +436,7 @@ fn test_advance_all_terms() -> Result<()> {
   Ok(())
 }
 
-/// test next with varying numbers of terms with varying minShouldMatch
+/// Tests `next_doc` with different numbers of terms and minimum optional matches.
 #[test]
 fn test_next_varying_number_of_terms() -> Result<()> {
   let mut random = random();
@@ -492,7 +492,7 @@ fn test_next_varying_number_of_terms() -> Result<()> {
 
   Ok(())
 }
-/// test advance with varying numbers of terms with varying minShouldMatch
+/// Tests `advance` with different numbers of terms and minimum optional matches.
 #[cfg(feature = "nightly")]
 #[test]
 #[ignore = "nightly"]

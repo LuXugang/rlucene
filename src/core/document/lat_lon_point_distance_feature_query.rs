@@ -459,7 +459,7 @@ impl<PV, ND> DistanceScorer<PV, ND> {
     debug_assert!(self.score_with_distance(0.0) >= min_score);
 
     if self.score_with_distance(previous_max_distance) >= min_score {
-      // minScore did not decrease enough to require an update to the max distance
+      // min_score did not decrease enough to require an update to the max distance
       return previous_max_distance;
     }
 

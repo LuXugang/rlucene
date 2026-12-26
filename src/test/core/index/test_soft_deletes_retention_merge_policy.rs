@@ -720,7 +720,7 @@ fn test_soft_delete_while_merge_survives() -> Result<()> {
 
 /*
  * This test is trying to hard-delete a particular document while the segment is merged which is
- * already soft-deleted. This requires special logic inside IndexWriter#carryOverHardDeletes since
+ * already soft-deleted. This requires special logic in `IndexWriter::carry_over_hard_deletes` since
  * doc maps are not created for this document.
  */
 #[test]

@@ -908,7 +908,7 @@ impl<I: Impacts, IE: ImpactsEnum> Impacts for SynonymImpacts<'_, I, IE> {
     for i in 0..self.impacts.len() {
       if self.impacts_enums[i].doc_id() <= doc_id_up_to {
         let Some(impacts_level) = Self::get_level(&self.impacts[i], doc_id_up_to) else {
-          // One instance doesn't have impacts that cover up to docIdUpTo.
+          // One instance has impacts that do not cover `doc_id_up_to`.
           // Return impacts that trigger the maximum score.
           return Ok(vec![Impact::new(i32::MAX, 1)]);
         };

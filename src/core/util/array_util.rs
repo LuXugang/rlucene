@@ -35,13 +35,13 @@ impl ArrayUtil {
   pub const MAX_ARRAY_LENGTH: usize = i32::MAX as usize;
   const MIN_RADIX: i32 = 2;
   const MAX_RADIX: i32 = 36;
-  /// Parses a char array into an i32 with the default radix of 10.
+  /// Parses part of a character slice into an `i32` using decimal digits.
   ///
   /// # Arguments
   ///
-  /// * `chars` - The character array to parse.
-  /// * `offset` - The starting offset in the array.
-  /// * `len` - The length of the array to parse.
+  /// * `chars` - The character slice to parse.
+  /// * `offset` - The starting offset in the slice.
+  /// * `len` - The number of characters to parse.
   ///
   /// # Returns
   ///

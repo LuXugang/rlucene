@@ -31,7 +31,7 @@ use crate::core::util::bit_util::BitUtil;
 use crate::core::util::error::lucene_error::Result;
 use crate::core::util::numeric_utils::NumericUtils;
 
-/// Comparator based on i32 for numHits.
+/// Compares `i32` field values and retains values for the requested number of hits.
 /// This comparator provides a skipping functionality – an iterator that can skip over non-competitive documents.
 pub struct IntComparator {
   values: smallvec::SmallVec<i32, 2>,

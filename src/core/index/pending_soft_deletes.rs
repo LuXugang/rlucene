@@ -144,7 +144,7 @@ impl PendingDeletesBase for PendingSoftDeletes {
   fn delete<D>(&mut self, doc_id: i32, info: &SegmentCommitInfo<D>) -> Result<bool> {
     // we need to fetch this first it might be a shared instance with
     let mutable_bits = self.base.get_mutable_bits()?;
-    // hardDeletes
+    // hard_deletes
     if self.hard_deletes.delete(doc_id, info)? {
       if mutable_bits.get_and_clear(doc_id as usize) {
         // delete it here too!

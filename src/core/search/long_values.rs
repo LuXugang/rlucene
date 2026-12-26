@@ -19,9 +19,9 @@ use crate::core::index::numeric_doc_values::NumericDocValues;
 use crate::core::search::double_values::DoubleValues;
 use crate::core::util::error::lucene_error::Result;
 
-/// Per-segment, per-document long values which can be calculated at search time.
+/// Per-segment, per-document `i64` values that can be calculated at search time.
 pub trait LongValues {
-  /// Get the long value for the current document.
+  /// Returns the `i64` value for the current document.
   /// Borrow scores at the point of use, as in [`DoubleValues::double_value`].
   fn long_value(&mut self, scores: Option<&mut dyn DoubleValues>) -> Result<i64>;
 

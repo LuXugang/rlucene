@@ -162,7 +162,7 @@ impl BaseDirectoryTestCase for TestNRTCachingDirectory {
   type Output = ByteBuffersIndexInputOwned;
 
   // A RAM directory is used here because filesystem directories are still too
-  // slow for the threaded tests, possibly because `list_all` is synchronized.
+  // slow for the threaded tests, possibly because `list_all` acquires a lock.
   fn get_directory<R>(&self, _path: PathBuf, random: &mut R) -> Result<Self::Directory>
   where
     R: Rng + ?Sized,

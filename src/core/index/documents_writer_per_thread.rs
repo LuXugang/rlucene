@@ -541,7 +541,7 @@ where
       .state
       .delete_queue
       .freeze_global_buffer(self.delete_slice.as_mut())?;
-    // deleteSlice can possibly be None if we have hit non-aborting errors during indexing and never succeeded adding a document
+    // delete_slice can possibly be None if we have hit non-aborting errors during indexing and never succeeded adding a document
     if let Some(delete_slice) = self.delete_slice.as_mut() {
       // apply all deletes before we flush and release the delete slice
       delete_slice.apply(
@@ -594,7 +594,7 @@ where
     let start_mb_used =
       self.state.last_committed_bytes_used.load(Ordering::SeqCst) as f64 / 1024.0 / 1024.0;
 
-    // Apply delete-by-docID now (delete-byDocID only
+    // Apply delete-by-doc ID now (delete-byDocID only
     // happens when an error is hit processing that
     // doc, eg if analyzer has some problem w/ the text):
     if self.num_deleted_doc_ids > 0 {
@@ -842,7 +842,7 @@ where
     }
     Ok(sorted_live_docs)
   }
-  /// Seals the [`SegmentInfo`](crate::core::index::segment_info::SegmentInfo) for the new flushed segment and persists the deleted documents [`FixedBitSet`].
+  /// Seals the [`SegmentInfo`] for the new flushed segment and persists the deleted documents [`FixedBitSet`].
   pub(crate) fn seal_flushed_segment<FN, T>(
     &mut self,
     flushed_segment: &mut FlushedSegment<D>,

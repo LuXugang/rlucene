@@ -504,7 +504,7 @@ where
     // Important to save after asking consumer to flush so
     // consumer can alter the FieldInfo* if necessary.  EG,
     // FreqProxTermsWriter does this with
-    // FieldInfo.storePayload.
+    // `FieldInfo::set_store_payloads`.
     let t0 = Instant::now();
     index_writer_config.get_codec().field_infos_format().write(
       state.directory,
@@ -549,7 +549,7 @@ where
               .schema
               .field_info()
               .ok_or_else(|| LuceneError::illegal_state("field info is missing"))?;
-            // We could have initialized pointValuesWriter, but failed to write even a single doc
+            // We could have initialized point_values_writer, but failed to write even a single doc
             if field_info.get_point_dimension_count() > 0 {
               if points_writer.is_none() {
                 // lazy init
@@ -718,7 +718,7 @@ where
           debug_assert!(index.is_some());
           index
         };
-        // we must check the final value of omitNorms for the fieldinfo: it could have
+        // we must check the final value of `omit_norms` flag for the fieldinfo: it could have
         // changed for this field since the first time we added it.
         if !fi.omits_norms() && *fi.get_index_options() != IndexOptions::None {
           #[cfg(not(debug_assertions))]
@@ -809,7 +809,7 @@ where
     )?;
     Ok(())
   }
-  ///  Calls StoredFieldsWriter.finishDocument, aborting the segment if it hits any error .
+  /// Calls `finish_document` on the stored fields consumer, aborting the segment on error.
   pub(crate) fn finish_stored_fields(
     &mut self,
     aborting_exception: &OnceLock<CaughtResult>,
@@ -1027,11 +1027,11 @@ where
   where
     T: LiveIndexWriterConfig,
   {
-    // Create and add a new fieldInfo to fieldInfos for this segment.
+    // Create and add a new field info to field infos for this segment.
     // During the creation of FieldInfo there is also verification of the correctness of all its
     // parameters.
 
-    // If the fieldInfo doesn't exist in globalFieldNumbers for the whole index,
+    // If the field info doesn't exist in globalFieldNumbers for the whole index,
     // it will be added there.
     // If the field already exists in globalFieldNumbers (i.e. field present in other segments),
     // we check consistency of its schema with schema for the whole index.
@@ -2066,11 +2066,8 @@ impl PerField {
         TermVectorOptions::from_field_type(&field_type),
       )
     };
-    /*
-     * To assist people in tracking down problems in analysis components, we wish to write the field name to the infostream
-     * when we fail. We expect some caller to eventually deal with the real error, so we don't want any 'catch' clauses,
-     * but rather a finally that takes note of the problem.
-     */
+    // Log the field name if analysis fails to help identify the failing component.
+    // Propagate the original failure to the caller afterward.
 
     let field_name = self.schema.name();
 
@@ -2258,7 +2255,7 @@ impl IntBlockAllocator {
   }
 }
 impl AllocatorI32 for IntBlockAllocator {
-  // Allocate another int[] from the shared pool.
+  // Allocate another integer block from the shared pool.
   fn get_int_block(&mut self) -> Vec<i32> {
     let b = vec![0; INT_BLOCK_SIZE as usize];
     self
@@ -2282,7 +2279,7 @@ impl AllocatorI32 for IntBlockAllocator {
 /// A schema of the field in the current document. With every new document this schema is reset.
 /// As the document’s fields are processed, we update the schema with any options encountered in
 /// this document. Once processing for the document is complete, we compare the built schema of
-/// the current document with the corresponding [`FieldInfo`](crate::core::index::field_info::FieldInfo) (constructed from the first document
+/// the current document with the corresponding [`FieldInfo`] (constructed from the first document
 /// in the segment where this field appeared). If there is any inconsistency, we return an error.
 /// This ensures that a field’s data structures remain consistent across all documents.
 pub(crate) struct FieldSchema {

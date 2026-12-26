@@ -115,7 +115,7 @@ fn test_sub_explanations() -> Result<()> {
   assert_eq!("boost", expl.get_details()[0].get_description());
   assert_eq!(Some(2.0), expl.get_details()[0].get_value().to_f64());
 
-  // Use ClassicSimilarity in order to have a queryNorm != 1.
+  // Repeat with `ClassicSimilarity`, as the Java test does to vary `queryNorm`.
   let searcher = new_searcher_with_reader_and_similarity(
     searcher.get_index_reader().clone(),
     search_similarity(classic_similarity::new()),

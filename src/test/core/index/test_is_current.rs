@@ -98,7 +98,7 @@ where
   Ok((directory, writer))
 }
 
-/** Failing testcase showing the trouble */
+/// Failing testcase showing the trouble
 #[test]
 fn test_delete_by_term_is_current() -> Result<()> {
   let mut random = random();
@@ -125,7 +125,7 @@ fn test_delete_by_term_is_current() -> Result<()> {
   Ok(())
 }
 
-/** Test case showing that `writer.delete_all()` works as expected. */
+/// Test case showing that `writer.delete_all()` works as expected.
 #[test]
 fn test_delete_all_is_current() -> Result<()> {
   let mut random = random();

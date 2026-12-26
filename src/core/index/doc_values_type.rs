@@ -35,7 +35,7 @@ pub enum DocValuesType {
   /// allows access via document id, ordinal, and by-value. Values must be <=
   /// 32,766 bytes.
   Sorted,
-  /// A pre-sorted Number[]. Fields with this type store numeric values in
+  /// A pre-sorted sequence of numeric values. Fields with this type store values in
   /// sorted order according to `i64::cmp`.
   SortedNumeric,
   /// A pre-sorted set of byte sequences. Fields with this type only store distinct

@@ -34,7 +34,8 @@ use crate::core::util::fst_impl::fst::Arc;
 use crate::core::util::fst_impl::reverse_random_access_reader::ReverseRandomAccessReader;
 use crate::core::util::{StringHelper, ToInt};
 
-/// Used to implement efficient [`Terms::intersect`] for the block-tree.
+/// Implements efficient [`Terms::intersect`](crate::core::index::terms::Terms::intersect)
+/// for the block tree.
 ///
 /// Note that this enum cannot seek, except for the initial term during
 /// initialization. It only advances by calling `next()` while iterating
@@ -257,10 +258,8 @@ where
     }
     Ok(state)
   }
-  // NOTE: specialized to only doing the first-time
-  // seek, but we could generalize it to allow
-  // arbitrary seekExact/Ceil.  Note that this is a
-  // seekFloor!
+  // The initial seek lands at the floor of the target. This could be
+  // generalized to support arbitrary `seek_exact` and `seek_ceil` calls.
   fn seek_to_start_term(&mut self, target: &BytesRef<Vec<u8>>) -> Result<()> {
     debug_assert!(self.stack[self.current_frame].ord == 0);
 

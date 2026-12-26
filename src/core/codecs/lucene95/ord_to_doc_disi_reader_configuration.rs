@@ -29,54 +29,39 @@ use crate::core::util::packed::direct_monotonic_reader::Meta;
 use crate::core::util::packed::direct_monotonic_reader::{DirectMonotonicReader, load_meta};
 use crate::core::util::packed::direct_monotonic_writer::DirectMonotonicWriter;
 /// Configuration for [`DirectMonotonicReader`] and [`IndexedDISI`] for reading sparse
-/// vectors. The format in the static writing methods adheres to the
-/// Lucene95HnswVectorsFormat
+/// vectors. The serialized metadata and vector data follow the Lucene95 HNSW vectors format.
 pub struct OrdToDocDISIReaderConfiguration {
   pub size: i32,
 
-  // the following four variables used to read docIds encoded by IndexDISI
-  // special values of docsWithFieldOffset are -1 and -2
-  // -1 : dense
-  // -2 : empty
-  // other: sparse
+  // Configuration for document IDs encoded by `IndexedDISI`.
+  // `docs_with_field_offset` is -1 for dense fields, -2 for empty fields,
+  // and a nonnegative data offset for sparse fields.
   pub jump_table_entry_count: i16,
   pub docs_with_field_offset: i64,
   pub docs_with_field_length: usize,
   pub dense_rank_power: i8,
 
-  // the following four variables used to read ordToDoc encoded by DirectMonotonicWriter
-  // note that only spare case needs to store ordToDoc
+  // Configuration for the ordinal-to-document mapping encoded by
+  // `DirectMonotonicWriter`. Only sparse fields store this mapping.
   pub addresses_offset: usize,
   pub addresses_length: usize,
   pub meta: Option<Meta>,
 }
 impl OrdToDocDISIReaderConfiguration {
-  /// Writes out the docsWithField and ordToDoc mapping to the outputMeta and vectorData
-  /// respectively. This is in adherence to the Lucene95HnswVectorsFormat.
+  /// Writes Lucene95 vector document IDs and their ordinal-to-document mapping.
   ///
-  /// Within outputMeta the format is as follows:
+  /// `output_meta` begins with a signed 64-bit offset. A value of `-2` marks an
+  /// empty field, `-1` marks a dense field, and a nonnegative value gives the
+  /// sparse document-ID offset in `vector_data`. The offset is followed by the
+  /// document-ID byte length, jump-table entry count, and dense rank power.
   ///
-  /// - **`int8`** if equals to -2, empty - no vector values. If equals to -1, dense – all
-  ///   documents have values for a field. If equals to 0, sparse – some documents missing
-  ///   values.
-  /// - DocIds were encoded by [`IndexedDISI`]
-  /// - OrdToDoc was encoded by [`DirectMonotonicWriter`], note
-  ///   that only in sparse case
+  /// For sparse fields, `vector_data` holds the document IDs encoded by [`IndexedDISI`]
+  /// and the ordinal-to-document mapping encoded by [`DirectMonotonicWriter`].
+  /// `output_meta` also holds the mapping's offset, block shift, metadata, and byte length.
   ///
-  /// Within the vectorData the format is as follows:
-  ///
-  /// - DocIds encoded by [`IndexedDISI`],
-  ///   note that only in sparse case
-  /// - OrdToDoc was encoded by [`DirectMonotonicWriter`],
-  ///   note that only in sparse case
-  ///
-  /// # Arguments
-  ///
-  /// - `outputMeta`: the outputMeta
-  /// - `vectorData`: the vectorData
-  /// - `count`: the count of docs with vectors
-  /// - `maxDoc`: the maxDoc for the index
-  /// - `docsWithField`: the docs contaiting a vector field
+  /// `docs_with_field` identifies the `count` documents that have vectors.
+  /// `max_doc` is the total number of documents. `direct_monotonic_block_shift`
+  /// controls the block size of the sparse mapping.
   ///
   /// # Errors
   ///
@@ -118,12 +103,12 @@ impl OrdToDocDISIReaderConfiguration {
       output_meta.write_short(jump_table_entry_count)?;
       output_meta.write_byte(DEFAULT_DENSE_RANK_POWER as u8)?;
 
-      // write ordToDoc mapping
+      // Begin the sparse ordinal-to-document mapping.
       let start = vector_data.get_file_pointer()?.try_convert()?;
       output_meta.write_long(start)?;
       output_meta.write_vint(direct_monotonic_block_shift)?;
 
-      // dense case and empty case do not need to store ordToMap mapping
+      // Dense and empty fields omit this mapping.
       let mut ord_to_doc_writer = DirectMonotonicWriter::get_instance(
         output_meta,
         vector_data,
@@ -145,21 +130,12 @@ impl OrdToDocDISIReaderConfiguration {
 
     Ok(())
   }
-  /// Reads in the necessary fields stored in the outputMeta to configure [`DirectMonotonicReader`]
-  /// and [`IndexedDISI`].
-  ///
-  /// # Arguments
-  ///
-  /// - `input_meta`: the inputMeta, previously written to via `write_stored_meta`
-  /// - `size`: The number of vectors
-  ///
-  /// # Returns
-  ///
-  /// the configuration required to read sparse vectors
+  /// Reads the vector reader configuration from `input_meta` written by
+  /// [`Self::write_stored_meta`]. `size` is the number of vectors.
   ///
   /// # Errors
   ///
-  /// Returns an error when reading data fails
+  /// Returns an error if reading the metadata fails.
   pub fn from_stored_meta<II>(input_meta: &mut II, size: i32) -> Result<Self>
   where
     II: IndexInput,
@@ -213,17 +189,11 @@ impl OrdToDocDISIReaderConfiguration {
       meta,
     }
   }
-  /// # Arguments
-  ///
-  /// - `data_in`: the dataIn
-  ///
-  /// # Returns
-  ///
-  /// the IndexedDISI for sparse values
+  /// Opens the sparse document-ID iterator from `data_in`.
   ///
   /// # Errors
   ///
-  /// Returns an error when reading data fails
+  /// Returns an error if the document-ID data cannot be read.
   pub fn get_indexed_disi<I>(&self, data_in: &I) -> Result<IndexedDISI<I, Owned>>
   where
     I: IndexInput,
@@ -240,17 +210,11 @@ impl OrdToDocDISIReaderConfiguration {
     )
   }
 
-  /// # Arguments
-  ///
-  /// - `data_in`: the dataIn
-  ///
-  /// # Returns
-  ///
-  /// the DirectMonotonicReader for sparse values
+  /// Opens the sparse ordinal-to-document mapping from `data_in`.
   ///
   /// # Errors
   ///
-  /// Returns an error when reading data fails
+  /// Returns an error if the mapping data cannot be read or its metadata is missing.
   pub fn get_direct_monotonic_reader<I>(
     &self,
     data_in: &mut I,

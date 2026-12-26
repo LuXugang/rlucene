@@ -177,10 +177,8 @@ impl ShapeTestUtil {
 
     XYPolygon::new(x_list, y_list, vec![])
   }
-  /// Makes an n-gon, centered at the provided x/y, and each vertex approximately
-  /// distanceMeters away from the center.
-  ///
-  /// Do not invoke me across the dateline or a pole!!
+  /// Creates a polygon with `gons` vertices approximately `radius` units from
+  /// the given x/y center, reducing the radius if needed to fit in `f32`.
   pub fn create_regular_polygon(
     center_x: f64,
     center_y: f64,

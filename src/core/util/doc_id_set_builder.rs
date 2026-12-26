@@ -50,7 +50,7 @@ pub struct DocIdSetBuilder {
   counter: i64,
 }
 impl DocIdSetBuilder {
-  /// Create a builder that can contain doc IDs between  0 and maxDoc.
+  /// Creates a builder for document IDs in `0..max_doc`.
   pub fn new(max_doc: i32) -> DocIdSetBuilder {
     Self::with_count(max_doc, -1, -1)
   }
@@ -88,9 +88,9 @@ impl DocIdSetBuilder {
       "value_count = {value_count} doc_count = {doc_count}"
     );
     // For very small sets, use a sorted `Vec<i32>`.
-    // maxDoc >>> 7 is a good value if you want to save memory, lower values
-    // such as maxDoc >>> 11 should provide faster building but at the
-    // expense of using a full bitset even for quite sparse data
+    // A threshold of `max_doc >> 7` saves memory. A lower threshold, such
+    // as `max_doc >> 11`, can build faster but uses a full bit set even for
+    // quite sparse data.
     Self {
       max_doc,
       multi_valued,

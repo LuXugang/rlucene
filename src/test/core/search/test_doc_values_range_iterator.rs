@@ -217,8 +217,8 @@ fn do_test_basics(do_levels: bool) -> Result<()> {
 
 // Fake numeric doc values so that:
 // docs 0-256 all match
-// docs in 256-512 are all greater than queryMax
-// docs in 512-768 are all less than queryMin
+// Values for documents in `256..512` are all above the query maximum.
+// Values for documents in `512..768` are all below the query minimum.
 // docs in 768-1024 have some docs that match the range, others not
 // docs in 1024-2048 follow a similar pattern as docs in 0-1024 except that not all docs have a
 // value

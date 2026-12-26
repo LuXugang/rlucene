@@ -224,10 +224,8 @@ pub struct IndexSearcher<
   query_cache: Option<QueryCacheEnum<IRC, SIM>>,
   // Used internally for load balancing threads executing for the query.
   task_executor: TaskExecutor,
-  // partialResult may be set on one of the threads of the executor. It may be correct to not make
-  // Joining these threads establishes the required happens-before relationship, but using an atomic
-  // value also makes cross-thread visibility explicit.
-  // shouldn't hurt either.
+  // An executor thread may set `partial_result`. Joining the threads establishes the
+  // happens-before relationship, and using an atomic makes cross-thread visibility explicit.
   partial_result: AtomicBool,
 }
 pub type DefaultIndexSearcher<
@@ -1017,7 +1015,7 @@ where
         // We only split a segment when it does not fit entirely in a slice. We don't partition
         // the
         // segment that makes the current slice (which holds multiple segments) go over
-        // maxDocsPerSlice. This means that a slice either contains multiple entire segments, or a
+        // `max_docs_per_slice`. This means that a slice either contains multiple entire segments, or a
         // single partition of a segment.
         if group_ref.len() >= max_segments_per_slice || current_slice_num_docs > max_docs_per_slice
         {
@@ -1162,7 +1160,7 @@ pub struct LeafReaderContextPartition {
   pub ctx: usize,
   pub doc_base: usize,
   pub ctx_max_doc: i32,
-  // we keep track of maxDocs separately because we use NO_MORE_DOCS as upper bound when targeting
+  // Keep `max_docs` separately because `NO_MORE_DOCS` is the upper bound when targeting
   // the entire segment. We use this only in tests.
   max_docs: i32,
 }

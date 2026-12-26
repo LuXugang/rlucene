@@ -21,7 +21,7 @@ use crate::test_framework::core::store::base_lock_factory_test_case::BaseLockFac
 use crate::test_framework::core::util::lucene_test_case::new_fs_directory_with_lock_factory;
 use std::path::PathBuf;
 
-/** Simple tests for NativeFSLockFactory */
+/// Simple tests for NativeFSLockFactory
 #[allow(dead_code)] // for quick search
 struct TestNativeFSLockFactory;
 
@@ -57,7 +57,7 @@ mod native_fs_lock_factory_tests {
     release_raw_native_lock(lock)
   }
 
-  /** Verify NativeFSLockFactory works correctly if the lock file exists */
+  /// Verify NativeFSLockFactory works correctly if the lock file exists
   #[test]
   fn test_lock_file_exists() -> Result<()> {
     let case = TestNativeFSLockFactory;
@@ -72,7 +72,7 @@ mod native_fs_lock_factory_tests {
     Ok(())
   }
 
-  /** release the lock and test ensureValid fails */
+  /// Verifies that `ensure_valid` fails after releasing the lock.
   #[test]
   fn test_invalidate_lock() -> Result<()> {
     let case = TestNativeFSLockFactory;
@@ -91,7 +91,7 @@ mod native_fs_lock_factory_tests {
     Ok(())
   }
 
-  /** close the channel and test ensureValid fails */
+  /// Verifies that `ensure_valid` fails after closing the file.
   #[test]
   fn test_invalidate_channel() -> Result<()> {
     let case = TestNativeFSLockFactory;
@@ -109,7 +109,7 @@ mod native_fs_lock_factory_tests {
     Ok(())
   }
 
-  /** delete the lockfile and test ensureValid fails */
+  /// Verifies that `ensure_valid` fails after deleting the lock file.
   #[test]
   fn test_delete_lock_file() -> Result<()> {
     let case = TestNativeFSLockFactory;

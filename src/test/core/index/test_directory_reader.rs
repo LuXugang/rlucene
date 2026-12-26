@@ -182,8 +182,7 @@ fn test_multi_term_docs() -> Result<()> {
     ret += td.doc_id();
   }
 
-  // really a dummy assert to ensure that we got some docs and to ensure that
-  // nothing is eliminated by hotspot
+  // Check that the postings iteration produced documents.
   assert!(ret > 0);
   Ok(())
 }

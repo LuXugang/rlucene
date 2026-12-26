@@ -271,7 +271,7 @@ where
     if let Some(jump_table) = &self.jump_table
       && block_index >= (self.block >> 16) + 2
     {
-      // If the jumpTableEntryCount is exceeded, there are no further
+      // If the jump_table_entry_count is exceeded, there are no further
       // bits. Last entry is always NO_MORE_DOCS
       let in_range_block_index = if block_index < self.jump_table_entry_count {
         block_index
@@ -283,7 +283,7 @@ where
       let entry = jump_table.read_long(jump_pos)?;
       let index = entry as i32;
       let offset = (entry >> 32) as i32;
-      // -1 to compensate for the always-added 1 in readBlockHeader
+      // -1 to compensate for the always-added 1 in read_block_header
       self.next_block_index = index - 1;
       self.slice.seek(offset as usize)?;
       self.read_block_header()?;
@@ -1059,7 +1059,7 @@ pub(crate) const MAX_ARRAY_LENGTH: i32 = (1 << 12) - 1;
 /// The caller must keep track of:
 /// - The number of jump-table entries (returned by this method),
 /// - The `dense_rank_power` (9 in this method), and provide them when
-///   constructing an [`IndexedDISI`](crate::core::codecs::lucene90::indexed_disi::IndexedDISI) for reading.
+///   constructing an [`IndexedDISI`] for reading.
 ///
 /// # Parameters
 /// - `it`: the document ID iterator (monotonically increasing, no gaps).
@@ -1068,7 +1068,7 @@ pub(crate) const MAX_ARRAY_LENGTH: i32 = (1 << 12) - 1;
 /// # Returns
 /// The number of jump-table entries that follow the blocks, or `-1` if
 /// there are no entries. This value should be stored in metadata and
-/// used when creating an [`IndexedDISI`](crate::core::codecs::lucene90::indexed_disi::IndexedDISI) instance.
+/// used when creating an [`IndexedDISI`] instance.
 ///
 /// # Errors
 /// Returns an error if writing to the output fails.
@@ -1195,7 +1195,7 @@ where
   };
   // There will always be at least 1 block (NO_MORE_DOCS)
   // Last entry is a SPARSE with blockIndex == 32767 and the single entry
-  // 65535, which becomes the docID NO_MORE_DOCS
+  // 65535, which becomes the doc ID NO_MORE_DOCS
   // To avoid creating 65K jump-table entries, only a single entry is
   // created pointing to the offset of the
   // NO_MORE_DOCS block, with the jumpBlockIndex set to the logical EMPTY
@@ -1437,7 +1437,7 @@ fn create_rank(buffer: &FixedBitSet, dense_rank_power: u8) -> ([u8; DENSE_BLOCK_
     }
   } else {
     for (word, b) in bits.iter().take(DENSE_BLOCK_LONGS).enumerate() {
-      // Every longsPerRank longs
+      // Every longs_per_rank longs
       if (word & rank_mark) == 0 {
         let rank_index = word >> rank_index_shift;
         rank[rank_index] = (bit_count >> 8) as u8;
@@ -1484,7 +1484,7 @@ fn add_jumps(
   Ok(())
 }
 // Flushes the offset & index jump-table for blocks. This should be the last
-// data written to out This method returns the blockCount for the blocks
+// data written to out This method returns the block_count for the blocks
 // reachable for the jump_table or -1 for no jump-table
 fn flush_block_jumps<O>(jumps: &[i32], mut block_count: usize, out: &mut O) -> Result<i16>
 where
@@ -1529,9 +1529,8 @@ where
     "dense_rank_power = {}",
     disi.dense_rank_power
   );
-  // Resolve the rank as close to targetInBlock as possible (maximum
-  // distance is 8 longs) Note: rankOrigoOffset is tracked on
-  // block open, so it is absolute (e.g. don't add origo)
+  // Resolve the rank within eight 64-bit words of `target_in_block`.
+  // The rank base offset recorded when the block is opened is absolute.
   let rank_index = target_in_block >> disi.dense_rank_power; // Default is 9 (8 longs: 2^3 * 2^6 = 512 docIDs)
   let byte_index = (rank_index << 1) as usize;
   let mut rank = 0;

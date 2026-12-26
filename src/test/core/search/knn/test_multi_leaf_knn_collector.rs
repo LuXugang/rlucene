@@ -23,7 +23,7 @@ use crate::core::util::hnsw::blocking_float_heap::BlockingFloatHeap;
 #[allow(dead_code)] // for quick search
 struct TestMultiLeafKnnCollector;
 
-/** Validates a fix for GH#13462 */
+/// Validates the fix for GH#13462.
 #[test]
 fn test_global_score_coordination() -> Result<()> {
   let k = 7;

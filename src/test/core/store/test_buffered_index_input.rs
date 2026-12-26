@@ -37,7 +37,7 @@ struct TestBufferedIndexInput;
 const TEST_FILE_LENGTH: usize = 100 * 1024;
 
 #[test]
-// Call readByte() repeatedly, past the buffer boundary, and see that it
+// Call `read_byte` repeatedly past the buffer boundary and verify that it
 // is working as expected.
 // Our input comes from a dynamically generated/ "file" - see
 // MyBufferedIndexInput below.

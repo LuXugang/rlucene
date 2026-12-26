@@ -32,7 +32,7 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
 /// [`FlushPolicy`] controls when segments are flushed from a RAM resident internal
-/// data structure to the [`IndexWriter`](crate::core::index::index_writer::IndexWriter)'s [`Directory`](crate::core::store::directory::Directory).
+/// data structure to the [`IndexWriter`](crate::core::index::index_writer::IndexWriter)'s [`Directory`].
 ///
 /// Segments are traditionally flushed by:
 ///
@@ -50,7 +50,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 /// See also:
 /// - [`DocumentsWriterFlushControl`]
 /// - [`DocumentsWriterPerThread`]
-/// - [`IndexWriterConfig::set_flush_policy`]
+/// - [`IndexWriterConfig::set_flush_policy`](crate::core::index::index_writer_config::IndexWriterConfig::set_flush_policy)
 pub trait FlushPolicy {
   /// Called for each delete, insert or update.
   /// For pure deletes, the given [`DocumentsWriterPerThread`] may be `None`.

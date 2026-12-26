@@ -80,7 +80,7 @@ where
   }
 
   /// The terms array must contain newly created [`TermsEnum`] instances, meaning
-  /// [`BytesRefIterator::next`](crate::core::util::bytes_ref_iterator::BytesRefIterator::next) has
+  /// [`BytesRefIterator::next`] has
   /// not yet been called.
   pub fn reset(
     mut self,
@@ -164,11 +164,11 @@ where
 
   fn next(&mut self) -> Result<Option<Self::Value<'_>>> {
     if self.last_seek_exact {
-      // Must seekCeil at this point, so those subs that
+      // Must seek_ceil at this point, so those subs that
       // didn't have the term can find the following term.
-      // NOTE: we could save some CPU by only seekCeil the
+      // NOTE: we could save some CPU by only seek_ceil the
       // subs that didn't match the last exact seek... but
-      // most impls short-circuit if you seekCeil to term
+      // most impls short-circuit if you seek_ceil to term
       // they are already on.
       let current = self
         .current

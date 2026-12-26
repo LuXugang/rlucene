@@ -70,7 +70,7 @@ impl<V: FloatVectorValues> FunctionValues for VectorFieldFunction<FloatKnnVector
   type RangeScorer = ValueSourceScorer<Self, FloatRange>;
 
   fn float_vector_val(&mut self, doc: i32) -> Result<Option<FloatVectorValue<'_>>> {
-    // The empty iterator's vector accessor returns null without advancing.
+    // When the field has no vectors, return `Ok(None)` without advancing.
     if self.vectors.is_none() || !self.exists(doc)? {
       return Ok(None);
     }

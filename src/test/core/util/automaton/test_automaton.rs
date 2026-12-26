@@ -1003,7 +1003,7 @@ where
     },
     2 => Ok(Operations::remove_dead_states(a)?),
     3 => {
-      // reverse -> randomNoOp -> reverse
+      // Reverse, apply `random_no_op`, and reverse again.
       let a0 = Operations::reverse(a)?;
       let a1 = random_no_op(&a0, random)?;
       Ok(Cow::Owned(Operations::reverse(&a1)?))
@@ -1448,7 +1448,7 @@ where
     );
   }
 
-  // Use getFiniteStrings:
+  // Compare the accepted strings with the expected terms.
   let mut expected = HashSet::new();
   for term in terms.clone() {
     let mut ints_ref = IntsRefBuilder::new();
@@ -1472,7 +1472,7 @@ where
     }
     unreachable!("mismatch");
   }
-  // check same language via determinized unionTerms
+  // Check that the determinized union of terms accepts the same language.
   let v0 = &union_terms(terms.clone(), random)?;
   let v1 = Operations::determinize(v0, i32::MAX as usize)?;
   let a2 = Operations::remove_dead_states(&v1)?;

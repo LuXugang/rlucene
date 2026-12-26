@@ -194,7 +194,7 @@ impl DocIdSetIterator for EmptyDISI {
   }
 }
 
-/// A [`DocIdSetIterator`] that matches all documents up to `maxDoc - 1`.  */
+/// A [`DocIdSetIterator`] that matches all documents in `0..max_doc`.
 pub struct AllDISI {
   doc: i32,
   max_doc: i32,

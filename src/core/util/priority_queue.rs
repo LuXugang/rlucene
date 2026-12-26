@@ -212,7 +212,7 @@ impl<T, C> PriorityQueue<T, C> {
       2
     } else {
       if max_size >= ArrayUtil::MAX_ARRAY_LENGTH {
-        // Throw before attempting the allocation.
+        // Return an error before attempting the allocation.
         return Err(LuceneError::illegal_argument(format!(
           "maxSize must be >= 0 and < {}; got: {}",
           ArrayUtil::MAX_ARRAY_LENGTH,
@@ -257,7 +257,7 @@ impl<T, C> PriorityQueue<T, C> {
 
   /// Returns the least element of the PriorityQueue in constant time.
   pub fn top_mut(&mut self) -> Option<&mut T> {
-    // We don't need to check size here: if maxSize is 0,
+    // We don't need to check size here: if `max_size` is zero,
     // then heap is length 2 array with both entries None.
     // If size is 0 then heap[1] is already None.
     self.heap[1].as_mut()
@@ -437,7 +437,7 @@ where
     self.heap_value_mut(1)
   }
 
-  /// Replace the top of the pq with `newTop` and run `updateTop()`.
+  /// Replaces the top element with `new_top` and calls [`Self::update_top`].
   pub fn update_top_with_new_top(&mut self, new_top: T) -> Result<&mut T> {
     self.heap[1] = Some(new_top);
     self.update_top()

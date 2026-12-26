@@ -37,295 +37,117 @@ static LENGTH_TABLE: LazyLock<[i32; 256]> = LazyLock::new(|| {
   }
   table
 });
-/// Implementation of [`Similarity`] with the Vector Space Model.
+/// Implements vector space scoring with term frequency and inverse document frequency.
 ///
-/// <p>Expert: Scoring API.
+/// This scoring API exposes components that can be customized through [`TFIDFSimilarityBase`].
+/// [Introduction to Information Retrieval, Chapter 6] describes the underlying retrieval model.
 ///
-/// <p>TFIDFSimilarity defines the components of Lucene scoring. Customizing these
-/// components is a convenient way to alter Lucene scoring.
+/// Lucene combines the [Boolean model], which selects matching documents, with the
+/// [Vector Space Model] (VSM), which scores them. VSM represents documents and queries as weighted
+/// vectors, with one dimension per distinct index term. Lucene uses [TF-IDF] weights. For term
+/// `t` in document or query `x`, `tf(t, x)` varies with the number of occurrences of `t` in `x`.
+/// The inverse document frequency `idf(t)` gives greater weight to terms found in fewer documents.
 ///
-/// <p>Suggested reading: <a
-/// href="http://nlp.stanford.edu/IR-book/html/htmledition/queries-as-vectors-1.html">Introduction To
-/// Information Retrieval, Chapter 6</a>.
+/// # Vector space score
 ///
-/// <p>The following describes how Lucene scoring evolves from underlying information retrieval
-/// models to (efficient) implementation. We first brief on <i>VSM Score</i>, then derive from it
-/// <i>Lucene's Conceptual Scoring Formula</i>, from which, finally, evolves <i>Lucene's Practical
-/// Scoring Function</i> (the latter is connected directly with Lucene types and methods).
+/// The VSM score of document `d` for query `q` is the [cosine similarity] of their weighted
+/// vectors `V(q)` and `V(d)`:
 ///
-/// <p>Lucene combines <a href="http://en.wikipedia.org/wiki/Standard_Boolean_model">Boolean model
-/// (BM) of Information Retrieval</a> with <a href="http://en.wikipedia.org/wiki/Vector_Space_Model">
-/// Vector Space Model (VSM) of Information Retrieval</a> - documents "approved" by BM are scored by
-/// VSM.
+/// ```text
+/// cosine_similarity(q, d) = dot(V(q), V(d)) / (|V(q)| * |V(d)|)
+/// ```
 ///
-/// <p>In VSM, documents and queries are represented as weighted vectors in a multi-dimensional
-/// space, where each distinct index term is a dimension, and weights are <a
-/// href="http://en.wikipedia.org/wiki/Tfidf">Tf-idf</a> values.
+/// Here, `dot(V(q), V(d))` is their [dot product], and `|V(q)|` and `|V(d)|` are their
+/// [Euclidean norms]. Dividing each vector by its norm yields a unit vector, so the same score
+/// can be expressed as the dot product of the normalized vectors.
 ///
-/// <p>VSM does not require weights to be <i>Tf-idf</i> values, but <i>Tf-idf</i> values are believed
-/// to produce search results of high quality, and so Lucene is using <i>Tf-idf</i>. <i>Tf</i> and
-/// <i>Idf</i> are described in more detail below, but for now, for completion, let's just say that
-/// for given term <i>t</i> and document (or query) <i>x</i>, <i>Tf(t,x)</i> varies with the number
-/// of occurrences of term <i>t</i> in <i>x</i> (when one increases so does the other) and
-/// <i>idf(t)</i> similarly varies with the inverse of the number of index documents containing term
-/// <i>t</i>.
+/// # Conceptual score
 ///
-/// <p><i>VSM score</i> of document <i>d</i> for query <i>q</i> is the <a
-/// href="http://en.wikipedia.org/wiki/Cosine_similarity">Cosine Similarity</a> of the weighted query
-/// vectors <i>V(q)</i> and <i>V(d)</i>: <br>
-/// &nbsp;<br>
+/// Lucene's historical derivation refines the VSM score for search quality and usability:
 ///
-/// <table class="padding2" style="border-spacing: 2px; border-collapse: separate; border: 0; width:auto; margin-left:auto; margin-right:auto">
-///    <caption>formatting only</caption>
-///    <tr><td>
-///    <table class="padding1" style="border-spacing: 0px; border-collapse: separate; border: 1px solid; margin-left:auto; margin-right:auto">
-///      <caption>formatting only</caption>
-///      <tr><td>
-///      <table class="padding2" style="border-spacing: 2px; border-collapse: separate; border: 0; margin-left:auto; margin-right:auto">
-///        <caption>cosine similarity formula</caption>
-///        <tr>
-///          <td style="vertical-align: middle; text-align: right" rowspan="1">
-///            cosine-similarity(q,d) &nbsp; = &nbsp;
-///          </td>
-///          <td style="vertical-align: middle; text-align: center">
-///            <table>
-///               <caption>cosine similarity formula</caption>
-///               <tr><td style="text-align: center"><small>V(q)&nbsp;&middot;&nbsp;V(d)</small></td></tr>
-///               <tr><td style="text-align: center">&ndash;&ndash;&ndash;&ndash;&ndash;&ndash;&ndash;&ndash;&ndash;</td></tr>
-///               <tr><td style="text-align: center"><small>|V(q)|&nbsp;|V(d)|</small></td></tr>
-///            </table>
-///          </td>
-///        </tr>
-///      </table>
-///      </td></tr>
-///    </table>
-///    </td></tr>
-///    <tr><td>
-///    <u style="text-align: center">VSM Score</u>
-///    </td></tr>
-///  </table>
+/// - Normalizing a document vector to unit length removes its length information. This may be
+///   appropriate for a document made by repeating a paragraph ten times, especially when the
+///   paragraph consists of distinct terms. Length may still matter when the document has no
+///   repeated paragraphs. The derivation uses a different length factor, `doc_len_norm(d)`,
+///   which can leave the document vector larger than unit length.
+/// - Index-time boosts could assign more importance to certain documents through `doc_boost(d)`.
+/// - Each query term applies to a particular field. Length normalization is per field, and the
+///   historical model allowed individual field boosts as well as document boosts. When a field
+///   was added more than once to a document, the boosts of the separate additions were multiplied.
+/// - Boosts can be specified at search time for queries, subqueries, and terms. The contribution
+///   of each term to a document's score is multiplied by its boost.
+/// - Some multi-term queries can match documents that contain only a subset of their terms.
 ///
-/// <br>
-/// &nbsp;<br>
-/// Where <i>V(q)</i> &middot; <i>V(d)</i> is the <a
-/// href="http://en.wikipedia.org/wiki/Dot_product">dot product</a> of the weighted vectors, and
-/// <i>|V(q)|</i> and <i>|V(d)|</i> are their <a
-/// href="http://en.wikipedia.org/wiki/Euclidean_norm#Euclidean_norm">Euclidean norms</a>.
+/// With a single field and one query-level boost, the conceptual formula is:
 ///
-/// <p>Note: the above equation can be viewed as the dot product of the normalized weighted vectors,
-/// in the sense that dividing <i>V(q)</i> by its euclidean norm is normalizing it to a unit vector.
+/// ```text
+/// score(q, d) = query_boost(q) * dot(V(q), V(d)) / |V(q)|
+///               * doc_len_norm(d) * doc_boost(d)
+/// ```
 ///
-/// <p>Lucene refines <i>VSM score</i> for both search quality and usability:
+/// The formula simplifies a fielded model whose boosts are often applied per query term.
+/// Some of its components can be computed before scoring documents:
 ///
-/// <ul>
-///   <li>Normalizing <i>V(d)</i> to the unit vector is known to be problematic in that it removes
-///       all document length information. For some documents removing this info is probably ok, e.g.
-///       a document made by duplicating a certain paragraph <i>10</i> times, especially if that
-///       paragraph is made of distinct terms. But for a document which contains no duplicated
-///       paragraphs, this might be wrong. To avoid this problem, a different document length
-///       normalization factor is used, which normalizes to a vector equal to or larger than the unit
-///       vector: <i>doc-len-norm(d)</i>.
-///   <li>At indexing, users can specify that certain documents are more important than others, by
-///       assigning a document boost. For this, the score of each document is also multiplied by its
-///       boost value <i>doc-boost(d)</i>.
-///   <li>Lucene is field based, hence each query term applies to a single field, document length
-///       normalization is by the length of the certain field, and in addition to document boost
-///       there are also document fields boosts.
-///   <li>The same field can be added to a document during indexing several times, and so the boost
-///       of that field is the multiplication of the boosts of the separate additions (or parts) of
-///       that field within the document.
-///   <li>At search time users can specify boosts to each query, sub-query, and each query term,
-///       hence the contribution of a query term to the score of a document is multiplied by the
-///       boost of that query term <i>query-boost(q)</i>.
-///   <li>A document may match a multi term query without containing all the terms of that query
-///       (this is correct for some of the queries).
-/// </ul>
+/// - The query and term boosts are known when the search starts.
+/// - The query norm `|V(q)|` is the same for all documents scored by that query. Dividing by it
+///   leaves the ordering unchanged for a fixed query and makes scores more comparable across
+///   queries. For example, clustering can use `d1` and `d2` as queries and compare the score of
+///   a third document `d3` for both queries.
+/// - In the historical model, the document length factor and document boost were known at
+///   indexing time. Their product was stored as the field norm. In the formula below,
+///   `norm(t, d)` refers to the norm of the field associated with `t` in `d`.
 ///
-/// <p>Under the simplifying assumption of a single field in the index, we get <i>Lucene's Conceptual
-/// scoring formula</i>: <br>
-/// &nbsp;<br>
+/// # Historical scoring formula
 ///
-/// <table class="padding2" style="border-spacing: 2px; border-collapse: separate; border: 0; width:auto; margin-left:auto; margin-right:auto">
-///    <caption>formatting only</caption>
-///    <tr><td>
-///    <table class="padding1" style="border-spacing: 0px; border-collapse: separate; border: 1px solid; margin-left:auto; margin-right:auto">
-///      <caption>formatting only</caption>
-///      <tr><td>
-///      <table class="padding2" style="border-spacing: 2px; border-collapse: separate; border: 0; margin-left:auto; margin-right:auto">
-///        <caption>formatting only</caption>
-///        <tr>
-///          <td style="vertical-align: middle; text-align: right" rowspan="1">
-///            score(q,d) &nbsp; = &nbsp;
-///            <span style="color: #CCCC00">query-boost(q)</span> &middot; &nbsp;
-///          </td>
-///          <td style="vertical-align: middle; text-align: center">
-///            <table>
-///               <caption>Lucene conceptual scoring formula</caption>
-///               <tr><td style="text-align: center"><small><span style="color: #993399">V(q)&nbsp;&middot;&nbsp;V(d)</span></small></td></tr>
-///               <tr><td style="text-align: center">&ndash;&ndash;&ndash;&ndash;&ndash;&ndash;&ndash;&ndash;&ndash;</td></tr>
-///               <tr><td style="text-align: center"><small><span style="color: #FF33CC">|V(q)|</span></small></td></tr>
-///            </table>
-///          </td>
-///          <td style="vertical-align: middle; text-align: right" rowspan="1">
-///            &nbsp; &middot; &nbsp; <span style="color: #3399FF">doc-len-norm(d)</span>
-///            &nbsp; &middot; &nbsp; <span style="color: #3399FF">doc-boost(d)</span>
-///          </td>
-///        </tr>
-///      </table>
-///      </td></tr>
-///    </table>
-///    </td></tr>
-///    <tr><td>
-///    <u style="text-align: center">Lucene Conceptual Scoring Formula</u>
-///    </td></tr>
-///  </table>
+/// The historical Lucene documentation uses the following per-term expression, which expands
+/// the weighted dot product and combines the field-length and document-boost factors:
 ///
-/// <br>
-/// &nbsp;<br>
+/// ```text
+/// score(q, d) = sum over t in q of (tf(t, d) * idf(t)^2 * term_boost(t) * norm(t, d))
+/// ```
 ///
-/// <p>The conceptual formula is a simplification in the sense that (1) terms and documents are
-/// fielded and (2) boosts are usually per query term rather than per query.
+/// - `tf(t, d)` is a function of the number of occurrences of `t` in `d`. Query-side frequency
+///   is taken to be 1. If the same term occurs twice in a query, two clauses for it can retain
+///   both contributions, although this does extra scoring work.
+/// - `idf(t)` increases as document frequency decreases, so rarer terms contribute more. It is
+///   squared in this expression because the weight appears in both the query and document vectors.
+/// - `term_boost(t)` is the search-time boost of a query term. When a boolean query represents
+///   terms as separate [`TermQuery`](crate::core::search::term_query::TermQuery) clauses, a term's
+///   boost is available on its [`BoostQuery`](crate::core::search::boost_query::BoostQuery) wrapper
+///   through [`BoostQuery::get_boost`](crate::core::search::boost_query::BoostQuery::get_boost).
+/// - `norm(t, d)` represents the field-specific normalization. The length factor gives shorter
+///   fields more weight.
 ///
-/// <p>We now describe how Lucene implements this conceptual scoring formula, and derive from it
-/// <i>Lucene's Practical Scoring Function</i>.
+/// # Scoring implementation
 ///
-/// <p>For efficient score computation some scoring components are computed and aggregated in
-/// advance:
+/// Like Java Lucene 10.1, [`TFIDFScorer`] precomputes `query_weight = boost * idf` for the
+/// query and uses a norm table based on the stored field length. The scorer uses one IDF factor.
+/// When it receives multiple term statistics, the default [`TFIDFSimilarityBase::idf_explain_from_multi_ts`]
+/// sums their IDFs before computing the weight.
 ///
-/// <ul>
-///   <li><i>Query-boost</i> for the query (actually for each query term) is known when search
-///       starts.
-///   <li>Query Euclidean norm <i>|V(q)|</i> can be computed when search starts, as it is independent
-///       of the document being scored. From search optimization perspective, it is a valid question
-///       why bother to normalize the query at all, because all scored documents will be multiplied
-///       by the same <i>|V(q)|</i>, and hence documents ranks (their order by score) will not be
-///       affected by this normalization. There are two good reasons to keep this normalization:
-///       <ul>
-///         <li>Recall that <a href="http://en.wikipedia.org/wiki/Cosine_similarity">Cosine
-///             Similarity</a> can be used find how similar two documents are. One can use Lucene for
-///             e.g. clustering, and use a document as a query to compute its similarity to other
-///             documents. In this use case it is important that the score of document <i>d3</i> for
-///             query <i>d1</i> is comparable to the score of document <i>d3</i> for query <i>d2</i>.
-///             In other words, scores of a document for two distinct queries should be comparable.
-///             There are other applications that may require this. And this is exactly what
-///             normalizing the query vector <i>V(q)</i> provides: comparability (to a certain
-///             extent) of two or more queries.
-///       </ul>
-///   <li>Document length norm <i>doc-len-norm(d)</i> and document boost <i>doc-boost(d)</i> are
-///       known at indexing time. They are computed in advance and their multiplication is saved as a
-///       single value in the index: <i>norm(d)</i>. (In the equations below, <i>norm(t in d)</i>
-///       means <i>norm(field(t) in doc d)</i> where <i>field(t)</i> is the field associated with
-///       term <i>t</i>.)
-/// </ul>
+/// ```text
+/// score(freq, encoded_norm) = tf(freq) * query_weight * norm_table[encoded_norm & 0xff]
+/// ```
 ///
-/// <p><i>Lucene's Practical Scoring Function</i> is derived from the above. The color codes
-/// demonstrate how it relates to those of the <i>conceptual</i> formula:
+/// The default TF-IDF components in [`ClassicSimilarity`] are:
 ///
-/// <table class="padding2" style="border-spacing: 2px; border-collapse: separate; border: 0; width:auto; margin-left:auto; margin-right:auto">
-///  <caption>formatting only</caption>
-///  <tr><td>
-///  <table style="border-spacing: 2px; border-collapse: separate; border: 2px solid; margin-left:auto; margin-right:auto">
-///  <caption>formatting only</caption>
-///  <tr><td>
-///   <table class="padding2" style="border-spacing: 2px; border-collapse: separate; border: 0; margin-left:auto; margin-right:auto">
-///   <caption>Lucene conceptual scoring formula</caption>
-///   <tr>
-///     <td style="vertical-align: middle; text-align: right" rowspan="1">
-///       score(q,d) &nbsp; = &nbsp;
-///       <span style="font-size: larger">&sum;</span>
-///     </td>
-///     <td style="vertical-align: middle; text-align: right" rowspan="1">
-///       <span style="font-size: larger">(</span>
-///       <A HREF="#formula_tf"><span style="color: #993399">tf(t in d)</span></A> &nbsp;&middot;&nbsp;
-///       <A HREF="#formula_idf"><span style="color: #993399">idf(t)</span></A><sup>2</sup> &nbsp;&middot;&nbsp;
-///       <A HREF="#formula_termBoost"><span style="color: #CCCC00">term boost</span></A>&nbsp;&middot;&nbsp;
-///       <A HREF="#formula_norm"><span style="color: #3399FF">norm(t,d)</span></A>
-///       <span style="font-size: larger">)</span>
-///     </td>
-///   </tr>
-///   <tr style="vertical-align: top">
-///    <td></td>
-///    <td style="text-align: center"><small>t in q</small></td>
-///    <td></td>
-///   </tr>
-///   </table>
-///  </td></tr>
-///  </table>
-/// </td></tr>
-/// <tr><td>
-///  <u style="text-align: center">Lucene Practical Scoring Function</u>
-/// </td></tr>
-/// </table>
+/// - [`ClassicSimilarity::tf`] computes `sqrt(freq)`, giving more weight to repeated occurrences.
+/// - [`ClassicSimilarity::idf`] computes `1 + ln((doc_count + 1) / (doc_freq + 1))`.
+///   `doc_freq` counts documents containing the term. `doc_count` counts documents with the field.
+/// - [`ClassicSimilarity::length_norm`] computes `1 / sqrt(length)` from the decoded field length.
+///   Shorter fields therefore contribute more to the score.
+/// - [`BoostQuery`](crate::core::search::boost_query::BoostQuery) applies a search-time boost to a query or subquery.
 ///
-/// <p>where
+/// See also [`IndexWriter::add_document_with_similarity`](crate::core::index::index_writer::IndexWriter::add_document_with_similarity)
+/// and [`IndexSearcher::set_similarity`](crate::core::search::index_searcher::IndexSearcher::set_similarity).
 ///
-/// <ol>
-///   <li><a id="formula_tf"></A> <b><i>tf(t in d)</i></b> correlates to the term's <i>frequency</i>,
-///       defined as the number of times term <i>t</i> appears in the currently scored document
-///       <i>d</i>. Documents that have more occurrences of a given term receive a higher score. Note
-///       that <i>tf(t in q)</i> is assumed to be <i>1</i> and therefore it does not appear in this
-///       equation, However if a query contains twice the same term, there will be two term-queries
-///       with that same term and hence the computation would still be correct (although not very
-///       efficient). The default computation for <i>tf(t in d)</i> in [`ClassicSimilarity::tf`] is:
-///       <br>
-///       &nbsp;<br>
-///       <table class="padding2" style="border-spacing: 2px; border-collapse: separate; border: 0; width:auto; margin-left:auto; margin-right:auto">
-///        <caption>term frequency computation</caption>
-///        <tr>
-///          <td style="vertical-align: middle; text-align: right" rowspan="1">
-///            [`ClassicSimilarity::tf`] &nbsp; = &nbsp;
-///          </td>
-///          <td style="vertical-align: top; text-align: center" rowspan="1">
-///               frequency<sup><span style="font-size: larger">&frac12;</span></sup>
-///          </td>
-///        </tr>
-///      </table>
-///       <br>
-///       &nbsp;<br>
-///   <li><a id="formula_idf"></A> <b><i>idf(t)</i></b> stands for Inverse Document Frequency. This
-///       value correlates to the inverse of <i>doc_freq</i> (the number of documents in which the
-///       term <i>t</i> appears). This means rarer terms give higher contribution to the total score.
-///       <i>idf(t)</i> appears for <i>t</i> in both the query and the document, hence it is squared
-///       in the equation. The default computation for <i>idf(t)</i> in [`ClassicSimilarity::idf`] is:
-///       <br>
-///       &nbsp;<br>
-///       <table class="padding2" style="border-spacing: 2px; border-collapse: separate; border: 0; width:auto; margin-left:auto; margin-right:auto">
-///        <caption>inverse document frequency computation</caption>
-///        <tr>
-///          <td style="vertical-align: middle; text-align: right">
-///            [`ClassicSimilarity::idf`]&nbsp; = &nbsp;
-///          </td>
-///          <td style="vertical-align: middle; text-align: center">
-///            1 + log <span style="font-size: larger">(</span>
-///          </td>
-///          <td style="vertical-align: middle; text-align: center">
-///            <table>
-///               <caption>inverse document frequency computation</caption>
-///               <tr><td style="text-align: center"><small>docCount+1</small></td></tr>
-///               <tr><td style="text-align: center">&ndash;&ndash;&ndash;&ndash;&ndash;&ndash;&ndash;&ndash;&ndash;</td></tr>
-///               <tr><td style="text-align: center"><small>doc_freq+1</small></td></tr>
-///            </table>
-///          </td>
-///          <td style="vertical-align: middle; text-align: center">
-///            <span style="font-size: larger">)</span>
-///          </td>
-///        </tr>
-///      </table>
-///       <br>
-///       &nbsp;<br>
-///   <li><a id="formula_termBoost"></A> The <b><i>term boost</i></b> is a search-time boost of term
-///       <i>t</i> in query <i>q</i>, as specified by the query syntax or by wrapping with
-///       [`BoostQuery`]. There is no direct API for accessing the boost of one term in
-///       a multi term query, but rather multi terms are represented in a query as multi [`TermQuery`]
-///       objects, and so the boost of a term in the query is accessible by calling the sub-query
-///       [`BoostQuery::get_boost`]. <br>
-///       &nbsp;<br>
-///   <li><a id="formula_norm"></A> <b><i>norm(t,d)</i></b> is an index-time boost factor that solely
-///       depends on the number of tokens of this field in the document, so that shorter fields
-///       contribute more to the score.
-/// </ol>
-///
-/// See also [`IndexWriter::add_document_with_similarity`](crate::core::index::index_writer::IndexWriter::add_document_with_similarity) and [`IndexSearcher::set_similarity`](crate::core::search::index_searcher::IndexSearcher::set_similarity).
+/// [Boolean model]: http://en.wikipedia.org/wiki/Standard_Boolean_model
+/// [Vector Space Model]: http://en.wikipedia.org/wiki/Vector_Space_Model
+/// [TF-IDF]: http://en.wikipedia.org/wiki/Tfidf
+/// [Introduction to Information Retrieval, Chapter 6]: http://nlp.stanford.edu/IR-book/html/htmledition/queries-as-vectors-1.html
+/// [cosine similarity]: http://en.wikipedia.org/wiki/Cosine_similarity
+/// [dot product]: http://en.wikipedia.org/wiki/Dot_product
+/// [Euclidean norms]: http://en.wikipedia.org/wiki/Euclidean_norm#Euclidean_norm
 #[derive(Clone)]
 pub struct TFIDFSimilarity {
   sub: TFIDFSubEnum,
@@ -644,7 +466,7 @@ pub trait TFIDFSimilarityBase {
   /// contain the term). This value is multiplied by the [`Self::tf`] factor for each term in
   /// the query and these products are then summed to form the initial score for a document.
   ///
-  /// <p>Terms that occur in fewer documents are better indicators of topic, so implementations of
+  /// Terms that occur in fewer documents are better indicators of topic, so implementations of
   /// this method usually return larger values for rare terms, and smaller values for common terms.
   ///
   /// # Arguments

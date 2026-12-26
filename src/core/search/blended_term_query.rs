@@ -409,7 +409,7 @@ impl RewriteMethod for DisjunctionMaxRewrite {
 
 /// A [`RewriteMethod`] defines how queries for individual terms should be merged.
 ///
-/// @lucene.experimental
+/// This API is experimental.
 ///
 /// See also:
 /// - [`BooleanRewrite`]

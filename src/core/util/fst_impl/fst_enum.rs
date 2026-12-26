@@ -156,7 +156,7 @@ where
     self.push_first(sub)?;
     Ok(())
   }
-  /// Seeks to smallest term that's &gt;= target.
+  /// Seeks to the smallest term greater than or equal to `target`.
   pub(crate) fn do_seek_ceil<FB>(&mut self, sub: &mut FB, target: &FB::V) -> Result<()>
   where
     FB: FSTEnumBase<O, F>,
@@ -916,7 +916,7 @@ where
           .read_first_target_arc(prev_arc, arc, &mut self.fst_reader)?;
         if arc.label() < target_label {
           // Then, scan forwards to the arc just before
-          // the targetLabel:
+          // the target label:
           while !arc.is_last()
             && self.fst.read_next_arc_label(arc, &mut self.fst_reader)? < target_label
           {

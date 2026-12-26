@@ -371,7 +371,7 @@ where
     D2: Directory,
     CR: crate::core::index::codec_reader::CodecReader,
   {
-    // Use the bulk path only when every entry is a non-null Lucene90PointsReader.
+    // Use the bulk path only when every entry is a `Lucene90PointsReader`.
     // Sorted/wrapped or absent readers use the generic merge.
     if merge_state.points_readers.iter().any(|reader| {
       reader

@@ -67,8 +67,8 @@ impl LogMergePolicy<LogDocMergePolicy> {
 
     mp.min_merge_size = LogDocMergePolicy::DEFAULT_MIN_MERGE_DOCS as i64;
 
-    // maxMergeSize(ForForcedMerge) are never used by LogDocMergePolicy; set
-    // it to i64::MAX to disable it
+    // `LogDocMergePolicy` has no merge size limits. Set `max_merge_size` and
+    // `max_merge_size_for_forced_merge` to `i64::MAX` to disable them.
     mp.max_merge_size = i64::MAX;
     mp.max_merge_size_for_forced_merge = i64::MAX;
 

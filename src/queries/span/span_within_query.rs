@@ -169,7 +169,7 @@ impl Accountable for SpanWithinQuery {
 
 /// Creates scorer instances for a [`SpanWithinQuery`].
 ///
-/// @lucene.internal
+/// This API is for internal use.
 pub struct SpanWithinWeight<SIM: Similarity> {
   query: SpanWithinQuery,
   containment: SpanContainWeight<SIM>,

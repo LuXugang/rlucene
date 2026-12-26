@@ -223,7 +223,7 @@ pub trait TermVectorsWriter: Accountable + Closeable {
       if num_terms == -1 {
         num_terms = 0;
         let mut terms_enum = terms.iterator()?;
-        // count manually. It is stupid, but needed, as Terms.size() is not a mandatory statistics
+        // count manually because `Terms::size` is optional.
         // function
         while terms_enum.next()?.is_some() {
           num_terms += 1;
@@ -368,7 +368,7 @@ impl TermVectorsWriterDefaults {
       let sub = &doc_id_merger.get_subs()[sub_index].sub;
 
       // NOTE: it's very important to first assign to vectors then pass it to
-      // termVectorsWriter.addAllDocVectors; see LUCENE-1282
+      // `add_all_doc_vectors`. See LUCENE-1282.
       let vectors = match merge_state.term_vectors_readers[sub.reader_index].as_mut() {
         Some(reader) => reader.get(sub.doc_id)?,
         None => None,

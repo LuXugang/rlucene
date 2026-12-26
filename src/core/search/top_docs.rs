@@ -51,13 +51,12 @@ impl<S> TopDocs<S> {
   }
 }
 
-/// Returns a new [`TopFieldDocs`], containing topN results across the provided [`TopFieldDocs`],
-/// sorting by the specified [`Sort`]. Each of the [`TopDocs`] must have been sorted by the same
-/// [`Sort`], and sort field values must have been filled.
+/// Returns the top `top_n` hits across the shards, ordered by the specified [`Sort`].
+/// Each shard's [`TopDocs`] must use that sort order and contain the sort field values.
 ///
-/// See also: [`merge_top_field_docs_with_start(Sort, int, int, TopFieldDocs[])`](merge_top_field_docs_with_start)
+/// See also [`merge_top_field_docs_with_start`].
 ///
-/// lucene.experimental
+/// This API is experimental.
 pub fn merge_top_field_docs<I>(
   sort: &Sort,
   top_n: usize,
@@ -71,12 +70,10 @@ where
 {
   merge_top_field_docs_with_start(sort, 0, top_n, shard_hits)
 }
-/// Same as [`merge_top_field_docs(Sort, int, TopFieldDocs[])`](merge_top_field_docs) but also ignores the top `start` top docs.
-/// This is typically useful for pagination.
+/// Merges hits like [`merge_top_field_docs`] and skips the first `start` hits for pagination.
 ///
-/// docIDs are expected to be in consistent pattern, i.e. either all [`ScoreDoc`](crate::core::search::score_doc::ScoreDoc)s
-/// have their `shardIndex` set, or all have them as `-1` (signifying that all hits
-/// belong to the same searcher).
+/// All hits must use a consistent `shard_index`: either every hit has a shard index or every
+/// hit has the sentinel `-1`, indicating that all hits belong to the same searcher.
 pub fn merge_top_field_docs_with_start<I>(
   sort: &Sort,
   start: usize,
@@ -109,8 +106,7 @@ where
   let (total_hits, hits) = merge_aux(queue, start, size, &shard_hits)?;
   Ok(TopFieldDocs::new(total_hits, hits, sort.fields.clone()))
 }
-/// Returns a new [`TopDocs`], containing topN results across the provided [`TopDocs`],
-/// sorting by score. Each [`TopDocs`] instance must be sorted.
+/// Merges the top `top_n` hits by score. Each shard's [`TopDocs`] must already be sorted.
 ///
 /// See also: [`merge_top_docs_with_start`].
 pub fn merge_top_docs<S, I>(top_n: usize, shard_hits: I) -> Result<TopDocs<S>>
@@ -124,9 +120,8 @@ where
 /// Same as [`merge_top_docs`] but also ignores the first `start` top docs.
 /// This is typically useful for pagination.
 ///
-/// docIDs are expected to be in consistent pattern, i.e. either all [`ScoreDoc`](crate::core::search::score_doc::ScoreDoc)s
-/// have their `shardIndex` set, or all have them as `-1` (signifying that all hits
-/// belong to the same searcher).
+/// All hits must use a consistent `shard_index`: either every hit has a shard index or every
+/// hit has the sentinel `-1`, indicating that all hits belong to the same searcher.
 pub fn merge_top_docs_with_start<S, I>(
   start: usize,
   top_n: usize,
@@ -141,9 +136,8 @@ where
 }
 /// Same as above, but accepts the passed in tie breaker.
 ///
-/// docIDs are expected to be in consistent pattern, i.e. either all [`ScoreDoc`](crate::core::search::score_doc::ScoreDoc)s
-/// have their `shardIndex` set, or all have them as `-1` (signifying that all hits
-/// belong to the same searcher).
+/// All hits must use a consistent `shard_index`: either every hit has a shard index or every
+/// hit has the sentinel `-1`, indicating that all hits belong to the same searcher.
 pub fn merge_top_docs_with_comparator<C, S, I>(
   start: usize,
   size: usize,
@@ -165,7 +159,7 @@ where
   Ok(TopDocs::new(total_hits, hits))
 }
 
-/// Internal comparator with shardIndex
+/// Compares hits by shard index.
 #[derive(Default)]
 struct ShardIndexTieBreaker;
 impl<S> Comparator<S> for ShardIndexTieBreaker
@@ -178,7 +172,7 @@ where
     Ok(a.shard_index().cmp(&b.shard_index()).to_int())
   }
 }
-/// Internal comparator with docID
+/// Compares hits by document ID.
 #[derive(Default)]
 struct DocIdTieBreaker;
 impl<S> Comparator<S> for DocIdTieBreaker
@@ -216,7 +210,7 @@ where
 }
 #[derive(Debug, Clone, Default)]
 pub(crate) struct ShardRef {
-  /// Which shard (index into shardHits[]).
+  /// Index of the shard in `shard_hits`.
   pub(crate) shard_index: usize,
 
   /// Which hit within the shard.

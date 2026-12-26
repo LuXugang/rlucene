@@ -31,7 +31,7 @@ pub trait KnnCollectorManager {
   ///
   /// # Arguments
   ///
-  /// * `visitedLimit` - the maximum number of nodes that the search is allowed to visit
+  /// * `visited_limit` - the maximum number of nodes that the search is allowed to visit
   /// * `context` - the leaf reader context
   fn new_collector<LR>(
     &self,

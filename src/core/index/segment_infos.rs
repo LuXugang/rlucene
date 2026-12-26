@@ -135,11 +135,11 @@ pub struct SegmentInfos<D> {
   /// Generation of the "segments_N" file we last successfully read or wrote.
   last_generation: i64,
   /// Opaque `HashMap<String, String>` that user can specify during
-  /// `IndexWriter.commit`.
+  /// `IndexWriter::commit`.
   pub user_data: HashMap<String, String>,
-  /// List of [`SegmentCommitInfo`](crate::core::index::segment_commit_info::SegmentCommitInfo) objects.
+  /// List of [`SegmentCommitInfo`] objects.
   pub(crate) segments: Vec<SegmentCommitInfo<D>>,
-  /// [`SegmentCommitInfo`](crate::core::index::segment_commit_info::SegmentCommitInfo)s removed from `segments` but still needed by
+  /// [`SegmentCommitInfo`]s removed from `segments` but still needed by
   /// concurrent reader-pool work.
   pub(crate) dropped_segment_commit_infos: HashMap<Arc<str>, SegmentCommitInfo<D>>,
   /// ID for this commit; only written starting with Lucene 5.0.
@@ -151,8 +151,8 @@ pub struct SegmentInfos<D> {
   min_segment_lucene_version: Option<Version>,
   /// The Lucene version major that was used to create the index.
   index_created_version_major: i32,
-  // Only true after prepareCommit has been called and
-  // before finishCommit is called
+  // Only true after prepare_commit has been called and
+  // before finish_commit is called
   pub(crate) pending_commit: bool,
 }
 
@@ -200,7 +200,7 @@ impl<D> SegmentInfos<D> {
       .or_else(|| self.dropped_segment_commit_infos.get(seg_id))
   }
 
-  /// Returns the live [`SegmentCommitInfo`](crate::core::index::segment_commit_info::SegmentCommitInfo) for the given ID.
+  /// Returns the live [`SegmentCommitInfo`] for the given ID.
   pub(crate) fn index_of_live(&self, seg_id: &str) -> Option<&SegmentCommitInfo<D>> {
     self
       .segments
@@ -247,7 +247,7 @@ impl<D> SegmentInfos<D> {
   pub fn get_id(&self) -> Option<&[u8; StringHelper::ID_LENGTH]> {
     self.id.as_ref()
   }
-  /// Read a particular `segmentFileName`. This may return an error if a commit
+  /// Read a particular `segment_file_name`. This may return an error if a commit
   /// is in process.
   ///
   /// # Arguments
@@ -266,7 +266,7 @@ impl<D> SegmentInfos<D> {
     Self::read_commit_with_file_min_version(directory, segment_file_name, *MIN_SUPPORTED_MAJOR)
   }
 
-  /// Reads a particular `segmentFileName`, as long as the commits
+  /// Reads a particular `segment_file_name`, as long as the commits
   /// [`SegmentInfos::get_index_created_version_major`](SegmentInfos::get_index_created_version_major)
   /// is strictly greater than the provided minimum supported major version.
   ///
@@ -875,8 +875,8 @@ impl<D> SegmentInfos<D> {
 
       // We try to clean up our pending_segments_N
 
-      // Must carefully compute fileName from "generation"
-      // since lastGeneration isn't incremented:
+      // Must carefully compute file_name from "generation"
+      // since last_generation isn't incremented:
       if let Some(pending) = IndexFileNames::file_name_from_generation(
         IndexFileNames::PENDING_SEGMENTS,
         "",
@@ -1077,7 +1077,7 @@ impl<D> SegmentInfos<D> {
     self.version = new_version;
     Ok(())
   }
-  /// Applies all changes caused by committing a merge to this [`SegmentInfos`](crate::core::index::segment_infos::SegmentInfos)
+  /// Applies all changes caused by committing a merge to this [`SegmentInfos`]
   pub(crate) fn apply_merge_changes(
     &mut self,
     source_ids: &[Arc<str>],
@@ -1313,7 +1313,7 @@ pub trait FindSegmentsFile {
   type V;
   type D: Directory;
   fn get_directory_point(&self) -> Arc<Self::D>;
-  /// Run doBody on the provided commit.
+  /// Run `do_body` on the provided commit.
   fn run_with_commit<T>(&mut self, commit: &T) -> Result<Self::V>
   where
     T: IndexCommit<Directory = Arc<Self::D>>,
@@ -1328,12 +1328,12 @@ pub trait FindSegmentsFile {
     }
     self.do_body(commit.get_segments_file_name())
   }
-  /// Locate the most recent segments file and run doBody on it.
+  /// Locate the most recent segments file and call [`Self::do_body`] on it.
   fn run(&mut self) -> Result<Self::V> {
     let mut last_gen: i64;
     let mut gen_: i64 = -1;
     let mut exc: Option<LuceneError> = None;
-    // Loop until we succeed in calling doBody() without
+    // Loop until we succeed in calling `do_body` without
     // hitting an I/O error. An I/O error most likely
     // means an IW deleted our commit while opening
     // the time it took us to load the now-old infos files
@@ -1395,7 +1395,7 @@ pub trait FindSegmentsFile {
       }
     }
   }
-  /// Sub struct must implement this.
+  /// Implementations process the given segments file.
   /// The assumption is an error will be returned if something goes wrong during the processing that could have been caused by a writer committing.
   fn do_body(&mut self, segment_file_name: &str) -> Result<Self::V>;
 }

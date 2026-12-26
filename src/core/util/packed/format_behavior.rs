@@ -18,8 +18,8 @@ use crate::core::util::packed::{Format, is_supported};
 
 pub trait FormatBehavior {
   fn get_id(&self) -> u32;
-  /// Computes how many byte blocks are needed to store `values` values of
-  /// size `bits_per_value`.
+  /// Returns the number of bytes needed to store `value_count` values of
+  /// `bits_per_value` bits each.
   fn byte_count(&self, packed_ints_version: i32, value_count: usize, bits_per_value: i32) -> usize {
     debug_assert!(
       (0..=64).contains(&bits_per_value),
@@ -27,8 +27,8 @@ pub trait FormatBehavior {
     );
     self.long_count(packed_ints_version, value_count, bits_per_value) * 8
   }
-  /// * Computes how many long blocks are needed to store `values` values of
-  ///   size `bitsPerValue`.
+  /// Returns the number of 64-bit blocks needed to store `value_count` values
+  /// of `bits_per_value` bits each.
   fn long_count(&self, packed_ints_version: i32, value_count: usize, bits_per_value: i32) -> usize {
     debug_assert!(
       (0..=64).contains(&bits_per_value),

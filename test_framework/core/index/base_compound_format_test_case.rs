@@ -259,7 +259,7 @@ pub trait BaseCompoundFormatTestCase:
     dir.close()
   }
 
-  // Just tests that we can open all files returned by listAll
+  // Just tests that we can open all files returned by list_all
   fn test_list_all<R>(&self, random: &mut R) -> Result<()>
   where
     R: Rng + ?Sized,
@@ -340,7 +340,7 @@ pub trait BaseCompoundFormatTestCase:
     ));
     Ok(())
   }
-  /// Test that the CFS reader is read-only, and that `deleteFile` is
+  /// Test that the CFS reader is read-only, and that `delete_file` is
   /// disabled.
   fn test_delete_file_disabled<R>(&self, random: &mut R) -> Result<()>
   where

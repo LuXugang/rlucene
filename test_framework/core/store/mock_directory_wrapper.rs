@@ -296,7 +296,7 @@ where
 /// This is a Directory Wrapper that adds methods intended to be used only by
 /// unit tests. It also adds a number of features useful for testing:
 ///
-/// * Instances created by `LuceneTestCase::newDirectory()` are tracked to
+/// * Instances created by the `new_directory` test helper are tracked to
 ///   ensure they are closed by the test.
 /// * When a MockDirectoryWrapper is closed, it returns an error if it
 ///   has any open files against it (with a stacktrace indicating where they
@@ -519,11 +519,11 @@ where
   where
     I: IntoIterator<Item = String>,
   {
-    // Must make a copy because we change the incoming unsyncedFiles
+    // Must make a copy because we change the incoming unsynced_files
     // when we create temp files, delete, etc., below:
     let mut files_to_corrupt: Vec<String> = files.into_iter().collect();
-    // sort the files otherwise we have reproducibility issues
-    // across JVMs if the incoming collection is a hashSet etc.
+    // Sort the files for reproducible test runs even if the incoming collection
+    // has no stable iteration order.
     files_to_corrupt.sort();
     for name in files_to_corrupt {
       let mut damage = self.state.random_state.lock().random_range(0..6);
@@ -1151,9 +1151,8 @@ where
           }
 
           // Methods in MockDirectoryWrapper hold locks on this, which will
-          // cause deadlock when TestUtil#checkIndex checks segment
-          // concurrently using another thread, but making call back to
-          // synchronized methods such as MockDirectoryWrapper#fileLength.
+          // deadlock if `check_index` runs segment checks on another thread and
+          // calls back into methods that acquire the directory lock, such as `file_length`.
           // Hence passing concurrent = false to this method to turn off
           // concurrent checks.
           let mut check_index_random = {

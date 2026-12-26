@@ -49,10 +49,10 @@ pub struct SegmentInfo<D> {
   attributes: HashMap<String, String>,
   pub(crate) index_sort: Option<Arc<Sort>>,
   /// Tracks the Lucene version this segment was created with, since 3.1.
-  /// Null indicates an older than 3.0 index, and it's used to detect a
-  /// too-old index. The format expected is "x.y" - "2.x" for pre-3.0
-  /// indexes (or None), and specific versions afterward ("3.0.0",
-  /// "3.1.0" etc.). See [`Version`](crate::core::util::version::Version) for details.
+  /// A missing version (`None`) indicates a pre-3.0 index and is used to
+  /// detect an index that is too old. Older indices used an `x.y` version
+  /// or omitted it. Later indices use versions such as `3.0.0` and `3.1.0`.
+  /// See [`Version`] for details.
   pub(crate) version: Option<Version>,
   /// Tracks the minimum version that contributed documents to a segment.
   /// For flush segments, that is the version that wrote it.
@@ -611,7 +611,7 @@ pub(crate) fn renamed_segment_file(name: &str, file: &str) -> String {
 }
 
 /// Strips any segment name from the file and renames it with this segment.
-/// This is because "segment names" can change, e.g., by addIndexes(Dir).
+/// Segment names can change, for example when adding indexes from directories.
 pub fn named_for_this_segment<T: AsRef<str> + Into<String>>(name: &str, file: T) -> String {
   let mut file = file.into();
   let stripped = IndexFileNames::strip_segment_name(&file);

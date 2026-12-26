@@ -471,7 +471,7 @@ fn test_basics_with_disjunction_and_min_should_match_and_tail_size_condition() -
     &[],              // 2
     &["A", "B", "C"], // 3
     // 2 "B"s here and the non constant score term query below forces the
-    // tailMaxScore >= minCompetitiveScore && tailSize < minShouldMatch condition
+    // This exercises `tail_max_score >= min_competitive_score && tail_size < min_should_match`.
     &["B", "B"], // 4
     &["B", "C"], // 5
   ];

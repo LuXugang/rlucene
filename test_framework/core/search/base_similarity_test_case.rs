@@ -167,7 +167,7 @@ pub trait BaseSimilarityTestCase {
     };
 
     let total_term_freq: i64 = if corpus.get_sum_total_term_freq() == corpus.get_sum_doc_freq() {
-      // omitTF
+      // Term frequencies are omitted.
       doc_freq
     } else {
       match random.random_range(0..3) {
@@ -452,7 +452,7 @@ pub trait BaseSimilarityTestCase {
                 // we need to be 2nd float value at a minimum, the pairwise test will check
                 // MIN_VALUE in this case.
                 // this avoids testing frequencies of 0 which seem wrong to allow (we should enforce
-                // computeSlopFactor etc)
+                // a positive frequency even when applying a slop factor)
                 if freq_candidate <= BitUtil::F32_MIN_VALUE {
                   freq_candidate = BitUtil::F32_MIN_VALUE.next_up();
                 }

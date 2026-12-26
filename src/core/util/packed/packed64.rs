@@ -108,7 +108,7 @@ impl Reader for Packed64 {
     // The abstract index in a bit stream
     let major_bit_pos = (index as u64) * (self.bits_per_value as u64);
 
-    // The index in the backing long-array
+    // The index of the first 64-bit block in the backing buffer.
     let element_pos = (major_bit_pos >> Self::BLOCK_BITS) as usize;
 
     // The number of value-bits in the second block

@@ -3238,7 +3238,7 @@ where
     // read the block only if term dict is not empty
     debug_assert!(self.entry.terms_dict_size > 0);
     // reset ord and bytes to the ceiling block even if
-    // text is before the first term (blockHi == -1)
+    // text is before the first term (block_hi == -1)
     let block = std::cmp::max(block_hi, 0);
     let block_address = self.block_addresses.get_mut(block as usize)?;
     self.ord = block << Lucene90DocValuesFormat::TERMS_DICT_BLOCK_LZ4_SHIFT;

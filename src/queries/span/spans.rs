@@ -60,7 +60,7 @@ pub trait Spans: DocIdSetIterator + TwoPhaseIterator {
   ///
   /// * `collector` the [`SpanCollector`] receiving the postings data
   ///
-  /// @lucene.experimental
+  /// This API is experimental.
   fn collect<V>(&mut self, collector: &mut V) -> Result<()>
   where
     V: SpanCollector;
@@ -71,7 +71,7 @@ pub trait Spans: DocIdSetIterator + TwoPhaseIterator {
   /// `None`. Otherwise this method should not be called. The returned
   /// value is independent of the current document.
   ///
-  /// @lucene.experimental
+  /// This API is experimental.
   fn positions_cost(&self) -> f32;
 
   /// Returns a [`TwoPhaseIterator`] view of these spans. A return value of

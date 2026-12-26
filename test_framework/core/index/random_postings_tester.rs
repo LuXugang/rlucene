@@ -1139,7 +1139,7 @@ impl Terms for SeedTerms {
 
 pub struct SeedPostings {
   // Used only to generate docIDs; this way if you pull w/
-  // or w/o positions you get the same docID sequence:
+  // or w/o positions you get the same doc ID sequence:
   doc_random: StdRng,
   random: StdRng,
   pub doc_freq: i32,

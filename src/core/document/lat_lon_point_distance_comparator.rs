@@ -59,7 +59,7 @@ pub struct LatLonPointDistanceComparator {
   // second set of longitude ranges to check (for cross-dateline case)
   min_lon2: i32,
 
-  // the number of times setBottom has been called (adversary protection)
+  // the number of times set_bottom has been called (adversary protection)
   set_bottom_counter: i32,
 
   current_values: smallvec::SmallVec<i64, 4>,

@@ -291,7 +291,7 @@ impl ParametricDescription {
 
   /// Returns `true` if the `state` in any Levenshtein DFA is an accept state (final state).
   pub(crate) fn is_accept(&self, abs_state: i32) -> bool {
-    // decode absState -> state, offset
+    // Decode `abs_state` into a state and offset.
     let state = abs_state / (self.w + 1);
     let offset = abs_state % (self.w + 1);
     debug_assert!(offset >= 0);

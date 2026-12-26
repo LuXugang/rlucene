@@ -36,7 +36,7 @@ pub struct SleepingLockWrapper<D> {
 }
 
 impl<D> SleepingLockWrapper<D> {
-  /// Pass this lockWaitTimeout to try forever to obtain the lock.
+  /// Use this value for `lock_wait_timeout` to retry indefinitely.
   pub const LOCK_OBTAIN_WAIT_FOREVER: i64 = -1;
 
   /// How long `obtain_lock` waits, in milliseconds, in between attempts to acquire the lock.

@@ -61,7 +61,7 @@ where
     mut buffers: Vec<i64>,
   ) -> Self {
     let memory_budget_in_bits = i8::BITS as i32 * PackedInts::DEFAULT_BUFFER_SIZE;
-    // For every value we need 64 bits for the value and bitsPerValue for
+    // For every value we need 64 bits for the value and `bits_per_value` for
     // the encoded value
     let mut buffer_size = memory_budget_in_bits / (u64::BITS as i32 + bits_per_value);
     debug_assert!(buffer_size > 0);
@@ -146,7 +146,7 @@ where
   fn encode(next_values: &[i64], upto: usize, next_blocks: &mut [u8], bits_per_value: i32) {
     let bits_per_value = bits_per_value as usize;
     if bits_per_value & 7 == 0 {
-      // bitsPerValue is a multiple of 8: 8, 16, 24, 32, 30, 48, 56, 64
+      // `bits_per_value` is a multiple of eight.
       let bytes_per_value = bits_per_value / u8::BITS as usize;
       let mut o = 0;
       for &l in next_values.iter().take(upto) {
@@ -162,7 +162,7 @@ where
         o += bytes_per_value;
       }
     } else if bits_per_value < 8 {
-      // bitsPerValue is 1, 2 or 4
+      // `bits_per_value` is 1, 2, or 4.
       let values_per_long = u64::BITS as usize / bits_per_value;
       if upto <= next_values.len() && next_values.len().is_multiple_of(values_per_long) {
         let mut i = 0;
@@ -191,7 +191,7 @@ where
         i += values_per_long;
       }
     } else {
-      // bitsPerValue is 12, 20 or 28
+      // `bits_per_value` is 12, 20, or 28.
       // Keep the original loop for a missing padded value, including its partial-write order.
       // Bounded pairs let the valid hot loop avoid two source checks per pair.
       if matches!(bits_per_value, 12 | 20 | 28)
@@ -255,8 +255,7 @@ where
     self.finished = true;
     Ok(())
   }
-  /// Returns an instance suitable for encoding `numValues` using
-  /// `bitsPerValue`.
+  /// Returns a writer for `num_values` values of `bits_per_value` bits each.
   pub fn get_instance(output: &'a mut D, num_values: i64, bits_per_value: i32) -> Result<Self> {
     Self::validate_bits(bits_per_value)?;
     Self::new(output, num_values, bits_per_value)
@@ -311,7 +310,7 @@ fn padding_bytes(bits_per_value: i32) -> i32 {
 /// that is supported by this writer.
 ///
 /// # Parameters
-/// - `bitsRequired`: the amount of bits required
+/// - `bits_required`: the number of bits required
 ///
 /// # Returns
 /// The next number of bits per value that is greater than or equal to the

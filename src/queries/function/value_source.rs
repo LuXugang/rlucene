@@ -703,7 +703,7 @@ impl Display for ValueSourceComparatorSource {
   }
 }
 
-/// Compares sort slots using the double values of a function.
+/// Compares sort slots using the `f64` values of a function.
 pub struct ValueSourceComparator {
   values: Vec<f64>,
   bottom: f64,

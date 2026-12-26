@@ -25,11 +25,11 @@ use crate::test_framework::core::util::lucene_test_case::{new_directory_shared, 
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
-/** Tests indexwriter's infostream */
+/// Tests indexwriter's infostream
 #[allow(dead_code)] // for quick
 struct TestInfoStream;
 
-/** we shouldn't have test points unless we ask */
+/// we shouldn't have test points unless we ask
 #[test]
 fn test_test_points_off() -> Result<()> {
   let mut random = random();
@@ -43,7 +43,7 @@ fn test_test_points_off() -> Result<()> {
   Ok(())
 }
 
-/** but they should work when we need */
+/// but they should work when we need
 #[test]
 fn test_test_points_on() -> Result<()> {
   let mut random = random();

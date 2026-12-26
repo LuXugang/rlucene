@@ -28,7 +28,7 @@ use std::sync::atomic::{AtomicI64, Ordering};
 
 /// Embeds a [read-only] [SegmentInfo] and adds per-commit fields.
 ///
-/// @lucene.experimental
+/// This API is experimental.
 pub struct SegmentCommitInfo<D> {
   /// The SegmentInfo that we wrap.
   pub info: Arc<SegmentInfo<D>>,
@@ -243,12 +243,12 @@ impl<D> SegmentCommitInfo<D> {
     self.next_write_del_gen = self.next_write_del_gen.wrapping_add(1);
   }
 
-  /// Gets the `nextWriteDelGen`.
+  /// Gets the `next_write_del_gen`.
   pub fn get_next_write_del_gen(&self) -> i64 {
     self.next_write_del_gen
   }
 
-  /// Sets the `nextWriteDelGen`.
+  /// Sets the `next_write_del_gen`.
   pub fn set_next_write_del_gen(&mut self, v: i64) {
     self.next_write_del_gen = v;
   }
@@ -267,12 +267,12 @@ impl<D> SegmentCommitInfo<D> {
     self.next_write_field_infos_gen = self.next_write_field_infos_gen.wrapping_add(1);
   }
 
-  /// Gets the `nextWriteFieldInfosGen`.
+  /// Gets the `next_write_field_infos_gen`.
   pub fn get_next_write_field_infos_gen(&self) -> i64 {
     self.next_write_field_infos_gen
   }
 
-  /// Sets the `nextWriteFieldInfosGen`.
+  /// Sets the `next_write_field_infos_gen`.
   pub fn set_next_write_field_infos_gen(&mut self, v: i64) {
     self.next_write_field_infos_gen = v;
   }
@@ -291,12 +291,12 @@ impl<D> SegmentCommitInfo<D> {
     self.next_write_doc_values_gen = self.next_write_doc_values_gen.wrapping_add(1);
   }
 
-  /// Gets the `nextWriteDocValuesGen`.
+  /// Gets the `next_write_doc_values_gen`.
   pub fn get_next_write_doc_values_gen(&self) -> i64 {
     self.next_write_doc_values_gen
   }
 
-  /// Sets the `nextWriteDocValuesGen`.
+  /// Sets the `next_write_doc_values_gen`.
   pub fn set_next_write_doc_values_gen(&mut self, v: i64) {
     self.next_write_doc_values_gen = v;
   }

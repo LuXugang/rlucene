@@ -83,7 +83,7 @@ impl<PT> Ord for Cell<PT> {
     CoreHelper::compare_f64(other.distance_sort_key, self.distance_sort_key)
   }
 }
-/// Holds one hit from [`NearestNeighbor::nearest`]
+/// Holds one hit from [`nearest`].
 #[derive(Default, Clone)]
 pub struct NearestHit {
   pub doc_id: i32,

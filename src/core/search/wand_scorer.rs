@@ -48,8 +48,8 @@ use smallvec::SmallVec;
 ///
 ///
 /// The implementation supports both:
-/// - `minCompetitiveScore` by enforcing `∑ max_score >= minCompetitiveScore`
-/// - `minShouldMatch` by enforcing `freq >= minShouldMatch`
+/// - `min_competitive_score` by enforcing `∑ max_score >= min_competitive_score`
+/// - `min_should_match` by enforcing `freq >= min_should_match`
 ///
 /// It keeps sub-scorers in three different places:
 /// - **tail**: a heap that contains scorers that are *behind* the desired doc ID,
@@ -70,8 +70,8 @@ use smallvec::SmallVec;
 /// 1. Setting the desired doc ID to the least entry in `head`.
 /// 2. Advancing `tail` until there is a match, by meeting the configured
 ///    constraints:
-///    - `freq >= minShouldMatch`
-///    - and/or `∑ max_score >= minCompetitiveScore`.
+///    - `freq >= min_should_match`
+///    - and/or `∑ max_score >= min_competitive_score`.
 ///
 /// `TOP_SCORES` is selected from the score mode before document iteration starts.
 pub struct WANDScorer<S, const TOP_SCORES: bool> {
@@ -313,7 +313,7 @@ pub struct DocIdSetIteratorImpl<S, const TOP_SCORES: bool> {
   /// score of the leads
   pub(crate) lead_score: f64,
   /// priority queue of scorers which are behind the current doc.
-  /// Ordered by maxScore.
+  /// Ordered by maximum score.
   pub(crate) tail: Vec<usize>,
   /// sum of max scores of scorers in tail
   pub(crate) tail_max_score: i64,
@@ -323,7 +323,7 @@ pub struct DocIdSetIteratorImpl<S, const TOP_SCORES: bool> {
   pub(crate) min_should_match: usize,
   /// cost from Lucene
   pub(crate) cost: i64,
-  /// scalingFactor in Lucene
+  /// The scaling factor used to encode scores.
   scaling_factor: i32,
 }
 impl<S, const TOP_SCORES: bool> DocIdSetIteratorImpl<S, TOP_SCORES>
@@ -403,10 +403,10 @@ where
     };
 
     for idx in 0..num_scorers {
-      // Ideally we would pass true when scoreMode == TOP_SCORES and false otherwise, but this would
+      // Ideally we would pass `true` for `ScoreMode::TopScores` and `false` otherwise, but this would
       // break the optimization as there could then be 3 different impls of DocIdSetIterator
       // (ImpactsEnum, PostingsEnum and <Else>). So we pass true to favor disjunctions sorted by
-      // descending score as opposed to non-scoring disjunctions whose minShouldMatch is greater
+      // descending score, as opposed to non-scoring disjunctions whose `min_should_match` is greater
       // than 1.
       this.add_unpositioned_lead(idx);
     }
@@ -500,7 +500,7 @@ where
     // least score contributors, and taking them into account might not move the boundary fast
     // enough, so we'll waste CPU re-computing the next boundary all the time.
     // Likewise, we ignore clauses whose cost is greater than the lead cost to avoid recomputing
-    // per-window max scores over and over again. In the event when this makes us compute upTo as
+    // per-window max scores over and over again. In the event when this makes us compute `upto` as
     // NO_MORE_DOCS, this scorer will effectively implement WAND rather than block-max WAND.
     {
       let iter = self.head.iter();
@@ -522,7 +522,7 @@ where
       let top_idx = self.tail[0];
 
       new_upto = self.all_scorers[top_idx].scorer.advance_shallow(target)?;
-      // upTo must be on or after the least `head` doc
+      // `upto` must be on or after the least `head` doc
       if let Some(ht) = self.head.top() {
         new_upto = new_upto.max(self.all_scorers[ht].doc);
       }
@@ -531,7 +531,7 @@ where
     self.upto = new_upto;
 
     {
-      // Now update the max scores of clauses that are before upTo.
+      // Now update the max scores of clauses that are before `upto`.
       let iter = self.head.iter();
       for idx in iter {
         let w = &mut self.all_scorers[idx];
@@ -569,7 +569,7 @@ where
     Ok(())
   }
 
-  /// Update upTo and maximum scores of sub scorers so that upTo is greater than or equal to the next candidate after target,
+  /// Updates `upto` and the maximum scores of sub-scorers so that `upto` is at least the next candidate after `target`,
   /// i.e. the top of `head`.
   fn move_to_next_block(&mut self, mut target: i32) -> Result<()> {
     debug_assert!(self.lead.is_none());
@@ -999,8 +999,8 @@ const MAX_SCALED_SCORE: i64 = (1_i64 << 24) - 1;
 /// `f * 2^scaling_factor` falls within the interval `[2^23, 2^24)`.
 ///
 /// Special cases:
-/// - `scalingFactor(0) = scalingFactor(MIN_VALUE) + 1`
-/// - `scalingFactor(+∞) = scalingFactor(MAX_VALUE) - 1`
+/// - `scaling_factor(0.0) = scaling_factor(BitUtil::F32_MIN_VALUE) + 1`
+/// - `scaling_factor(f32::INFINITY) = scaling_factor(f32::MAX) - 1`
 ///
 /// This ensures that values are scaled so that their significant bits fit within
 /// the 24-bit mantissa of a single-precision floating-point number.

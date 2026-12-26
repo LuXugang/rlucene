@@ -48,8 +48,7 @@ pub trait Sorter {
     ))
   }
 
-  /// Save the value at slot i so that it can later be used as a pivot, see
-  /// `comparePivot(i32)`.
+  /// Saves the value at slot `i` for use by [`Self::compare_pivot`].
   fn set_pivot(&mut self, _i: usize) -> Result<()> {
     Err(LuceneError::illegal_state(
       "set_pivot() must be implemented if it needs to be used",

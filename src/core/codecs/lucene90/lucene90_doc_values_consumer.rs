@@ -350,7 +350,7 @@ impl<O: IndexOutput> Lucene90DocValuesConsumer<O> {
 
         if gcd != 1 {
           if !(i64::MIN / 2..=i64::MAX / 2).contains(&v) {
-            // in that case v - minValue might overflow and make the
+            // in that case v - min_value might overflow and make the
             // GCD computation return
             // wrong results. Since these extreme values are
             // unlikely, we just discard GCD
@@ -809,7 +809,7 @@ impl<O: IndexOutput> Lucene90DocValuesConsumer<O> {
         } else {
           prefix_length = StringHelper::bytes_difference(previous.get_bytes_mut_ref(), &term)?;
           let suffix_length = length - prefix_length;
-          // Will write (suffixLength + 1 byte + 2 vint) bytes. Grow
+          // Will write (suffix_length + 1 byte + 2 vint) bytes. Grow
           // the buffer in need.
           Self::maybe_grow_buffer(buffered_output, suffix_length + 11)?;
           buffered_output

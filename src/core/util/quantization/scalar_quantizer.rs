@@ -30,7 +30,7 @@ use parking_lot::Mutex;
 use std::fmt::{Display, Formatter};
 use std::sync::LazyLock;
 
-/// Will scalar quantize float vectors into `int8` byte values. This is a lossy transformation.
+/// Quantizes `f32` vectors into byte values in `0..=127` with loss of precision.
 /// Scalar quantization works by first calculating the quantiles of the float vector values. The
 /// quantiles are calculated using the configured confidence interval. The `[min_quantile,
 /// max_quantile]` are then used to scale the values into the range `[0, 127]` and bucketed into the
@@ -193,8 +193,7 @@ impl ScalarQuantizer {
   fn quantize_float(&self, v: f32, dest: Option<&mut [u8]>, dest_index: usize) -> f32 {
     debug_assert!(dest.as_ref().is_none_or(|dest| dest_index < dest.len()));
     // Make sure the value is within the quantile range, cutting off the tails
-    // see first parenthesis in equation: byte = (float - minQuantile) * 127/(maxQuantile -
-    // minQuantile)
+    // Subtract the minimum quantile for the first factor in the quantization equation.
     let dx = v - self.min_quantile;
     // Bounds are finite, and integer quantization discards the sign of a zero.
     // Preserve input NaN for Java rounding and correction behavior.
@@ -204,7 +203,7 @@ impl ScalarQuantizer {
       self.min_quantile.max(self.max_quantile.min(v))
     } - self.min_quantile;
     // Scale the value to the range [0, 127], this is our quantized value
-    // scale = 127/(maxQuantile - minQuantile)
+    // Scale by `127 / (max_quantile - min_quantile)`.
     let dxs = self.scale * dxc;
     // Clipping makes dxs nonnegative (or NaN); round agrees with Java Math.round
     // here. Keep its integer result before byte narrowing and dequantization.
@@ -216,10 +215,10 @@ impl ScalarQuantizer {
       dest[dest_index] = rounded as u8;
     }
     // Calculate the corrective offset that needs to be applied to the score
-    // in addition to the `byte * minQuantile * alpha` term in the equation
+    // in addition to the `byte * min_quantile * alpha` term in the equation
     // we add the `(dx - dxq) * dxq` term to account for the fact that the quantized value
     // will be rounded to the nearest whole number and lose some accuracy
-    // Additionally, we account for the global correction of `minQuantile^2` in the equation
+    // Also account for `min_quantile^2`, the global correction in the equation.
     self.min_quantile * (v - self.min_quantile / 2.0) + (dx - dxq) * dxq
   }
 
@@ -436,7 +435,7 @@ impl ScalarQuantizer {
     let mut idx = 0usize;
     for i in vectors_to_take {
       while index <= i {
-        // We cannot use `advance(docId)` as MergedVectorValues does not support it
+        // The merged vector iterator only supports `next_doc`.
         iterator.next_doc()?;
         index += 1;
       }
@@ -524,7 +523,7 @@ impl ScalarQuantizer {
       let mut idx = 0usize;
       for i in vectors_to_take {
         while index <= i {
-          // We cannot use `advance(docId)` as MergedVectorValues does not support it
+          // The merged vector iterator only supports `next_doc`.
           iterator.next_doc()?;
           index += 1;
         }

@@ -23,8 +23,8 @@ use std::sync::Arc;
 /// Collector manager based on [`TotalHitCountCollector`] that allows users to parallelize
 /// counting the number of hits, expected to be used mostly wrapped in [`MultiCollectorManager`](crate::core::search::multi_collector_manager::MultiCollectorManager).
 ///
-/// For cases when this is the only collector manager used, [`IndexSearcher::count(query)`](crate::core::search::index_searcher::IndexSearcher::count)
-/// should be called instead of `IndexSearcher::search(query, CollectorManager)` as the former is
+/// For cases when this is the only collector manager used, [`IndexSearcher::count`](crate::core::search::index_searcher::IndexSearcher::count)
+/// should be called instead of `IndexSearcher::search_with_collector_manager` as the former is
 /// faster whenever the count can be returned directly from the index statistics.
 pub struct TotalHitCountCollectorManager {
   /// Internal state shared across the different collectors that this collector manager creates.

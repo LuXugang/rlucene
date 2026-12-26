@@ -46,7 +46,7 @@ impl GrowableByteArrayDataOutput {
     &mut self.bytes
   }
 
-  /// Set the position of the byte array, increasing the capacity if needed.
+  /// Sets the position in the byte buffer, growing it if needed.
   #[inline]
   pub fn set_position(&mut self, new_len: usize) -> Result<()> {
     if new_len > self.next_write {

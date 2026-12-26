@@ -277,7 +277,7 @@ where
     //
     // // conjunction-disjunction mix:
     // // we create the required and optional pieces, and then
-    // // combine the two: if minNrShouldMatch > 0, then it's a conjunction: because the
+    // Combine the two: if `min_should_match > 0`, use a conjunction because the
     // // optional side must match. otherwise it's required + optional
     let [should_v, must_v, filter_v, must_not_v] = self.subs.get_disjoint_mut([
       &Occur::Should,
@@ -400,7 +400,7 @@ where
         -1
       } else {
         // when a minimum number of clauses should match, BooleanScorer is
-        // going to score all windows that have at least minNrShouldMatch
+        // going to score all windows that have at least `min_should_match`
         // matches in the window. But there is no way to know if there is
         // an intersection (all clauses might match a different doc ID and
         // there will be no matches in the end) so we should only use
@@ -864,7 +864,7 @@ where
     )))
   }
   /// Create a new scorer for the given required clauses.
-  /// Note that requiredScoring is a subset of required containing required clauses that should participate in scoring.
+  /// `required_scoring` contains the required clauses that participate in scoring.
   fn req(
     required_no_scoring: &mut [QueryWeightSs<IRC, SIM>],
     required_scoring: &mut [QueryWeightSs<IRC, SIM>],
@@ -1008,8 +1008,8 @@ where
     }
     // Technically speaking, WANDScorer should be able to handle the following 3 conditions now
     // 1. Any ScoreMode (with scoring or not)
-    // 2. Any minCompetitiveScore ( >= 0 )
-    // 3. Any minShouldMatch ( >= 0 )
+    // 2. Any minimum competitive score (>= 0).
+    // 3. Any minimum number of optional matches (>= 0).
     //
     // However, as WANDScorer uses more complex algorithm and data structure, we would like to
     // still use DisjunctionSumScorer to handle exhaustive pure disjunctions, which may be faster

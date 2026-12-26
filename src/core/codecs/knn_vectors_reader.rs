@@ -79,7 +79,7 @@ pub trait KnnVectorsReader: HnswGraphProvider + CloseableRef {
   /// The returned [`TopDocs`](crate::core::search::top_docs::TopDocs) will contain a [`ScoreDoc`](crate::core::search::score_doc::ScoreDoc) for each nearest neighbor, in
   /// order of their similarity to the query vector (decreasing scores). The [`TotalHits`](crate::core::search::total_hits::TotalHits)
   /// contains the number of documents visited during the search. If the search stopped early because
-  /// it hit `visitedLimit`, it is indicated through the relation
+  /// it hit `visited_limit`, it is indicated through the relation
   /// `TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO`.
   ///
   /// The behavior is undefined if the given field doesn't have KNN vectors enabled on its [`FieldInfo`](crate::core::index::field_info::FieldInfo).
@@ -115,7 +115,7 @@ pub trait KnnVectorsReader: HnswGraphProvider + CloseableRef {
   /// The returned [`TopDocs`](crate::core::search::top_docs::TopDocs) will contain a [`ScoreDoc`](crate::core::search::score_doc::ScoreDoc) for each nearest neighbor, in
   /// order of their similarity to the query vector (decreasing scores). The [`TotalHits`](crate::core::search::total_hits::TotalHits)
   /// contains the number of documents visited during the search. If the search stopped early because
-  /// it hit `visitedLimit`, it is indicated through the relation
+  /// it hit `visited_limit`, it is indicated through the relation
   /// `TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO`.
   ///
   /// The behavior is undefined if the given field doesn't have KNN vectors enabled on its [`FieldInfo`](crate::core::index::field_info::FieldInfo).

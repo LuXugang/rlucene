@@ -101,8 +101,8 @@ where
   pub(crate) pending_deletes: PendingDeletesEnum,
   // Indicates whether this segment is currently being merged. While a segment
   // is merging, all field updates are also registered in the
-  // mergingDVUpdates map. Also, calls to writeFieldUpdates merge the
-  // updates with mergingDVUpdates.
+  // merging_dv_updates map. Also, calls to write_field_updates merge the
+  // updates with merging_dv_updates.
   // That way, when the segment is done merging, IndexWriter can apply the
   // updates on the merged segment too.
   is_merging: bool,
@@ -286,7 +286,7 @@ where
     self.dec_ref();
     Ok(())
   }
-  /// Returns a ref to a clone. NOTE: you should decRef() the reader when you're done (ie do not call close()).
+  /// Returns a reference to a read-only clone. Release the reader with `dec_ref`.
   pub(crate) fn get_read_only_clone(
     &self,
     context: &IOContext,
@@ -303,7 +303,7 @@ where
       debug_assert!(inner.reader.is_some());
     }
 
-    // force new liveDocs
+    // Force a new live-docs view.
     if let Some(live_docs) = inner.pending_deletes.get_live_docs() {
       let hard_live_docs = inner.pending_deletes.get_hard_live_docs();
       let sr = SegmentReader::new_from_reader(
@@ -320,7 +320,7 @@ where
       return Ok(Some(Arc::new(sr)));
     }
     {
-      // liveDocs == None and reader != None. That can only be if there are no deletes
+      // No live-docs mask with an initialized reader means there are no deletes.
       let r = inner
         .reader
         .as_ref()
@@ -612,7 +612,7 @@ where
       };
 
       let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| -> Result<()> {
-        // clone FieldInfos so that we can update their dvGen separately from
+        // clone FieldInfos so that we can update their dv_gen separately from
         // the reader's infos and write them to a new fieldInfos_gen file.
         let mut max_field_number: i32 = -1;
         let reader_field_infos = reader.get_field_infos()?;
@@ -778,7 +778,7 @@ where
     // We must carry over any still-pending DV updates because they were not
     // successfully written, e.g. because there was a hole in the delGens,
     // or they arrived after we wrote all DVs for merge but before we set
-    // isMerging here:
+    // is_merging here:
     let mut inner = self.inner.lock();
     let Inner {
       pending_dv_updates,
@@ -834,7 +834,7 @@ where
     inner.is_merging = false;
   }
   pub fn get_merging_dv_updates(&self) -> HashMap<Arc<str>, DocValuesUpdateList> {
-    // We must atomically (in single sync'd block) clear isMerging when we return the DV updates
+    // We must atomically (in single sync'd block) clear is_merging when we return the DV updates
     // otherwise we can lose updates:
     let mut inner = self.inner.lock();
     inner.is_merging = false;
@@ -1021,11 +1021,11 @@ enum CurrentSource {
 /// Merges current on-disk doc values with incoming updates, giving the updates precedence.
 /// in other words the values of the update always wins over the on-disk version.
 struct MergedDocValues<DI> {
-  // merged docID
+  // merged doc ID
   doc_id_out: i32,
-  // docID from our original doc values
+  // doc ID from our original doc values
   doc_id_on_disk: i32,
-  // docID from our updates
+  // doc ID from our updates
   update_doc_id: i32,
 
   on_disk_doc_values: Option<DI>,

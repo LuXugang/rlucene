@@ -43,7 +43,7 @@ use std::sync::atomic::AtomicBool;
 /// 2) doing merges,
 /// 3) handing out a real-time reader.
 ///    This pool reuses instances of the SegmentReaders in all these places
-///    if it is in "near real-time mode" (getReader() has been called on this instance).
+///    once the index writer has opened a near-real-time reader.
 pub(crate) struct ReaderPool<D, F>
 where
   D: Directory,
@@ -265,7 +265,7 @@ where
           //     info_id
           // );
           // Must checkpoint because we just created new _X_N.del and field updates files;
-          // don't call IW.checkpoint because that also increments SIS.version,
+          // don't call `IndexWriter::checkpoint` because it increments the `SegmentInfos` version,
           // which we do not want to do here.
           changed = true;
         }
@@ -396,7 +396,7 @@ where
         })
         .collect()
     };
-    // Sort this outside of the lock by largest ramBytesUsed:
+    // Sort this outside of the lock by largest ram_bytes_used:
     holders.sort_unstable_by_key(|holder| std::cmp::Reverse(holder.ram_bytes_used));
 
     holders.into_iter().map(|h| h.updates)
@@ -447,11 +447,9 @@ where
 
           // Must checkpoint because we just
           // created new _X_N.del and field updates files;
-          // don't call IW.checkpoint because that also
-          // increments SIS.version, which we do not want to
-          // do here: it was done previously (after we
-          // invoked BDS.applyDeletes), whereas here all we
-          // did was move the state to disk:
+          // Avoid `IndexWriter::checkpoint`: the `SegmentInfos` version was
+          // already incremented after applying buffered deletes. This step
+          // only moves that state to disk.
           at_least_one_change = true;
         }
       }

@@ -144,7 +144,7 @@ where
 
           let mut num_terms = terms.size()?;
           if num_terms == -1 {
-            // count manually. It is stupid, but needed, as Terms.size() is not a mandatory statistics
+            // count manually because `Terms::size` is optional.
             // function
             num_terms = 0;
             terms_enum = terms.iterator()?;

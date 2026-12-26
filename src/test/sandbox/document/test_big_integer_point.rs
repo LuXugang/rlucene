@@ -30,7 +30,7 @@ use std::hash::{Hash, Hasher};
 #[allow(dead_code)] // for quick search
 struct TestBigIntegerPoint;
 
-/** Add a single 1D point and search for it */
+/// Indexes one one-dimensional point and searches for it.
 #[test]
 fn test_basics() -> Result<()> {
   let mut random = random();
@@ -86,7 +86,7 @@ fn test_basics() -> Result<()> {
   Ok(())
 }
 
-/** Add a negative 1D point and search for it */
+/// Indexes one negative one-dimensional point and searches for it.
 #[test]
 fn test_negative() -> Result<()> {
   let mut random = random();
@@ -124,7 +124,7 @@ fn test_negative() -> Result<()> {
   Ok(())
 }
 
-/** Test if we add a too-large value */
+/// Verifies that an oversized value is rejected.
 #[test]
 fn test_too_large() -> Result<()> {
   let too_large = BigInt::from(1) << 128;

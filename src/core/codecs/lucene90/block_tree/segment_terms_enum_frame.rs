@@ -77,11 +77,9 @@ pub struct SegmentTermsEnumFrame<S = TermStateEnum> {
   pub(crate) next_floor_label: i32,
   pub(crate) num_follow_floor_blocks: i32,
 
-  // Next term to decode metaData; we decode metaData
-  // lazily so that scanning to find the matching term is
-  // fast and only if you find a match and app wants the
-  // stats or docs/positions enums, will we decode the
-  // metaData
+  // Next term whose metadata has not been decoded. Defer decoding while
+  // scanning and read the metadata only if the caller requests statistics
+  // or postings for a matching term.
   pub(crate) meta_data_upto: i32,
 
   pub(crate) state: S,
@@ -227,7 +225,7 @@ where
 
     // Clone the IndexInput lazily, so that consumers
     // that just pull a TermsEnum to
-    // seekExact(TermState) don't pay this cost:
+    // `seek_exact_with_state` don't pay this cost:
     ste.init_index_input()?;
 
     ste
@@ -256,7 +254,7 @@ where
   {
     // Clone the IndexInput lazily, so that consumers
     // that just pull a TermsEnum to
-    // seekExact(TermState) don't pay this cost:
+    // `seek_exact_with_state` don't pay this cost:
     ste.init_index_input()?;
     let frame = &mut ste.stack[frame_index];
 
@@ -694,7 +692,7 @@ where
   }
   // Scans to sub-block that has this target fp; only
   // called by next(); NOTE: does not set
-  // startBytePos/suffix as a side effect
+  // start_byte_pos/suffix as a side effect
   pub fn scan_to_sub_block<I, P>(
     frame_idx: usize,
     sub_fp: usize,
@@ -734,7 +732,7 @@ where
     }
   }
   /// Scan to a specific target term within the block. May update
-  /// suffix/startBytePos.
+  /// suffix/`start_byte_pos`.
   pub(crate) fn scan_to_term<I, P, BS>(
     frame_idx: usize,
     target: &BytesRef<BS>,

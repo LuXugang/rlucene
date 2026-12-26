@@ -23,8 +23,10 @@ use crate::core::util::error::lucene_error::{LuceneError, Result};
 pub trait Tokenizer: TokenStream {
   fn get_tokenizer_base_mut(&mut self) -> &mut TokenizerBase<Self::Attrs>;
   fn get_tokenizer_base(&self) -> &TokenizerBase<Self::Attrs>;
-  /// Return the corrected offset.
-  /// If input is a CharFilter this method calls CharFilter.correctOffset else returns currentOff.
+  /// Corrects `current_off` through the input character filters, if any.
+  ///
+  /// Delegates to [`ReaderEnum::correct_offset`], which returns `current_off`
+  /// unchanged for an unfiltered reader.
   fn correct_offset(&self, current_off: i32) -> i32 {
     let base = self.get_tokenizer_base();
     base.input.correct_offset(current_off)
@@ -34,7 +36,7 @@ pub trait Tokenizer: TokenStream {
 pub struct TokenizerBase<A: TokenStreamAttributes = Attributes> {
   /// The text source for this Tokenizer.
   pub(crate) input: ReaderEnum,
-  /// Pending reader: not actually assigned to input until reset()
+  /// Reader that becomes the active input on [`TokenStream::reset`].
   pub(crate) input_pending: ReaderEnum,
   pub(crate) token_stream_base: TokenStreamBase<A>,
 }

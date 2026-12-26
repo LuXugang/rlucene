@@ -57,7 +57,7 @@ use std::sync::Arc;
 /// [`MergePolicy`](crate::core::index::merge_policy::MergePolicy).
 /// The default merge scheduler is [`ConcurrentMergeScheduler`].
 ///
-/// @lucene.experimental
+/// This API is experimental.
 pub trait MergeScheduler: CloseableRef {
   /// Run the merges provided by [`MergeSource::get_next_merge`].
   ///

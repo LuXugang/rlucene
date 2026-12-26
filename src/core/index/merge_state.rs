@@ -46,7 +46,7 @@ type MergeNormsProducer<CR> =
 
 /// Holds common state used during segment merging.
 ///
-/// @lucene.experimental
+/// This API is experimental.
 pub struct MergeState<'a, D, CR, DocMaps = Rc<Vec<MergeStateDocMap<CR>>>>
 where
   CR: CodecReader,

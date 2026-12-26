@@ -125,7 +125,7 @@ fn test_segment_count_on_flush_basic() -> Result<()> {
   Ok(())
 }
 
-/** Maximum number of simultaneous threads to use for each iteration. */
+/// Maximum number of simultaneous threads to use for each iteration.
 const MAX_THREADS_AT_ONCE: usize = 10;
 
 struct CheckSegmentCount {

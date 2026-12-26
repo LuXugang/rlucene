@@ -19,7 +19,7 @@ use crate::core::util::error::lucene_error::Result;
 #[allow(dead_code)] // for quick search
 struct TestAssertions;
 
-/// Validates assertion enablement for token-stream subclass checks.
+/// Corresponds to Java Lucene's assertion check for `TokenStream` subclasses.
 #[test]
 #[ignore = ""]
 fn test_token_streams() -> Result<()> {

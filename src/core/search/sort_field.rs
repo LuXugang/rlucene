@@ -71,7 +71,7 @@ pub struct SortField {
   pub(crate) comparator_source: Option<FieldComparatorSourceEnum>,
   /// defaults to natural order
   pub(crate) reverse: bool,
-  /// Used for 'sortMissingFirst/Last'
+  /// Determines how missing values are ordered and supplies numeric defaults.
   pub(crate) missing_value: Option<MissingValueEnum>,
   /// Indicates if sort should be optimized with indexed data. Set to true by
   /// default.
@@ -251,7 +251,7 @@ impl SortField {
   /// term index and doc values for the field.
   ///
   /// # Parameters
-  /// - `optimizeSortWithIndexedData`: providing `false` disables the optimization, in cases where
+  /// - `optimize_sort_with_indexed_data`: providing `false` disables the optimization, in cases where
   ///   these requirements can't be met.
   ///
   /// # Deprecated
@@ -800,9 +800,9 @@ impl Display for SortFieldType {
 
 #[derive(Clone)]
 pub enum MissingValueEnum {
-  /// Pass this to `setMissingValue` to have missing string values sort first.
+  /// Pass this to `set_missing_value` to have missing string values sort first.
   StringFirst,
-  /// Pass this to `setMissingValue` to have missing string values sort last.
+  /// Pass this to `set_missing_value` to have missing string values sort last.
   StringLast,
   Int(i32),
   Long(i64),

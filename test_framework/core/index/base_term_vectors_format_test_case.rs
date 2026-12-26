@@ -2027,7 +2027,7 @@ fn field_type(options: Options) -> Result<FieldType> {
   ft.freeze();
   Ok(ft)
 }
-/// Randomly generated document: call toDocument to index it
+/// Randomly generated document: call `to_document` to index it
 pub struct RandomDocument {
   field_names: Vec<String>,
   field_types: Vec<FieldType>,

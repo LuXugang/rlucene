@@ -182,7 +182,7 @@ impl PagedBytes {
       (self.num_blocks as i64 * self.block_size as i64) + self.upto as i64
     }
   }
-  /// Copy bytes in, writing the length as a 1 or 2 byte vInt prefix.
+  /// Copies the bytes, prefixing them with a one- or two-byte VInt length.
   pub fn copy_using_length_prefix(&mut self, bytes: &BytesRef<Vec<u8>>) -> Result<i64> {
     if bytes.length >= 32768 {
       return Err(LuceneError::illegal_argument(format!(
@@ -311,8 +311,8 @@ pub struct Reader {
 }
 
 impl Reader {
-  /// 1<<blockBits must be bigger than biggest single BytesRef slice that will
-  /// be pulled
+  /// The block size (`1 << block_bits`) must exceed the longest byte slice to
+  /// be read as a single `BytesRef`.
   pub fn new(paged_bytes: &PagedBytes) -> Result<Self> {
     Ok(Reader {
       blocks: paged_bytes

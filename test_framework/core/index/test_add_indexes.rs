@@ -252,7 +252,7 @@ where
   {
     match self.merge_specification {
       AddIndexesMergeSpecification::Concurrent => {
-        // Create a OneMerge for each reader to let them get concurrently processed by addIndexes().
+        // Create a `OneMerge` for each reader so they can be added concurrently.
         let mut merge_spec = MergeSpecification::new();
         for reader in readers {
           merge_spec.add(OneMerge::from_codec_readers(vec![reader])?);

@@ -85,7 +85,7 @@ where
 /// However, when [`DirectoryReader`] reopening is used, the searchers usually share almost all
 /// segments and the additional resource usage is contained.
 ///
-/// @lucene.experimental
+/// This API is experimental.
 pub struct SearcherLifetimeManager<
   DR,
   SIM = crate::core::search::similarities_impl::bm25_similarity::BM25Similarity,
@@ -165,7 +165,7 @@ where
         }
       };
       if let Some((tracker, _existing)) = losing_tracker {
-        // Another thread beat us: undo the incRef performed by SearcherTracker::new.
+        // Another thread won the race. Undo the reference increment from `SearcherTracker::new`.
         // Keep the existing tracker alive through this close, outside the map lock.
         tracker.close()?;
       }
@@ -175,8 +175,8 @@ where
 
   /// Retrieves a previously recorded searcher if it has not yet been closed.
   ///
-  /// If this returns a searcher, it must later be passed to [`release`](Self::release), preferably
-  /// from a finally-equivalent path.
+  /// For each returned searcher, call [`Self::release`] exactly once when finished,
+  /// including when returning an error.
   pub fn acquire(&self, version: i64) -> Result<Option<Arc<ManagedSearcher<DR, SIM>>>> {
     self.ensure_open()?;
     let searcher = self
@@ -234,7 +234,7 @@ where
   pub fn close(&self) -> Result<()> {
     let _operation_lock = self.operation_lock.lock();
     self.closed.store(true, Ordering::SeqCst);
-    // Remove up front in case closing fails, so a second close does not over-decRef.
+    // Remove the entry before closing, so a second close cannot decrement the reference count again.
     let to_close = std::mem::take(&mut *self.searchers.write());
 
     IOUtils::close_with(to_close.values(), |tracker| tracker.close())?;

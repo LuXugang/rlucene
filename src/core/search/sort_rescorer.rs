@@ -63,7 +63,7 @@ impl Rescorer for SortRescorer {
     TD: TopDocsLike,
     IndexSearcher<IRC, SIM>: Sync,
   {
-    // Copy the ScoreDoc references and sort by ascending docID.
+    // Copy references to the hits and sort by ascending document ID.
     let mut hits: Vec<_> = first_pass_top_docs.score_docs().iter().collect();
     hits.sort_by_key(|hit| hit.doc());
 
@@ -72,7 +72,7 @@ impl Rescorer for SortRescorer {
     let mut collector = TopFieldCollectorManager::new(self.sort.clone(), top_n, i32::MAX as usize)?
       .new_collector()?;
 
-    // Now merge sort docIDs from hits with the reader's leaves.
+    // Merge the sorted document IDs with the reader's leaves.
     let mut hit_upto = 0;
     let mut reader_upto = -1;
     let mut end_doc = 0;

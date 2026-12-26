@@ -42,7 +42,7 @@ impl Sort {
     Self::with_fields(vec![sort_field])
   }
   /// Represents sorting by computed relevance. Using this sort criteria returns the same results as
-  /// calling [`IndexSearcher::search(Query, i32)`](crate::core::search::index_searcher::IndexSearcher::search) without a sort criteria,
+  /// calling [`IndexSearcher::search`](crate::core::search::index_searcher::IndexSearcher::search) without explicit sort criteria,
   /// only with slightly more overhead.
   pub fn get_relevance() -> Result<Self> {
     Self::new()

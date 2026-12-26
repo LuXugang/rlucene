@@ -125,7 +125,7 @@ pub trait TopDocsCollector: Collector {
   {
     // In case pq was populated with sentinel values, there might be less
     // results than pq.size(). Therefore return all results until either
-    // pq.size() or totalHits.
+    // `pq.size()` or `total_hits`.
     let size = self.top_docs_size() as i32;
     self.top_docs_with_start_limit(start, size)
   }
@@ -184,7 +184,7 @@ pub trait TopDocsCollector: Collector {
 
     Ok(self.new_top_docs(Some(results), start))
   }
-  /// This is used in case topDocs() is called with illegal parameters, or there simply aren't (enough) results.
+  /// Used when a `top_docs` call has invalid parameters or too few results.
   fn empty_top_docs() -> TopDocs<<Self::TopDocsLike as TopDocsLike>::ScoreDocLike>
   where
     Self: Sized,
@@ -201,7 +201,7 @@ pub struct TopDocsCollectorBase<T, C> {
   /// HitQueue for example aggregates the top scoring documents,
   /// while other PQ implementations may hold documents sorted by other criteria.
   pub(crate) pq: PriorityQueue<T, C>,
-  /// Whether totalHits is exact or a lower bound.
+  /// Whether `total_hits` is exact or a lower bound.
   pub(crate) total_hits_relation: Relation,
 }
 impl<T, C> TopDocsCollectorBase<T, C> {

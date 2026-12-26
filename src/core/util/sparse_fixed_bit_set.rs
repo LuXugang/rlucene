@@ -139,7 +139,7 @@ impl SparseFixedBitSet {
   fn and(&mut self, i4096: usize, i64: usize, mask: u64) {
     let index = self.indices[i4096];
     if index & (1_u64 << (i64 % 64)) != 0 {
-      // offset of the long bits we are interested in in the array
+      // Offset of the 64-bit word in the packed array.
       let o = (index & ((1_u64 << (i64 % 64)) - 1)).count_ones() as usize;
       let bits = self.bits[i4096][o] & mask;
       if bits == 0 {
@@ -247,7 +247,7 @@ impl SparseFixedBitSet {
     let i64bit = 1_u64 << (i64 % 64);
     let mut o = (index & (i64bit - 1)).count_ones() as usize;
     if index & i64bit != 0 {
-      // There is at least one bit that is set in the current long, check
+      // At least one bit is set in the current word. Check
       // if one of them is after i
       debug_assert!(!bit_array.is_empty());
       let bits = bit_array[o] >> (start % 64);
@@ -389,7 +389,7 @@ impl SparseFixedBitSet {
     while doc != NO_MORE_DOCS as usize {
       let doc64 = doc >> 6;
       if doc64 == i64 {
-        // still in the same long, just set the bit
+        // Still in the same word, so set the bit.
         current_long |= 1_u64 << (doc % 64);
       } else {
         longs[num_longs] = current_long;
@@ -405,7 +405,7 @@ impl SparseFixedBitSet {
           index = 1_u64 << (doc64 % 64);
           num_longs = 0;
         }
-        // we are on a new long, reset state
+        // We are on a new word, so reset the state.
         i64 = doc64;
         current_long = 1_u64 << (doc % 64);
       }
@@ -462,9 +462,8 @@ impl Bits for SparseFixedBitSet {
     if index & i64bit == 0 {
       return Ok(false);
     }
-    // if it is set, then we count the number of bits that are set on the
-    // right of i64, and that gives us the index of the long that
-    // stores the bits we are interested in
+    // Count the preceding set bits in the index to locate the word that
+    // contains bit `i`.
     let offset = (index & (i64bit - 1)).count_ones() as usize;
     let bits = *self.bits[i4096]
       .get(offset)
@@ -500,10 +499,8 @@ impl BitSet for SparseFixedBitSet {
     let i64 = i >> 6;
     let i64bit = 1_u64 << (i64 % 64);
     if (index & i64bit) != 0 {
-      // in that case the sub 64-bits block we are interested in already
-      // exists, we just need to set a bit in an existing
-      // long: the number of ones on the right of i64 gives us
-      // the index of the long we need to update
+      // The word already exists. Count the preceding set bits in the index
+      // to find its offset in the packed array.
       let o = (index & (i64bit - 1)).count_ones() as usize;
       self.bits[i4096][o] |= 1_u64 << (i % 64);
     } else if index == 0 {
@@ -514,7 +511,7 @@ impl BitSet for SparseFixedBitSet {
     } else {
       // in that case we found a block of 4096 bits that has some values,
       // but the sub-block of 64 bits that we are interested
-      // in has no value yet, so we need to insert a new long
+      // in has no value yet, so insert a new word.
       self.insert_long(i4096, i64bit, i, index);
     }
     Ok(())
@@ -528,10 +525,8 @@ impl BitSet for SparseFixedBitSet {
     let i64 = i >> 6;
     let i64bit = 1_u64 << (i64 % 64);
     if index & i64bit != 0 {
-      // in that case the sub 64-bits block we are interested in already
-      // exists, we just need to set a bit in an existing
-      // long: the number of ones on the right of i64 gives us
-      // the index of the long we need to update
+      // The word already exists. Count the preceding set bits in the index
+      // to find its offset in the packed array.
       let location = (index & (i64bit - 1)).count_ones() as usize;
       let bit = 1_u64 << (i % 64);
       let word = &mut self.bits[i4096][location];
@@ -549,7 +544,7 @@ impl BitSet for SparseFixedBitSet {
     } else {
       // in that case we found a block of 4096 bits that has some values,
       // but the sub-block of 64 bits that we are interested
-      // in has no value yet, so we need to insert a new long
+      // in has no value yet, so insert a new word.
       self.insert_long(i4096, i64bit, i, index);
       Ok(false)
     }
@@ -620,7 +615,7 @@ impl BitSet for SparseFixedBitSet {
     let index_bits = index & ((1_u64 << (i64 % 64)) - 1);
     let o = index_bits.count_ones() as usize;
     if index & (1_u64 << (i64 % 64)) != 0 {
-      // There is at least one bit that is set in the same long, check if
+      // At least one bit is set in the same word. Check if
       // there is one bit that is set that is lower than i
       debug_assert!(!bit_array.is_empty());
       let bits = bit_array[o] & (1_u64 << (i % 64) << 1).wrapping_sub(1);
@@ -633,7 +628,7 @@ impl BitSet for SparseFixedBitSet {
       // previous block
       return self.last_doc(i4096.checked_sub(1));
     }
-    // go to the previous long
+    // Go to the previous word.
     i64 = 63 - index_bits.leading_zeros() as usize;
     debug_assert!(!bit_array.is_empty());
     let bits = bit_array[o - 1];

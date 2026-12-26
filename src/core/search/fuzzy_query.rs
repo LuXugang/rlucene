@@ -65,8 +65,8 @@ use std::sync::OnceLock;
 /// NOTE: terms of length 1 or 2 will sometimes not match because of how the scaled distance between
 /// two terms is computed. For a term to match, the edit distance between the terms must be less than
 /// the minimum length term (either the input term, or the candidate term). For example, [`FuzzyQuery`]
-/// on term `"abcd"` with `maxEdits=2` will not match an indexed term `"ab"`, and [`FuzzyQuery`] on
-/// term `"a"` with `maxEdits=2` will not match an indexed term `"abc"`.
+/// on term `"abcd"` with `max_edits = 2` will not match an indexed term `"ab"`, and [`FuzzyQuery`] on
+/// term `"a"` with `max_edits = 2` will not match an indexed term `"abc"`.
 #[derive(Clone)]
 pub struct FuzzyQuery {
   max_edits: i32,

@@ -159,7 +159,7 @@ fn test_multi_analyzer_with_subclass_of_query_parser() -> Result<()> {
       .to_string("")?
   );
 
-  // Ask the subclass to parse a phrase with modified default slop.
+  // Ask the custom parser to parse a phrase with the modified default slop.
   assert_eq!(
     "\"(multi multi2) foo\"~99 bar",
     qp.parse("\"multi foo\" bar")?.to_string("")?
@@ -386,7 +386,7 @@ impl<T: TokenStream<Attrs = Attributes>> Closeable for TestPosIncrementFilter<T>
 
 impl<T: TokenStream<Attrs = Attributes>> TokenFilter for TestPosIncrementFilter<T> {}
 
-/// A simple subclass of QueryParser.
+/// Wraps `QueryParser` to customize field query creation.
 struct DumbQueryParser {
   parser: QueryParser,
 }

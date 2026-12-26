@@ -119,7 +119,7 @@ impl<const N: usize> BKDRadixSelector<N> {
     // of the dimension are equal
     // between two points we tie break first using the data-only dimensions
     // and if those are still equal
-    // we tie-break on the docID. Here we account for all bytes used in the
+    // we break ties by document ID. Here we account for all bytes used in the
     // process.
     let bytes_sorted = config.bytes_per_dim
       + (config.num_dims - config.num_index_dims) * config.bytes_per_dim
@@ -148,19 +148,15 @@ impl<const N: usize> BKDRadixSelector<N> {
     std::mem::take(&mut self.offline_buffer)
   }
 
-  /// It uses the provided `points` from the given `from` to the given `to` to
-  /// populate the `partitionSlices` array holder (length > 1) with two path
-  /// slices so the path slice at position 0 contains `partition - from`
-  /// points where the value of the `dim` is lower or equal to the `to -
-  /// from` points on the slice at position 1.
+  /// Partitions `points` in `from..to` along `dim`.
   ///
-  /// The `dimCommonPrefix` provides a hint for the length of the common
-  /// prefix length for the `dim` where are partitioning the points.
+  /// The result contains the value at `partition_point` and describes the two
+  /// partitions. The left partition has `partition_point - from` points with
+  /// values no greater than the `to - partition_point` points on the right.
+  /// `dim_common_prefix` is the common-prefix length already known for `dim`.
   ///
-  /// It return the value of the `dim` at the partition point.
-  ///
-  /// If the provided `points` is wrapping an `OfflinePointWriter`, the writer
-  /// is destroyed in the process to save disk space.
+  /// If `points` wraps an `OfflinePointWriter`, its file is deleted during
+  /// partitioning to save disk space.
   #[allow(clippy::too_many_arguments)]
   pub fn select<D>(
     &mut self,
@@ -440,7 +436,7 @@ impl<const N: usize> BKDRadixSelector<N> {
     }));
     let close_result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| reader.close()));
     let common_prefix_position = IOUtils::use_or_suppress_caught_result(result, close_result)?;
-    // Build partition buckets up to commonPrefix
+    // Build partition buckets for the common prefix.
     for i in 0..common_prefix_position {
       self.partition_bucket[i] = self.scratch[i] as usize;
     }
@@ -479,7 +475,7 @@ impl<const N: usize> BKDRadixSelector<N> {
     let (left, right) = writers;
     let (heap_sizes, from, to, partition_point, iteration, base_common_prefix, dim, temp_dir) =
       args;
-    // Find common prefix from baseCommonPrefix and build histogram
+    // Extend `base_common_prefix` and build the histogram.
     let common_prefix =
       self.find_common_prefix_and_histogram(points, from, to, dim, base_common_prefix, temp_dir)?;
     // If all equals we just partition the points

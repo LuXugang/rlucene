@@ -19,11 +19,11 @@ use crate::core::util::automation::levenshtein_automata::{
   ParametricDescription, ParametricDescriptionBase,
 };
 
-/// Parametric description for generating a Levenshtein automaton of degree 2.
-/// The comment in [`Lev1ParametricDescription`] may be helpful for you to
-/// understand this type.
+/// Parametric description for a Levenshtein automaton of degree 2.
 ///
-/// See [`Lev1ParametricDescription`].
+/// See the [`Lev1ParametricDescription`] source for the transition table conventions.
+///
+/// [`Lev1ParametricDescription`]: super::lev1_parametric_description::Lev1ParametricDescription
 pub(crate) struct Lev2ParametricDescription;
 
 pub(crate) fn new(w: i32) -> ParametricDescription {
@@ -78,10 +78,10 @@ impl ParametricDescriptionBase for Lev2ParametricDescription {
     vector: i32,
     base: &ParametricDescription,
   ) -> i32 {
-    // None absState should never be passed in
+    // The `-1` sentinel for a missing state is invalid here.
     debug_assert_ne!(abs_state, -1);
 
-    // decode absState -> state, offset
+    // Decode `abs_state` into a state and offset.
     let mut state = abs_state / (base.w + 1);
     let mut offset = abs_state % (base.w + 1);
     debug_assert!(offset >= 0);
@@ -123,10 +123,10 @@ impl ParametricDescriptionBase for Lev2ParametricDescription {
     }
 
     if state == -1 {
-      // None state
+      // No transition from this state.
       -1
     } else {
-      // translate back to abs
+      // Encode the state and offset as an absolute state.
       state * (base.w + 1) + offset
     }
   }

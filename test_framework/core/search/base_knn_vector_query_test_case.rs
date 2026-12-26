@@ -731,8 +731,7 @@ pub trait BaseKnnVectorQueryTestCase {
     let num_iters = at_least_usize(random, 10);
     let directory = self.new_directory_for_test(random)?;
     // Always use the default kNN format to have predictable behavior around when it hits
-    // visitedLimit. This is fine since the test targets AbstractKnnVectorQuery logic, not the kNN
-    // format implementation.
+    // the visit limit. This test checks how the vector query responds to reaching that limit.
     let mut iwc = IndexWriterConfig::new()?;
     iwc.set_codec(TestUtil::get_default_codec());
     let writer = RandomIndexWriter::with_config(random, directory.clone().into(), iwc);
@@ -834,7 +833,7 @@ pub trait BaseKnnVectorQueryTestCase {
         assert!(lower <= tag && tag <= num_docs as i32);
       }
 
-      // Test a filter that exhausts visitedLimit in upper levels, and switches to exact search.
+      // Test a filter that reaches the visit limit in upper levels and switches to exact search.
       let filter4: Query = IntPoint::new_range_query("tag", lower, lower + 2)?.into();
       match searcher.search(
         self.get_throwing_knn_vector_query(

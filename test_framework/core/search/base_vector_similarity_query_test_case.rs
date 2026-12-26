@@ -437,7 +437,7 @@ pub trait BaseVectorSimilarityQueryTestCase {
   where
     R: Rng + ?Sized,
   {
-    // Delete a sub-range from 0 to numDocs
+    // Delete a subrange of `0..num_docs`.
     let (num_docs, dim, vector_field, id_field) = {
       let base = self.get_base();
       (base.num_docs, base.dim, &base.vector_field, &base.id_field)

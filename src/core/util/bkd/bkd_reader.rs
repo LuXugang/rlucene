@@ -585,7 +585,7 @@ where
   fn node_exists(&self) -> bool {
     self.node_id - self.leaf_node_offset < self.leaf_node_offset
   }
-  /// Only valid after pushLeft or pushRight, not pop!.
+  /// Only valid after `push_left` or `push_right`. A call to `pop` invalidates it.
   fn get_leaf_block_fp(&self) -> Result<usize> {
     debug_assert!(self.is_leaf_node(), "nodeID={} is not a leaf", self.node_id);
     Ok(self.levels[self.level].leaf_block_fp)
@@ -611,8 +611,7 @@ where
     let mut count = 0;
 
     for node in left_most_leaf_node..=right_most_leaf_node {
-      // offsetPosition provides which extra point will be added to this
-      // node
+      // The node's balanced position determines whether it gets an extra point.
       if Self::balance_tree_node_position(
         0,
         self.leaf_node_offset,
@@ -774,7 +773,7 @@ where
         current.split_values[..source.len()].copy_from_slice(source);
       }
 
-      // Read split dim, prefix, and firstDiffByteDelta encoded as an int
+      // Read the split dimension, prefix length, and first differing byte delta as a VInt.
       let code: usize = inner_nodes.read_vint()?.try_convert()?;
       let (split_dim, code) = if single_index_dim {
         (0, code)
@@ -1022,7 +1021,7 @@ where
     Ok(())
   }
 
-  // point is under commonPrefix
+  // All points share the entire packed value as their common prefix.
   pub fn visit_unique_raw_doc_values<V>(&mut self, count: usize, visitor: &mut V) -> Result<()>
   where
     V: IntersectVisitor,
@@ -1047,7 +1046,7 @@ where
     let bytes_per_dim = self.config.bytes_per_dim;
     let compressed_dim = compressed_dim as usize;
 
-    // the byte at `compressedByteOffset` is compressed using run-length
+    // The byte at `compressed_byte_offset` is compressed using run-length
     // compression, other suffix bytes are stored verbatim
     let compressed_byte_offset =
       compressed_dim * bytes_per_dim + self.common_prefix_lengths[compressed_dim];

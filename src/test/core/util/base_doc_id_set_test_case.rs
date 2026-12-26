@@ -145,7 +145,7 @@ pub trait BaseDocIdSetTestCaseSupperImpl {
     R: Rng + ?Sized,
     T: DocIdSet,
   {
-    // nextDoc
+    // `next_doc`.
     let it2 = ds2.iterator()?;
     assert_eq!(-1, it2.doc_id());
     let mut disi = ds2.iterator()?;
@@ -156,7 +156,7 @@ pub trait BaseDocIdSetTestCaseSupperImpl {
     }
     assert_eq!(disi.next_doc()?, NO_MORE_DOCS);
     assert_eq!(disi.doc_id(), NO_MORE_DOCS);
-    // nextDoc / advance
+    // `next_doc` and `advance`.
     let mut disi = ds2.iterator()?;
     let mut docs = ds1.iter();
     let mut doc = -1;

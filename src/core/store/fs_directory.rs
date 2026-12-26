@@ -202,7 +202,7 @@ where
       Err(_e) => {
         // On windows, a file delete can fail because there's still an
         // open file handle against it.  We record this
-        // in pendingDeletes and try again later.
+        // in pending_deletes and try again later.
 
         pending_deletes.reserve(1);
         if !pending_deletes.contains(name) {

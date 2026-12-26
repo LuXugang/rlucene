@@ -431,7 +431,7 @@ impl SortedDocValuesWriter {
     } else {
       // reserve additional space for each unique value:
       // 1. when indexing, when hash is 50% full, rehash() suddenly needs 2*size ints.
-      // 2. when flushing, we need 1 int per value (slot in the ordMap).
+      // 2. when flushing, we need 1 int per value (slot in the ord_map).
       self
         .iw_bytes_used
         .add_and_get((2 * BitUtil::INT_BYTES) as i64);

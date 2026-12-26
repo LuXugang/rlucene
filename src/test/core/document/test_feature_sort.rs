@@ -150,7 +150,7 @@ fn test_feature_missing() -> Result<()> {
 
   let td = searcher.search_with_sort(MatchAllDocsQuery::new(), 10, sort)?;
   assert_eq!(3, td.total_hits().value);
-  // null is treated as 0
+  // A missing feature value is treated as zero.
   let doc = stored_fields.document(td.score_docs()[0].doc())?;
   assert_eq!(Some("4.2"), doc.get("value")?.as_deref());
   let doc = stored_fields.document(td.score_docs()[1].doc())?;
@@ -203,7 +203,7 @@ fn test_feature_missing_field_in_segment() -> Result<()> {
 
   let td = searcher.search_with_sort(MatchAllDocsQuery::new(), 10, sort)?;
   assert_eq!(3, td.total_hits().value);
-  // null is treated as 0
+  // A missing feature value is treated as zero.
   let doc = stored_fields.document(td.score_docs()[0].doc())?;
   assert_eq!(Some("4.2"), doc.get("value")?.as_deref());
   let doc = stored_fields.document(td.score_docs()[1].doc())?;
@@ -257,7 +257,7 @@ fn test_feature_missing_feature_name_in_segment() -> Result<()> {
 
   let td = searcher.search_with_sort(MatchAllDocsQuery::new(), 10, sort)?;
   assert_eq!(3, td.total_hits().value);
-  // null is treated as 0
+  // A missing feature value is treated as zero.
   let doc = stored_fields.document(td.score_docs()[0].doc())?;
   assert_eq!(Some("4.2"), doc.get("value")?.as_deref());
   let doc = stored_fields.document(td.score_docs()[1].doc())?;
@@ -317,7 +317,7 @@ fn test_feature_multiple_missing() -> Result<()> {
 
   let td = searcher.search_with_sort(MatchAllDocsQuery::new(), 10, sort)?;
   assert_eq!(7, td.total_hits().value);
-  // null is treated as 0
+  // A missing feature value is treated as zero.
   let doc = stored_fields.document(td.score_docs()[0].doc())?;
   assert_eq!(Some("4.2"), doc.get("value")?.as_deref());
   let doc = stored_fields.document(td.score_docs()[1].doc())?;

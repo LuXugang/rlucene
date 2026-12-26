@@ -154,7 +154,7 @@ impl DocIdsWriter {
       let (groups, tail) = doc_ids[start..start + count].as_chunks::<8>();
       for &[doc1, doc2, doc3, doc4, doc5, doc6, doc7, doc8] in groups {
         // Rearrange the low three bytes of each DocID into the original
-        // three long values, with the same byte order on every platform.
+        // three 64-bit values, with the same byte order on every platform.
         let first: wide::u8x16 =
           wide::bytemuck::cast([doc1.to_le(), doc2.to_le(), doc3.to_le(), doc4.to_le()]);
         let second: wide::u8x16 =

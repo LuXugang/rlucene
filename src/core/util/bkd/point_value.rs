@@ -24,11 +24,11 @@ pub(crate) trait PointValue {
   /// Returns the packed values for the dimensions.
   fn packed_value(&self) -> BytesRef<&[u8]>;
 
-  /// Returns the docID.
+  /// Returns the document ID.
   fn doc_id(&self) -> i32;
 
   /// Returns the byte representation of the packed value together with the
-  /// docID.
+  /// document ID.
   fn packed_value_doc_id_bytes(&self) -> BytesRef<&[u8]>;
 }
 

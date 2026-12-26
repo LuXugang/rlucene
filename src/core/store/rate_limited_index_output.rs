@@ -27,7 +27,7 @@ use crate::core::util::error::lucene_error::Result;
 
 /// A [`RateLimiter`] rate limiting [`IndexOutput`].
 ///
-/// @lucene.internal
+/// This API is intended for internal use.
 pub struct RateLimitedIndexOutput<O, R> {
   out: O,
   rate_limiter: R,

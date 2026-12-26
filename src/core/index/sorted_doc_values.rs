@@ -46,7 +46,7 @@ pub trait SortedDocValues: DocValuesIterator {
   where
     Self: 'a;
 
-  /// Returns the ordinal for the current docID.
+  /// Returns the ordinal for the current doc ID.
   ///
   /// This method must only be called after `advance_exact(doc_id)` returns
   /// `true`.

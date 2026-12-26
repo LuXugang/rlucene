@@ -142,7 +142,7 @@ where
       ((reader.read_vlong_output(&mut input)? as u64) >> OUTPUT_FLAG_HAS_TERMS).try_convert()?;
     // ownership from ByteArrayDataInput
     let root_code = tmp_data.root_code;
-    // Get empty output and adjust rootCode
+    // Get empty output and adjust root_code
     let empty_output = reader
       .index
       .as_ref()

@@ -171,8 +171,7 @@ fn test_add_index_on_disk_full() -> Result<()> {
   let mut random = random();
   let mut field_types = HashMap::new();
 
-  // Build up a bunch of dirs that have indexes which we
-  // will then merge together by calling addIndexes(*):
+  // Build several directories with indexes to merge using `add_indexes_from_directory`.
   let mut dirs = Vec::with_capacity(num_dir as usize);
   let mut input_disk_usage = 0_i64;
   for i in 0..num_dir {

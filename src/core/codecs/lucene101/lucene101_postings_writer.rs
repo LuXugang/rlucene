@@ -105,11 +105,11 @@ pub struct Lucene101PostingsWriter<O> {
   /// Output for a single block. This is useful to be able to prepend skip
   /// data before each block, which can only be computed once the block
   /// is encoded. The content is then typically copied to
-  /// `level1Output`.
+  /// `level1_output`.
   level0_output: ByteBuffersDataOutput,
   /// Output for groups of 32 blocks. This is useful to prepend skip data for
   /// these 32 blocks, which can only be done once we have encoded these
-  /// 32 blocks. The content is then typically copied to `docCount`.
+  /// 32 blocks. The content is then typically copied to `doc_out`.
   level1_output: ByteBuffersDataOutput,
 }
 impl<O> Lucene101PostingsWriter<O>
@@ -345,7 +345,7 @@ where
           .pfor_util
           .encode(&mut self.doc_freq_buffers[1], &mut self.level0_output)?;
       }
-      // docID - lastBlockDocID is at least 128, so it can never fit a
+      // `doc_id - last_block_doc_id` is at least 128, so it can never fit a
       // single byte with a vint Even if we subtracted 128,
       // only extremely dense blocks would be eligible to a single byte
       // so let's go with 2 bytes right away
@@ -733,7 +733,7 @@ where
     };
 
     let last_pos_block_offset = if options.write_positions {
-      // totalTermFreq is just total number of positions(or payloads, or
+      // Total term frequency is the number of positions (or payloads, or
       // offsets) associated with current term.
       debug_assert!(state.base.total_term_freq != -1);
       let offset = if state.base.total_term_freq > Lucene101PostingsFormat::BLOCK_SIZE as i64 {

@@ -1117,7 +1117,7 @@ fn test_random() -> Result<()> {
       .ok_or_else(|| LuceneError::illegal_state("cached searcher should be initialized"))?;
     /*
      * Counts are the same. If the query has already been cached
-     * this'll use the O(1) Weight#count method.
+     * it uses the O(1) `Weight::count` method.
      */
     assert_eq!(
       uncached_searcher.count(q.clone())?,
@@ -1175,13 +1175,11 @@ fn test_refuse_to_cache_too_large_entries() -> Result<()> {
   w.close(&mut random)
 }
 
-/**
- * Tests CachingWrapperWeight.scorer() propagation of [`QueryCachingPolicy::on_use`] when
- * the first segment is skipped.
- *
- * #f:foo #f:bar causes all frequencies to increment #f:bar #f:foo does not increment the
- * frequency for f:foo
- */
+/// Tests propagation of [`QueryCachingPolicy::on_use`] through the caching weight when the
+/// first segment is skipped.
+///
+/// `#f:foo #f:bar` increments both frequencies. `#f:bar #f:foo` leaves the frequency of
+/// `f:foo` unchanged.
 #[test]
 fn test_on_use_with_random_first_segment_skipping() -> Result<()> {
   let mut random = random();
@@ -2197,7 +2195,7 @@ fn test_skip_caching_for_range_query() -> Result<()> {
   searcher.set_query_caching_policy(always_cache());
   w.close(&mut random)?;
 
-  // lead cost is 1, cost of subQuery1 is 1, cost of subQuery2 is 2
+  // The lead cost is 1. The subquery costs are 1 and 2, respectively.
   let mut bq = Builder::new();
   let sub_query1: Query = TermQuery::new(Term::from_text("name", "tom")).into();
   let sub_query2: Query = IndexOrDocValuesQuery::new(
@@ -2288,7 +2286,7 @@ fn test_skip_caching_for_term_query() -> Result<()> {
   searcher.set_query_caching_policy(Arc::new(QueryCachingPolicyEnum::custom(NonTermPolicy)));
   w.close(&mut random)?;
 
-  // lead cost is 2, cost of subQuery1 is 3, cost of subQuery2 is 2
+  // The lead cost is 2. The subquery costs are 3 and 2, respectively.
   let mut inner = Builder::new();
   let inner_sub_query1: Query = TermQuery::new(Term::from_text("hobby", "book")).into();
   let inner_sub_query2: Query = TermQuery::new(Term::from_text("hobby", "movie")).into();
@@ -2315,7 +2313,7 @@ fn test_skip_caching_for_term_query() -> Result<()> {
   searcher.search(query.clone(), 1)?;
   assert_eq!(cache_set, cached_query_set(&part_cache));
 
-  // only subQuery1 is cached
+  // Only `sub_query1` is cached.
   let all_cache = Arc::new(LRUQueryCache::with_skip_cache_factor(
     1000000,
     10000000,

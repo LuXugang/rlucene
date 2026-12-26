@@ -438,21 +438,21 @@ where
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum State {
-  /// consumer set a reader input either via ctor or via reset(Reader)
+  /// The consumer supplied the input with `set_reader()`.
   SetReader,
 
-  /// consumer has called reset()
+  /// The consumer called `reset()`.
   Reset,
 
-  /// consumer is consuming, has called incrementToken() == true
+  /// The consumer is reading tokens, and `increment_token()` returned `Ok(true)`.
   Increment,
 
-  /// consumer has called incrementToken() which returned false
+  /// The consumer reached the end of the input, and `increment_token()` returned `Ok(false)`.
   IncrementFalse,
 
-  /// consumer has called end() to perform end of stream operations
+  /// The consumer called `end()` to finish the token stream.
   End,
 
-  /// consumer has called close() to release any resources
+  /// The initial state and the state after `close()` releases the reader.
   Close,
 }

@@ -390,7 +390,7 @@ const ZZ_ERROR_MSG: [&str; 3] = [
   "Error: could not match input",
   "Error: pushback value was too large",
 ];
-/// ZZ_ATTRIBUTE[aState] contains the attributes of state aState
+/// State attributes indexed by the scanner's state number.
 static ZZ_ATTRIBUTE: LazyLock<[i32; 59]> = LazyLock::new(zz_unpack_attribute);
 const ZZ_ATTRIBUTE_PACKED_0: &str = "\u{1}\0\u{1}\u{9}\u{10}\u{1}\u{1}\0\u{1}\u{1}\u{2}\0\u{3}\u{1}\u{1}\0\
 \u{2}\u{1}\u{1}\0\u{3}\u{1}\u{1}\0\u{1}\u{1}\u{1}\0\u{2}\u{1}\u{1}\0\
@@ -694,7 +694,8 @@ impl StandardTokenizerImpl {
   }
   /// Returns the character at the given position from the matched text.
   ///
-  /// Equivalent to `yytext().chars().nth(position)`, but faster.
+  /// Reads the character directly from the scan buffer without allocating the string
+  /// returned by [`Self::yytext`].
   ///
   /// # Parameters
   ///
@@ -714,7 +715,7 @@ impl StandardTokenizerImpl {
 
   /// Reports an error that occurred while scanning.
   ///
-  /// In a well-formed scanner, with no misuse of `yypushback(i32)` and with a
+  /// In a well-formed scanner, with no misuse of [`Self::yypushback`] and with a
   /// match-all fallback rule, this method should only be called for cases that
   /// "can't possibly happen".
   ///

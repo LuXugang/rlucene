@@ -32,7 +32,7 @@ pub type RefreshListenerArc = Arc<dyn RefreshListener>;
 /// `G` is the concrete type that will be [`acquire`](Self::acquire)d and
 /// [`release`](Self::release)d.
 ///
-/// @lucene.experimental
+/// This API is experimental.
 pub struct ReferenceManager<G, B> {
   current: RwLock<Option<Arc<G>>>,
   reference_lock: ReentrantMutex<()>,
@@ -79,9 +79,8 @@ where
     self.release(old_reference)
   }
 
-  /// Obtains the current reference. Every call to `acquire` must be matched with one call to
-  /// [`release`](Self::release). It is best to release in a finally-equivalent path and stop using
-  /// the reference after it has been released.
+  /// Obtains the current reference. Call [`Self::release`] exactly once for each acquired
+  /// reference, including when returning an error. Stop using the reference after release.
   ///
   /// # Errors
   ///

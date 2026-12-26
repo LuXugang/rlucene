@@ -185,7 +185,7 @@ impl Component2D for Polygon2D {
         return Ok(Relation::CellOutsideQuery);
       }
     }
-    // check each corner: if < 4 && > 0 are present, its cheaper than crossesSlowly
+    // Check each corner first. Finding one to three inside avoids a slower edge check.
     let num_corners = self.number_of_corners(min_x, max_x, min_y, max_y);
     if num_corners == 4 {
       if self.tree.crosses_box(min_x, max_x, min_y, max_y, true) {

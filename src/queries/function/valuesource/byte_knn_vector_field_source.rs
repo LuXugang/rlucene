@@ -70,7 +70,7 @@ impl<V: ByteVectorValues> FunctionValues for VectorFieldFunction<ByteKnnVectorFi
   type RangeScorer = ValueSourceScorer<Self, FloatRange>;
 
   fn byte_vector_val(&mut self, doc: i32) -> Result<Option<ByteVectorValue<'_>>> {
-    // The empty iterator's vector accessor returns null without advancing.
+    // When the field has no vectors, return `Ok(None)` without advancing.
     if self.vectors.is_none() || !self.exists(doc)? {
       return Ok(None);
     }

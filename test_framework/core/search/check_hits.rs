@@ -72,8 +72,8 @@ impl CheckHits {
     f64_equals(expected as f64, actual as f64, delta)
   }
 
-  /// Tests that all documents up to `maxDoc` which are *not* in the expected result set, have an
-  /// explanation which indicates that the document does not match.
+  /// Checks that every document in `0..max_doc` outside the expected result set has an
+  /// explanation indicating that it does not match.
   pub fn check_no_match_explanations<IRC, SIM>(
     q: Query,
     default_field_name: &str,
@@ -116,7 +116,7 @@ impl CheckHits {
   /// * `query` - the query to test
   /// * `default_field_name` - used for displaying the query in assertion messages
   /// * `searcher` - the searcher to test the query against
-  /// * `results` - a list of documentIds that must match the query
+  /// * `results` - a list of document IDs that must match the query
   ///   See also: `check_hits`
   pub fn check_hit_collector<IRC, R, SIM>(
     random: &mut R,
@@ -160,7 +160,7 @@ impl CheckHits {
   /// * `query` - the query to test
   /// * `default_field_name` - used for displaying the query in assertion messages
   /// * `searcher` - the searcher to test the query against
-  /// * `results` - a list of documentIds that must match the query
+  /// * `results` - a list of document IDs that must match the query
   ///   See also: `check_hit_collector`
   pub fn check_hits<IRC, R, SIM>(
     random: &mut R,
@@ -400,7 +400,7 @@ impl CheckHits {
       } else if max_times_others {
         (max as f64 + x as f64 * (sum - max as f64)) as f32
       } else {
-        // computedOf
+        // Use the computed value.
         value
       };
 

@@ -26,7 +26,7 @@ use crate::core::util::error::lucene_error::{
 };
 use std::sync::Arc;
 
-/** A `ConcurrentMergeScheduler` hook that ignores expected merge errors. */
+/// A `ConcurrentMergeScheduler` hook that ignores expected merge errors.
 #[derive(Clone)]
 pub struct SuppressingConcurrentMergeScheduler {
   expected: ExpectedMergeException,

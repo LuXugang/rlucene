@@ -25,13 +25,11 @@ use strum_macros::{Display, EnumCount};
 #[derive(Clone, Copy, EnumCount, Display)]
 #[repr(u8)]
 pub enum VectorEncoding {
-  /**
-   * Encodes vector using 8 bits of precision per sample. Values provided
-   * with higher precision (e.g., queries provided as float) *must*
-   * be in the range [-128, 127]. NOTE: this can enable significant
-   * storage savings and faster searches, at the cost of some possible
-   * loss of precision.
-   */
+  /// Encodes vector using 8 bits of precision per sample. Values provided
+  /// with higher precision (e.g., queries provided as float) *must*
+  /// be in the range [-128, 127]. NOTE: this can enable significant
+  /// storage savings and faster searches, at the cost of some possible
+  /// loss of precision.
   BYTE(usize),
 
   /// Encodes vector using 32 bits of precision per sample in IEEE floating
@@ -41,7 +39,7 @@ pub enum VectorEncoding {
 
 impl VectorEncoding {
   /// The number of bytes required to encode a scalar in this format.
-  /// A vector will nominally require dimension * byteSize bytes of storage.
+  /// A vector will nominally require dimension * `byte_size` bytes of storage.
   pub const fn byte_size(&self) -> usize {
     match self {
       VectorEncoding::BYTE(_) => 1,

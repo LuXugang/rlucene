@@ -671,7 +671,7 @@ pub struct FieldEntry {
   size: usize,
   nodes_by_level: Arc<Vec<Vec<usize>>>,
   graph_level_node_index_offsets: Arc<Vec<usize>>,
-  // for each level the start offsets in vectorIndex file from where to read neighbours
+  // for each level the start offsets in vector_index file from where to read neighbours
   offsets_meta: Option<Meta>,
   offsets_offset: usize,
   #[allow(dead_code)]

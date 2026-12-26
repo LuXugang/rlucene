@@ -30,16 +30,14 @@ use crate::core::util::unicode_util::{UTF8CodePoint, UnicodeUtil};
 /// Builds a minimal, deterministic [`Automaton`] that accepts a set of strings
 /// using the algorithm described in [Incremental Construction of Minimal Acyclic Finite-State Automata by Daciuk, Mihov, Watson and Watson](https://aclanthology.org/J00-1002.pdf).
 ///
-/// This requires sorted input data, but is very fast (nearly linear with the
-/// input size). Also offers the ability to directly build a binary
-/// [`Automaton`] representation. Users should access this functionality through
-/// [`Automata`] static methods.
+/// Construction requires sorted input and runs in nearly linear time in the
+/// input size. [`Automata`] provides entry points for Unicode code points and
+/// raw byte labels, accepting either slices or iterators.
 ///
-/// See also:
-/// - [`Automata::make_string_union_bytes`](Automaton::make_string_union_bytes)
-/// - [`Automata::make_binary_string_union`](Automaton::make_binary_string_union)
-/// - [`Automata::make_string_union_iter`](Automaton::make_string_union_iter)
-/// - [`Automata::make_binary_string_union_iter`](Automaton::make_binary_string_union_iter)
+/// - [`Automata::make_string_union`]
+/// - [`Automata::make_binary_string_union`]
+/// - [`Automata::make_string_union_from_iter`]
+/// - [`Automata::make_binary_string_union_from_iter`]
 pub(crate) struct StringsToAutomaton {
   /// A "registry" for state interning.
   pub(crate) state_registry: HashMap<State, usize>,
@@ -150,11 +148,10 @@ impl StringsToAutomaton {
     }
     a.finish()
   }
-  /// Builds a minimal, deterministic automaton from a sorted list of
-  /// [`BytesRef`] representing strings in UTF-8. These strings must be
-  /// binary-sorted. Creates an [`Automaton`] with either UTF-8 codepoints
-  /// as transition labels or binary (compiled) transition labels based on
-  /// `as_binary`.
+  /// Builds a minimal, deterministic automaton from a slice of [`BytesRef`]
+  /// values in byte order. When `as_binary` is `true`, each transition label
+  /// represents a byte. Otherwise, the input is decoded as UTF-8 and each
+  /// transition label represents a Unicode code point.
   pub(crate) fn build<B>(input: &[B], as_binary: bool) -> Result<Automaton>
   where
     B: Borrow<BytesRef<Vec<u8>>>,
@@ -167,11 +164,7 @@ impl StringsToAutomaton {
 
     builder.complete_and_convert()
   }
-  /// Builds a minimal, deterministic automaton from a sorted list of
-  /// [`BytesRef`] representing strings in UTF-8. These strings must be
-  /// binary-sorted. Creates an [`Automaton`] with either UTF-8 codepoints
-  /// as transition labels or binary (compiled) transition labels based on
-  /// `as_binary`.
+  /// Like [`Self::build`], taking a [`BytesRefIterator`] in byte order.
   pub(crate) fn build_from_iterator<B>(input: &mut B, as_binary: bool) -> Result<Automaton>
   where
     B: BytesRefIterator,
@@ -285,11 +278,11 @@ impl StringsToAutomaton {
 
 #[derive(Debug, Clone)]
 pub(crate) struct State {
-  /// Labels of outgoing transitions. Indexed identically to [`states`].
+  /// Labels of outgoing transitions. Indexed identically to [`State::states`].
   /// Labels must be sorted lexicographically.
   pub labels: Vec<i32>,
   /// States reachable from outgoing transitions. Indexed identically to
-  /// [`labels`].
+  /// [`State::labels`].
   pub states: Vec<usize>,
   /// `true` if this state corresponds to the end of at least one input
   /// sequence.

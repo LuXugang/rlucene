@@ -32,10 +32,10 @@ const MAX_PAUSE_NS: i64 = 250_000_000; // 250 milliseconds in nanoseconds.
 /// [`IndexWriter`](crate::core::index::index_writer::IndexWriter) assigns to each running merge,
 /// giving merge schedulers I/O-priority-like control.
 ///
-/// @lucene.internal
+/// This API is intended for internal use.
 pub struct MergeRateLimiter {
-  mb_per_sec: AtomicU64,            // f64 bits (volatile double)
-  min_pause_check_bytes: AtomicI64, // volatile long
+  mb_per_sec: AtomicU64, // `f64` bits
+  min_pause_check_bytes: AtomicI64,
   last_ns: AtomicI64,
   total_bytes_written: AtomicI64,
   merge_progress: Arc<OneMergeProgress>,
@@ -44,7 +44,7 @@ pub struct MergeRateLimiter {
 impl MergeRateLimiter {
   /// Creates a new instance.
   pub fn new(merge_progress: Arc<OneMergeProgress>) -> Self {
-    // Initially no IO limit; use setter here so minPauseCheckBytes is set:
+    // Initially no IO limit; use setter here so min_pause_check_bytes is set:
     let limiter = Self {
       mb_per_sec: AtomicU64::new(0),
       min_pause_check_bytes: AtomicI64::new(0),
@@ -87,17 +87,15 @@ impl MergeRateLimiter {
     self.merge_progress.is_aborted()
   }
 
-  /**
-   * Returns the number of nanoseconds spent in a paused state or `-1` if no pause was
-   * applied. If the thread needs pausing, this method delegates to the linked [`OneMergeProgress`].
-   */
+  /// Returns the number of nanoseconds spent in a paused state or `-1` if no pause was
+  /// applied. If the thread needs pausing, this method delegates to the linked [`OneMergeProgress`].
   fn maybe_pause(&self, bytes: i64) -> Result<i64> {
     // Now is a good time to abort the merge:
     if self.merge_progress.is_aborted() {
       return Err(LuceneError::merge_abort("Merge aborted."));
     }
 
-    let rate = self.get_mb_per_sec(); // read from volatile rate once.
+    let rate = self.get_mb_per_sec(); // Load the rate once for this pause.
     let seconds_to_pause = (bytes as f64 / 1024.0 / 1024.0) / rate;
 
     let cur_pause_ns = AtomicI64::new(0);
@@ -119,7 +117,7 @@ impl MergeRateLimiter {
 
         // We don't bother with thread pausing if the pause is smaller than 2 msec.
         if cur_pause <= MIN_PAUSE_NS {
-          // Set to curNS, not targetNS, to enforce the instant rate, not
+          // Set to cur_ns, not target_ns, to enforce the instant rate, not
           // the "averaged over all history" rate:
           cur_pause_ns.store(0, Ordering::SeqCst);
           cur_ns

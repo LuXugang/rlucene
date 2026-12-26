@@ -277,9 +277,8 @@ fn test_double_close() -> Result<()> {
   let reader = Arc::new(directory_reader::open_from_writer(&w)?);
   let wrapped = DummyFilterDirectoryReader::new(reader.clone())?;
 
-  // Calling close() on the original reader and wrapped reader should only close
-  // the original reader once (as per Closeable.close() contract that close() is
-  // idempotent).
+  // Closing both the original and wrapped readers closes the original reader
+  // only once because `close` is idempotent.
   let close_wrapped_first = random.random_bool(0.5);
   IOUtils::close_with(0..2, |index| {
     if (index == 0) == close_wrapped_first {

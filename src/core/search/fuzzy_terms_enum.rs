@@ -56,8 +56,8 @@ impl<T> FuzzyTermsEnum<T>
 where
   T: Terms,
 {
-  /// Creates enumeration of all terms from specified `reader` which share a
-  /// prefix of length `prefixLength` with `term` and which have at most `maxEdits`
+  /// Enumerates all terms from `terms` that share a
+  /// prefix of length `prefix_length` with `term` and have at most `max_edits`
   /// edits.
   ///
   /// After creation, the enumeration already points to the first valid term if
@@ -87,8 +87,8 @@ where
     })
   }
 
-  /// Creates enumeration of all terms from specified `reader` which share a
-  /// prefix of length `prefixLength` with `term` and which have at most `maxEdits`
+  /// Enumerates all terms from `terms` that share a
+  /// prefix of length `prefix_length` with `term` and have at most `max_edits`
   /// edits.
   ///
   /// After creation, the enumeration already points to the first valid term if
@@ -165,7 +165,7 @@ where
       max_edits,
     })
   }
-  /// fired when the max non-competitive boost has changed. this is the hook to swap in a smarter actualEnum.
+  /// Updates the term iterator when the maximum noncompetitive boost changes.
   fn bottom_changed(&mut self, last_term: Option<&BytesRef<Vec<u8>>>) -> Result<()> {
     let old_max_edits = self.max_edits;
 
@@ -180,7 +180,7 @@ where
     if old_max_edits != self.max_edits {
       // This is a very powerful optimization: the maximum edit distance has changed.  This happens
       // because we collect only the top scoring
-      // N (= 50, by default) terms, and if e.g. maxEdits=2, and the queue is now full of matching
+      // N (= 50, by default) terms, and if e.g. `max_edits` is 2, and the queue is now full of matching
       // terms, and we notice that the worst entry
       // in that queue is ed=1, then we can switch the automata here to ed=1 which is a big speedup.
       self.actual_enum =
@@ -321,7 +321,7 @@ where
       // clone the term before potentially doing something with it
       // this is a rare but wonderful occurrence anyway
 
-      // We must delay bottomChanged until the next next() call otherwise we mess up docFreq(),
+      // Delay `bottom_changed` until the next call to `next` to preserve `doc_freq`,
       // etc., for the current term:
       let bytes = term_ref.as_bytes();
       self.queued_bottom.bytes.clear();

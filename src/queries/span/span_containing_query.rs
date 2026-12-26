@@ -172,7 +172,7 @@ impl Accountable for SpanContainingQuery {
 /// [`SpanWeight`] supplies the scorer path that Java overrides here. It requests
 /// position postings, reads the field norms, and wraps the scorer in a supplier.
 ///
-/// @lucene.internal
+/// This API is for internal use.
 pub struct SpanContainingWeight<SIM: Similarity> {
   query: SpanContainingQuery,
   containment: SpanContainWeight<SIM>,

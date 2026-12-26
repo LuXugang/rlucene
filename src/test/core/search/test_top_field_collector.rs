@@ -198,7 +198,7 @@ fn test_sort() -> Result<()> {
 }
 #[test]
 fn test_shared_hitcount_collector() -> Result<()> {
-  // 对应 newSearcher(ir, true, true, true)
+  // Corresponds to Java's `newSearcher(ir, true, true, true)` fixture.
   let mut random = random();
   let dir = new_directory_shared(&mut random)?;
   let iw = RandomIndexWriter::new(&mut random, dir)?;
@@ -254,7 +254,7 @@ fn test_sort_without_total_hit_tracking() -> Result<()> {
   for i in 0..2 {
     let query = MatchAllDocsQuery::new();
 
-    // check that setting trackTotalHits to false does not return an error
+    // Check that searching without exact total hit tracking succeeds.
     // because the index is not sorted
     let top_docs = if i % 2 == 0 {
       let manager = TopFieldCollectorManager::new(sort.clone(), 10, 1)?;
@@ -775,7 +775,7 @@ fn test_concurrent_min_score() -> Result<()> {
   // force checking every round
   assert_eq!(min_value_checker.mod_interval, 0);
 
-  // simple test scorer that exposes current `score` and tracks minCompetitiveScore
+  // Test scorer that exposes `score` and tracks `min_competitive_score`.
   let mut scorer = Score::default();
   let mut scorer2 = Score::default();
 

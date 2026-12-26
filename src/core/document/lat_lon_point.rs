@@ -62,7 +62,7 @@ use std::borrow::Cow;
 use std::fmt::{Display, Formatter, Write as _};
 use std::sync::LazyLock;
 
-/// Type for an indexed [`LatLonPoint`](crate::core::document::lat_lon_point::LatLonPoint).
+/// Type for an indexed [`LatLonPoint`].
 ///
 /// Each point stores two dimensions with 4 bytes per dimension.
 pub(crate) static TYPE_: LazyLock<FieldType> = LazyLock::new(|| {
@@ -171,7 +171,7 @@ impl LatLonPoint {
     Ok(bytes)
   }
 
-  /// Checks field information and returns an error if it is definitely not a [`LatLonPoint`](crate::core::document::lat_lon_point::LatLonPoint).
+  /// Checks field information and returns an error if it is definitely not a [`LatLonPoint`].
   pub(crate) fn check_compatible(field_info: &FieldInfo) -> Result<()> {
     // point/dv properties could be "unset", if you e.g. used only StoredField with this same name
     // in the segment.
@@ -427,7 +427,7 @@ impl LatLonPoint {
   /// into the top n, that document will appear more than once.
   ///
   /// Documents are ordered by ascending distance from the location. The value returned in
-  /// [`FieldDoc`] for the hits contains a `Double` instance with the distance in meters.
+  /// [`FieldDoc`] for each hit contains an `f64` sort value with the distance in meters.
   ///
   /// * `searcher` - IndexSearcher to find nearest points from.
   /// * `field` - field name.

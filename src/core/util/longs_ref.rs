@@ -21,19 +21,18 @@ use std::hash::{Hash, Hasher};
 use crate::core::util::error::lucene_error::{LuceneError, Result};
 use crate::core::util::{Comparator, ToInt};
 
-/// Represents a slice (offset + length) into an existing `Vec<i64>`.
+/// Owns a `Vec<i64>` and identifies a slice by its offset and length.
 ///
-/// The `longs` member should never be `None`; use an empty vector
-/// (`Vec::new()`) if necessary.
+/// Use an empty vector for an empty reference.
 #[derive(Debug, Eq)]
 pub struct LongsRef {
-  /// The contents of the LongsRef. Should never be `None`.
+  /// The backing vector.
   pub longs: Vec<i64>,
 
-  /// Offset of the first valid long.
+  /// Offset of the first valid `i64` value.
   pub offset: usize,
 
-  /// Length of used longs.
+  /// Number of `i64` values in the slice.
   pub length: usize,
 }
 

@@ -329,7 +329,7 @@ where
       assert_eq!(expected[result_number], actual);
     }
 
-    // get page2 with searchAfter()
+    // Fetch the second page using the last hit from the first page.
     if top_n < doc_count {
       let page2 = TestUtil::next_usize(random, 1, doc_count - top_n);
       let v = top_docs

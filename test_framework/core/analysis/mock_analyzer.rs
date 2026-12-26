@@ -193,7 +193,7 @@ impl MockAnalyzer {
   pub fn set_enable_checks(&mut self, enable_checks: bool) {
     self.enable_checks = enable_checks;
   }
-  /// Toggle maxTokenLength for MockTokenizer
+  /// Sets the maximum token length for the analyzer's [`MockTokenizer`].
   pub fn set_max_token_length(&mut self, length: i32) {
     self.max_token_length = length;
   }

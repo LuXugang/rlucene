@@ -660,7 +660,7 @@ impl Display for FrozenBufferedUpdates {
   }
 }
 /// This struct helps iterating a term dictionary and consuming all the docs for each term.
-/// It accepts a (field, value) tuple and returns a [`DocIdSetIterator`](DocIdSetIterator) if the field has an entry
+/// It accepts a (field, value) tuple and returns a [`DocIdSetIterator`] if the field has an entry
 /// for the given value.  
 ///
 /// It has an optimized way of iterating the term dictionary if the terms are  
@@ -702,7 +702,7 @@ where
         Some(terms) => {
           let mut terms_enum = terms.iterator()?;
           if self.sorted_terms {
-            // need to reset otherwise we fail the assertSorted below since we sort per field
+            // need to reset otherwise we fail the assert_sorted below since we sort per field
             #[cfg(debug_assertions)]
             {
               self.last_term = None;

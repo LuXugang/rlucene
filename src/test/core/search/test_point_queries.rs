@@ -1587,7 +1587,7 @@ fn test_all_point_docs_were_deleted_and_then_merged_again() -> Result<()> {
   w.add_document(Document::new())?;
   w.commit()?;
 
-  // Need another segment so we invoke BKDWriter.merge
+  // Add another segment so the index invokes `BKDWriter::merge`.
   {
     let mut doc = Document::new();
     doc.add(StringField::from_string("id", "0", No)?);
@@ -2993,7 +2993,7 @@ fn test_point_range_weight_count() -> Result<()> {
   // generate random queries
   for i in 0..num_queries {
     lower_bound[i] = random.random_range(1..10);
-    // allow malformed ranges where upperBound could be less than lowerBound
+    // Allow malformed ranges where `upper_bound[i] < lower_bound[i]`.
     upper_bound[i] = random.random_range(1..10);
   }
 
@@ -3461,8 +3461,8 @@ fn test_range_query_skips_non_matching_segments() -> Result<()> {
   w.close()?;
   Ok(())
 }
-/// Stream that yields byte arrays of length 3, used to test
-/// validation of packed-point length in PointInSetQuery (numDims=3, bytesPerDim=4 → expected 12).
+/// Yields three-byte values to test `PointInSetQuery` validation. With `num_dims = 3`
+/// and `bytes_per_dim = 4`, a packed point must contain 12 bytes.
 #[derive(Default)]
 struct WrongLengthIter {
   value: BytesRef<Vec<u8>>,

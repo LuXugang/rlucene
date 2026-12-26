@@ -127,8 +127,8 @@ fn test_to_string() -> Result<()> {
 
 #[test]
 fn test_invalid_values() -> Result<()> {
-  // Null object-setter arguments are prevented by the type system. Numeric setter
-  // validation cannot be expressed until the live-config setters return Result.
+  // Java tests null arguments for setters that require a value in Rust.
+  // Numeric setter validation cannot be tested until the live-config setters return `Result`.
   test_not_required_in_rust_lucene!();
 }
 

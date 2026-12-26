@@ -60,10 +60,8 @@ use std::fmt::Write;
 use std::panic::{AssertUnwindSafe, catch_unwind, resume_unwind};
 use std::sync::Arc;
 
-/**
- * Causes a bunch of non-aborting and aborting errors and checks that no index corruption is
- * ever created.
- */
+/// Causes a bunch of non-aborting and aborting errors and checks that no index corruption is
+/// ever created.
 #[allow(dead_code)] // for quick search
 struct TestIndexWriterExceptions2;
 

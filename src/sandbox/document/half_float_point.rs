@@ -46,7 +46,7 @@ use std::fmt;
 /// Finding all documents within an N-dimensional point at search time is efficient. Multiple values
 /// for the same field in one document is allowed.
 ///
-/// This field defines static factory methods for creating common queries:
+/// Associated functions construct the following queries:
 ///
 /// - [`new_exact_query`](Self::new_exact_query) for matching an exact 1D point.
 /// - [`new_range_query`](Self::new_range_query) for matching a 1D range.

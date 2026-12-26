@@ -15,8 +15,7 @@
  * limitations under the License.
  */
 use crate::core::search::knn_collector::KnnCollector;
-///  AbstractKnnCollector is the default implementation for a knn collector used
-///  for gathering kNN results and providing topDocs from the gathered neighbors
+/// Shares the default behavior for collecting kNN results and returning the top hits.
 pub trait AbstractKnnCollector: KnnCollector {
   fn num_collected(&self) -> usize;
   fn base(&self) -> &AbstractKnnCollectorBase;

@@ -94,18 +94,18 @@ pub trait ScoringRewrite: TermCollectingRewrite {
     self.build(builder)
   }
   /// This method is called after every new term to check if the number of max clauses (e.g. in
-  /// [`BooleanQuery`]) is not exceeded. Returns the corresponding error.
+  /// [`BooleanQuery`](crate::core::search::boolean_query::BooleanQuery)) is not exceeded. Returns the corresponding error.
   fn check_max_clause_count(&self, count: usize) -> Result<()>;
 }
 /// A rewrite method that first translates each term into [`Occur::Should`] clause
-/// in a [`BooleanQuery`], and keeps the scores as computed by the query. Note that typically such
-/// scores are meaningless to the user, and require non-trivial CPU to compute, so it's almost
-/// always better to use [`MultiTermQuery::CONSTANT_SCORE_BLENDED_REWRITE`] or
-/// [`MultiTermQuery::CONSTANT_SCORE_REWRITE`] instead.
+/// in a [`BooleanQuery`](crate::core::search::boolean_query::BooleanQuery), and keeps the scores as computed by the query. Note that typically such
+/// scores are rarely needed and still take CPU time to compute. For constant scores, use
+/// [`ConstantScoreBlendedRewrite`](crate::core::search::multi_term_query::ConstantScoreBlendedRewrite)
+/// or [`ConstantScoreRewrite`](crate::core::search::multi_term_query::ConstantScoreRewrite).
 ///
 /// **NOTE**: This rewrite method will return
-/// [`LuceneErrorKind::TooManyClauses`](crate::core::util::error::lucene_error::LuceneErrorKind::TooManyClauses)
-/// if the number of terms exceeds [`index_searcher::get_max_clause_count`](crate::core::search::index_searcher::get_max_clause_count).
+/// [`LuceneErrorKind::TooManyClauses`]
+/// if the number of terms exceeds [`index_searcher::get_max_clause_count`].
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct ScoringBooleanRewrite;
 impl TermCollectingRewrite for ScoringBooleanRewrite {
@@ -161,8 +161,8 @@ impl ScoringRewrite for ScoringBooleanRewrite {
 /// document receives a constant score equal to the query's boost.
 ///
 /// **NOTE**: This rewrite method will return
-/// [`LuceneErrorKind::TooManyClauses`](crate::core::util::error::lucene_error::LuceneErrorKind::TooManyClauses)
-/// if the number of terms exceeds [`index_searcher::get_max_clause_count`](crate::core::search::index_searcher::get_max_clause_count).
+/// [`LuceneErrorKind::TooManyClauses`]
+/// if the number of terms exceeds [`index_searcher::get_max_clause_count`].
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct ConstantScoreBooleanRewrite;
 impl RewriteMethod for ConstantScoreBooleanRewrite {
@@ -286,7 +286,7 @@ where
     Ok(())
   }
 }
-/// Special implementation of BytesStartArray that keeps parallel arrays for boost and docFreq
+/// Special implementation of `BytesStartArray` that keeps parallel arrays for boost and document frequency
 struct TermFreqBoostByteStart {
   boost: Vec<f32>,
   // New term IDs are consecutive; only successfully collected states occupy the prefix.

@@ -37,7 +37,7 @@ use std::sync::Arc;
 ///
 /// The configured similarity for the field must be a `TFIDFSimilarity`.
 /// The TF contribution must be 1 when freq is 1, and the IDF contribution
-/// must be 1 when docFreq and docCount are both 1.
+/// must be 1 when both `doc_freq` and `doc_count` are 1.
 #[derive(Clone, PartialEq, Eq, Hash)]
 pub struct NormValueSource {
   field: Arc<str>,

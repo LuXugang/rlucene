@@ -44,7 +44,7 @@ pub(super) fn default_locale() -> Locale {
 fn windows_locale() -> Option<String> {
   use windows_sys::Win32::Globalization::GetUserDefaultLocaleName;
 
-  // LOCALE_NAME_MAX_LENGTH includes the terminating null.
+  // `LOCALE_NAME_MAX_LENGTH` includes the terminating NUL code unit.
   let mut name = [0; 85];
   // SAFETY: name points to 85 writable UTF-16 code units, the supplied capacity.
   let written = unsafe { GetUserDefaultLocaleName(name.as_mut_ptr(), name.len() as i32) };

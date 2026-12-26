@@ -18,7 +18,7 @@ use crate::core::index::indexing_chain::IntBlockAllocator;
 use crate::core::util::error::lucene_error::{LuceneError, Result};
 use crate::core::util::recycling_int_block_allocator::RecyclingIntBlockAllocator;
 /// # Internal
-/// A pool for int blocks similar to [`ByteBlockPool`](crate::core::util::byte_block_pool::ByteBlockPool).
+/// A pool for `i32` blocks similar to [`ByteBlockPool`](crate::core::util::byte_block_pool::ByteBlockPool).
 pub struct IntBlockPool<A = AllocatorIntEnum> {
   /// array of buffers currently used in the pool. Buffers are allocated if
   /// needed don't modify this outside of this struct
@@ -77,10 +77,8 @@ impl<A: AllocatorI32> IntBlockPool<A> {
   ///
   /// # Parameters
   /// - `zero_fill_buffers`: if `true`, the buffers are filled with `0`.
-  /// - `reuse_first`: if `true`, the first buffer will be reused and calling
-  ///   `IntBlockPool::nextBuffer()` is not needed after reset if the block
-  ///   pool was used before, i.e., `IntBlockPool::next_buffer()` was called
-  ///   before.
+  /// - `reuse_first`: if `true` and [`Self::next_buffer`] has already been
+  ///   called, the first buffer is kept for immediate use after reset.
   pub fn reset(&mut self, zero_fill_buffers: bool, reuse_first: bool) {
     if let Some(buffer_upto) = self.buffer_upto {
       // We allocated at least one buffer.
@@ -146,7 +144,7 @@ impl<A: AllocatorI32> IntBlockPool<A> {
   }
 }
 
-/// Abstract trait for allocating and freeing int blocks.
+/// Allocates and recycles blocks of `i32` values.
 pub trait AllocatorI32 {
   fn recycle_int_blocks(&mut self, blocks: &mut [Vec<i32>], start: usize, end: usize);
   fn get_int_block(&mut self) -> Vec<i32>;

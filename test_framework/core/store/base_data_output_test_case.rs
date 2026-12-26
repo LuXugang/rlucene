@@ -139,13 +139,13 @@ where
   let mut chars = Vec::new();
   for _i in 0..max_add_calls {
     let action = match rnd.random_range(0..GENERATOR_COUNT) {
-      //0 writeByte / readByte
+      // 0 `write_byte` / `read_byte`
       0 => {
         let value: u8 = rnd.random();
         dst.write_byte(value)?;
         DataInputAction::ReadByte(value)
       },
-      //1 writeBytes / readBytes (array and buffer version).
+      // 1 `write_bytes_with_len` / `read_bytes`.
       1 => {
         let len = rnd.random_range(0..=100);
         let bytes: Vec<u8> = (0..len).map(|_| rnd.random()).collect();
@@ -157,7 +157,7 @@ where
         let _use_buffers_for_read = rnd.random_bool(0.5);
         DataInputAction::ReadBytes(bytes)
       },
-      //2 writeBytes / readBytes (array + offset).
+      // 2 `write_bytes_range` / `read_bytes`.
       2 => {
         let len = rnd.random_range(0..=100);
         let bytes: Vec<u8> = (0..len).map(|_| rnd.random()).collect();
@@ -167,50 +167,50 @@ where
         dst.write_bytes_range(&bytes, off, length)?;
         DataInputAction::ReadBytesRange { bytes, off, length }
       },
-      //3 writeInt / readInt
+      // 3 `write_int` / `read_int`
       3 => {
         let value: i32 = rnd.random();
         dst.write_int(value)?;
         DataInputAction::ReadInt(value)
       },
-      //4 writeLong / readInt
+      // 4 `write_long` / `read_long`
       4 => {
         let value: i64 = rnd.random();
         dst.write_long(value)?;
         DataInputAction::ReadLong(value)
       },
-      //5 writeShort / readShort
+      // 5 `write_short` / `read_short`
       5 => {
         let value: i16 = rnd.random();
         dst.write_short(value)?;
         DataInputAction::ReadShort(value)
       },
-      //6 writeVInt / readVInt
+      // 6 `write_vint` / `read_vint`
       6 => {
         let value: i32 = rnd.random();
         dst.write_vint(value)?;
         DataInputAction::ReadVInt(value)
       },
-      //7 writeZInt / readZInt
+      // 7 `write_zint` / `read_zint`
       7 => {
         let value: i32 = rnd.random();
         dst.write_zint(value)?;
         DataInputAction::ReadZInt(value)
       },
-      //8 writeVLong / readVLong
+      // 8 `write_vlong` / `read_vlong`
       8 => {
         let mut value: i64 = rnd.random();
         value &= (-1i64 as u64 >> 1) as i64;
         dst.write_vlong(value)?;
         DataInputAction::ReadVLong(value)
       },
-      //9 writeZLong / readZLong
+      // 9 `write_zlong` / `read_zlong`
       9 => {
         let value: i64 = rnd.random();
         dst.write_zlong(value)?;
         DataInputAction::ReadZLong(value)
       },
-      //10  writeString / readString
+      // 10 `write_string` / `read_string`
       10 => {
         let length = if rnd.random_range(0..50) == 0 {
           // Occasionally a large blob

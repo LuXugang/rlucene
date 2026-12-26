@@ -34,19 +34,15 @@ use crate::core::util::packed::abstract_paged_mutable::AbstractPagedMutable;
 use crate::core::util::packed::paged_growable_writer::PagedGrowableWriter;
 use crate::core::util::{ByteBlockPool, TryIntoInt};
 pub struct NodeHash<T> {
-  // primary table -- we add nodes into this until it reaches the requested
-  // tableSizeLimit/2, then we move it to fallback
+  // Add nodes to the primary table until it reaches half the memory limit,
+  // then move it to the fallback table.
   primary_table: PagedGrowableHash<T>,
-  // how many nodes are allowed to store in both primary and fallback tables;
-  // when primary gets full (tableSizeLimit/2), we move it to the
-  // fallback table
+  // Memory budget shared by the primary and fallback tables.
   ram_limit_bytes: i64,
-  // fallback table.  if we fallback and find the frozen node here, we
-  // promote it to primary table, for a simplistic and
-  // lowish-RAM-overhead (compared to e.g. LinkedHashMap) LRU behaviour.
-  // fallbackTable is read-only.
+  // The fallback table is read-only. A hit promotes the frozen node back to
+  // the primary table, approximating LRU with low memory overhead.
   fallback_table: Option<PagedGrowableHash<T>>,
-  // Store the last fallback table hash slot and node byte length in getFallback().
+  // Stores the fallback table hash slot and node byte length from `get_fallback`.
   last_fallback_node: Option<(usize, usize)>,
 }
 impl<T> NodeHash<T>
@@ -215,13 +211,12 @@ where
         }
 
         // how many bytes would be used if we had "perfect" hashing:
-        //  - x2 for fstNodeAddress for FST node address
-        //  - x2 for copiedNodeAddress for copied node address
-        //  - the bytes copied out FST to the hashtable copiedNodes
-        // each account for approximate hash table overhead halfway
-        // between 33.3% and 66.6% note that some of the
-        // copiedNodes are shared between fallback and primary tables so
-        // this computation is pessimistic
+        //  - twice the storage for `fst_node_address`
+        //  - twice the storage for `copied_node_address`
+        //  - the FST node bytes copied into the byte pool
+        // Doubling address storage accounts for hash table overhead at about
+        // 50% occupancy. Some node bytes are shared by both tables, so this
+        // estimate is pessimistic.
         let node_hash = fst_compiler.dedup_hash.as_mut().ok_or_else(|| {
           LuceneError::illegal_state("FST node deduplication hash is not initialized")
         })?;
@@ -327,16 +322,14 @@ pub struct PagedGrowableHash<T> {
   scratch_arc: Arc<T>,
 }
 pub struct Inner {
-  /// the [`FST.BytesReader`](FstReader)
-  /// to read from copiedNodes. we use this when computing a frozen
-  /// node hash or comparing if a frozen and unfrozen nodes are equal
+  /// Reads the copied node bytes to hash a frozen node or compare it with
+  /// an unfrozen node.
   bytes_reader: ByteBlockPoolReverseBytesReader,
   /// Storing the FST node address where the position is the masked hash of
   /// the node arcs.
   fst_node_address: AbstractPagedMutable<PagedGrowableWriter>,
-  /// Storing the local copiedNodes address in the same position as
-  /// fst_node_address. Effectively a map from FST node address to
-  /// copiedNodes address.
+  /// Stores the copied node's local byte address at the same slot as
+  /// `fst_node_address`, mapping FST node addresses to copied addresses.
   copied_node_address: AbstractPagedMutable<PagedGrowableWriter>,
 }
 impl Inner {
@@ -414,7 +407,7 @@ where
   ///
   /// # Returns
   ///
-  /// The copied byte array
+  /// The copied bytes
   #[cfg(test)]
   pub fn get_bytes(&self, hash_slot: usize, length: usize) -> Result<Vec<u8>> {
     let address = self.inner.copied_node_address.get(hash_slot)?;
@@ -476,7 +469,7 @@ where
       .inner
       .copied_node_address
       .get(fallback_hash_slot)?;
-    // fallbackAddress is the last offset of the node, but we need to copy
+    // `fallback_address` is the last offset of the node, but we need to copy
     // the bytes from the start address
     let fallback_start_address = fallback_address - node_length as i64 + 1;
     debug_assert!(fallback_start_address >= 0);

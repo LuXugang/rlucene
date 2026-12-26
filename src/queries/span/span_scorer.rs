@@ -29,7 +29,7 @@ use crate::queries::span::spans::Spans;
 
 /// A basic [`Scorer`] over [`Spans`].
 ///
-/// @lucene.experimental
+/// This API is experimental.
 pub struct SpanScorer<S, SS, N> {
   spans: S,
   scorer: Option<SS>,
@@ -99,9 +99,8 @@ where
       debug_assert!(start_pos >= prev_start_pos);
       let end_pos = self.spans.end_position();
       debug_assert_ne!(end_pos, spans::NO_MORE_POSITIONS);
-      // This assertion can fail for Or spans on the same term:
-      // assert (startPos != prevStartPos) || (endPos > prevEndPos)
-      //   : "non increased endPos="+endPos;
+      // A strict end-position comparison fails for some SpanOrQuery clauses on the same term.
+      // Equal end positions are valid when start positions are equal.
       debug_assert!((start_pos != prev_start_pos) || (end_pos >= prev_end_pos));
       if self.scorer.is_none() {
         // scores not required, break out here
@@ -132,7 +131,7 @@ where
 
   /// Returns the intermediate "sloppy freq" adjusted for edit distance
   ///
-  /// @lucene.internal
+  /// This API is for internal use.
   pub fn sloppy_freq(&mut self) -> Result<f32> {
     self.ensure_freq()?;
     Ok(self.freq)

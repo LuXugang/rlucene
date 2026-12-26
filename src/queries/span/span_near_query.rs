@@ -307,7 +307,7 @@ impl Accountable for SpanNearQuery {
 /// The shared `SpanWeight` uses a default scorer supplier with the same spans
 /// and norms as the Java near-specific override.
 ///
-/// @lucene.internal
+/// This API is for internal use.
 pub struct SpanNearWeight<SIM: Similarity> {
   query: SpanNearQuery,
   sub_weights: Vec<SpanQueryWeight<SIM>>,

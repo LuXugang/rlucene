@@ -32,7 +32,7 @@ use std::sync::Arc;
 /// interact with a single instance of This struct to manage creation of
 /// [`PostingsEnum`] and
 /// [`ImpactsEnum`] instances. It
-/// provides an IndexInput (`termsIn`) where This struct may read any previously
+/// provides an index input (`terms_in`) from which the reader can load previously
 /// stored data that it had written in its corresponding
 /// [`PostingsWriterBase`](crate::core::codecs::postings_writer_base::PostingsWriterBase) at indexing time.
 pub trait PostingsReaderBase: Display + CloseableRef {

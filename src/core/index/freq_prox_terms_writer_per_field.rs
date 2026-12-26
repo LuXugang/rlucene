@@ -270,7 +270,7 @@ impl FreqProxTermsWriterPerField {
     #[cfg(debug_assertions)]
     debug_assert!(self.base.assert_doc_id(doc_id));
     // We are first in the chain so we must "intern" the
-    // term text into textStart address
+    // term text into text_start address
     // Get the text & hash of this term.
     let bytes = attribute_source.get_bytes_ref()?;
     let fallback;
@@ -358,7 +358,7 @@ impl FreqProxTermsWriterPerField {
     #[cfg(debug_assertions)]
     debug_assert!(self.base.assert_doc_id(doc_id));
     // We are first in the chain so we must "intern" the
-    // term text into textStart address
+    // term text into text_start address
     // Get the text & hash of this term.
     let term_id = self.base.bytes_hash.add(term_bytes, byte_pool)?;
     let term_id = if term_id >= 0 {

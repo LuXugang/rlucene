@@ -32,7 +32,7 @@ use crate::core::util::{
 };
 
 /// [`BytesRefHash`] is a special purpose hash-map like data structure optimized
-/// for [`BytesRef`] instances. [`BytesRefHash`] maintains mappings of byte arrays
+/// for [`BytesRef`] instances. [`BytesRefHash`] maintains mappings of byte sequences
 /// to `i32` IDs, storing the hashed bytes efficiently in
 /// continuous storage. The mapping to the ID is encapsulated inside
 /// [`BytesRefHash`] and is guaranteed to be increased for each added [`BytesRef`].
@@ -170,7 +170,7 @@ where
 
     Ok(&self.ids)
   }
-  /// Returns the values array sorted by the referenced byte values.
+  /// Returns the value IDs ordered by their referenced bytes.
   pub fn sort(&mut self, byte_block_pool: &ByteBlockPool) -> Result<()> {
     let compact = self.compact()?;
     let mut length = compact.len();
@@ -476,15 +476,7 @@ where
     }
     Ok(())
   }
-  /// Returns the `bytesStart` offset into the internally used
-  /// `SingleThreadedByteBlockPool` for the given `bytes_id`.
-  ///
-  /// # Arguments
-  /// * `bytes_id` - The ID to look up.
-  ///
-  /// # Returns
-  /// The `bytesStart` offset into the internally used
-  /// `SingleThreadedByteBlockPool` for the given ID.
+  /// Returns the byte pool offset for `bytes_id`.
   pub fn byte_start(&self, bytes_id: i32) -> Result<i32> {
     debug_assert!(
       !self.bytes_start_array.need_init(),
@@ -668,22 +660,13 @@ where
 /// Manages allocation of the per-term addresses.
 #[allow(clippy::len_without_is_empty)]
 pub trait BytesStartArray {
-  /// Initializes the BytesStartArray. This call will allocate memory.
-  ///
-  /// # Returns
-  /// The initialized bytes start array.
+  /// Allocates and initializes storage for the byte offsets.
   fn init(&mut self) -> Result<()>;
 
-  /// Grows the [`BytesStartArray`].
-  ///
-  /// # Returns
-  /// The grown array.
+  /// Grows the storage for the byte offsets.
   fn grow(&mut self) -> Result<()>;
 
-  /// Clears the [`BytesStartArray`] and returns the cleared instance.
-  ///
-  /// # Returns
-  /// The cleared instance, this might be `None`.
+  /// Clears the stored byte offsets.
   fn clear(&mut self);
 
   /// A reference holding the number of bytes used by this [`BytesStartArray`].

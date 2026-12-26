@@ -91,7 +91,7 @@ impl MutablePointTreeReaderUtils {
   where
     M: MutablePointTree,
   {
-    // Get an unsigned comparator for the byte arrays.
+    // Compare the byte slices as unsigned bytes.
     match config.bytes_per_dim {
       4 => Self::sort_by_dim_with_bytes::<_, 4>(
         config,
@@ -139,7 +139,7 @@ impl MutablePointTreeReaderUtils {
   where
     M: MutablePointTree,
   {
-    // Get an unsigned comparator for the byte arrays.
+    // Compare the byte slices as unsigned bytes.
     let comparator = BKDBytes::<N>::new(config.bytes_per_dim);
     let start = sorted_dim * config.bytes_per_dim;
     // No need for a fancy radix sort here, this is called on the leaves

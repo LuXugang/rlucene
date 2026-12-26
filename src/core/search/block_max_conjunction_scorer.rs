@@ -436,7 +436,7 @@ where
       // then find agreement with other iterators
       for i in 1..len {
         let other = &mut self.scorers[i];
-        // other.doc may already be equal to doc if we "continued advanceHead"
+        // `other.doc` may already equal `doc` if the loop continued in `advance_head`.
         // on the previous iteration and the advance on the lead scorer exactly matched.
         if other.approx_doc_id() < doc {
           let next = other.approx_advance(doc)?;

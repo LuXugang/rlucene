@@ -34,7 +34,7 @@ use std::sync::Arc;
 
 /// Tests FieldScoreQuery searches.
 ///
-/// The index contains documents with an int field and a float field.
+/// The index contains documents with an `i32` field and an `f32` field.
 /// Their values are used for scoring.
 ///
 /// The rank tests verify that documents are returned in the expected score order.
@@ -49,7 +49,7 @@ impl TestFieldScoreQuery {
   }
 }
 
-/// Tests that FieldScoreQuery of type INT returns documents in the expected order.
+/// Tests the order of documents scored using `IntFieldSource`.
 #[test]
 fn test_rank_int() -> Result<()> {
   let dir = TestFieldScoreQuery::before_class()?;
@@ -65,7 +65,7 @@ fn test_rank_int_multi_valued() -> Result<()> {
   dir.close()
 }
 
-/// Tests that FieldScoreQuery of type FLOAT returns documents in the expected order.
+/// Tests the order of documents scored using `FloatFieldSource`.
 #[test]
 fn test_rank_float() -> Result<()> {
   let dir = TestFieldScoreQuery::before_class()?;
@@ -116,7 +116,7 @@ fn do_test_rank(dir: &Arc<DirEnum>, value_source: ValueSourceEnum) -> Result<()>
   s.get_index_reader().close()
 }
 
-/// Tests that FieldScoreQuery of type INT returns the expected scores.
+/// Tests the scores of documents scored using `IntFieldSource`.
 #[test]
 fn test_exact_score_int() -> Result<()> {
   let dir = TestFieldScoreQuery::before_class()?;
@@ -132,7 +132,7 @@ fn test_exact_score_int_multi_valued() -> Result<()> {
   dir.close()
 }
 
-/// Tests that FieldScoreQuery of type FLOAT returns the expected scores.
+/// Tests the scores of documents scored using `FloatFieldSource`.
 #[test]
 fn test_exact_score_float() -> Result<()> {
   let dir = TestFieldScoreQuery::before_class()?;

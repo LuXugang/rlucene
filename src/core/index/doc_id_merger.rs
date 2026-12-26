@@ -131,7 +131,7 @@ impl<S> SortedDocIDMerger<S> {
     self.queue.clear();
     self.current = None;
     if !self.subs.is_empty() {
-      // by setting mappedDocID = -1, this entry is guaranteed to be
+      // by setting mapped_doc_id = -1, this entry is guaranteed to be
       // the top of the queue so the first call to
       // next() will advance it
       self.subs[0].mapped_doc_id = -1;
@@ -274,7 +274,7 @@ impl<S> Sub<S> {
     }
   }
   /// Like `next_doc()` but skips over unmapped docs and returns the next
-  /// mapped doc ID, or [`NO_MORE_DOCS`](crate::core::search::doc_id_set_iterator::NO_MORE_DOCS) when exhausted.
+  /// mapped doc ID, or [`NO_MORE_DOCS`] when exhausted.
   /// This method sets `mapped_doc_id` as a side effect.
   fn next_mapped_doc<C: ?Sized>(&mut self, context: &mut C) -> Result<i32>
   where

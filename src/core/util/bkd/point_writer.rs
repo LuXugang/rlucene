@@ -27,7 +27,7 @@ use crate::core::util::error::lucene_error::Result;
 /// those points. This abstracts away whether we write to disk, or use simple
 /// arrays in heap.
 pub(crate) trait PointWriter: Closeable {
-  /// Add a new point from the packed value and docId
+  /// Adds a point from its packed value and document ID.
   fn append_bytes(&mut self, packed_value: &[u8], doc_id: i32) -> Result<()>;
 
   /// Add a new point from a PointValue

@@ -275,7 +275,7 @@ fn test_sorted() -> Result<()> {
 
   Ok(())
 }
-// tries to make more dups than testSorted
+// tries to make more dups than test_sorted
 #[test]
 fn test_sorted_with_lots_of_dups() -> Result<()> {
   let mut random = random();

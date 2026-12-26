@@ -235,7 +235,7 @@ impl Accountable for SpanNotQuery {
 
 /// Creates scorer instances for a [`SpanNotQuery`].
 ///
-/// @lucene.internal
+/// This API is for internal use.
 pub struct SpanNotWeight<SIM: Similarity> {
   query: SpanNotQuery,
   include_weight: Box<SpanQueryWeight<SIM>>,

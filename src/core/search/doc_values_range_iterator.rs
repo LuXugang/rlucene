@@ -223,7 +223,7 @@ where
             self.doc = target;
             return Ok(self.doc);
           }
-          // Otherwise we are breaking the invariant that `doc` must always be <= upTo, so let
+          // Otherwise, advancing would violate the invariant that `doc <= up_to`, so let
           // the loop run one more iteration to advance the skipper.
         },
         Match::NO => {

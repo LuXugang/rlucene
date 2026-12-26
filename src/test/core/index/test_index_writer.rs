@@ -341,7 +341,7 @@ fn test_small_ram_buffer() -> Result<()> {
   Ok(())
 }
 
-/** Returns how many unique segment names are in the directory. */
+/// Returns how many unique segment names are in the directory.
 fn get_segment_count<D>(dir: Arc<D>) -> Result<usize>
 where
   D: Directory,
@@ -1377,7 +1377,7 @@ fn test_delete_unused_files2() -> Result<()> {
 fn test_empty_fs_dir_with_no_lock() -> Result<()> {
   // Tests that if FSDir is opened w/ a NoLockFactory (or SingleInstanceLF),
   // then IndexWriter ctor succeeds. Previously (LUCENE-2386) it failed
-  // when listAll() was called in IndexFileDeleter.
+  // when list_all() was called in IndexFileDeleter.
   let mut random = random();
   let temp_dir = create_temp_dir()?;
   let dir = Arc::new(new_fs_directory_with_lock_factory(
@@ -2333,8 +2333,8 @@ fn test_commit_with_user_data_only() -> Result<()> {
       .map(String::as_str)
   );
 
-  // Now should commit the second commitData - there was a bug where
-  // IndexWriter.finishCommit overrode the second commitData.
+  // This commit should save the second set of commit data. A previous bug in
+  // `IndexWriter::finish_commit` overwrote it.
   writer.commit()?;
 
   let r = directory_reader::open(dir.clone())?;
@@ -5389,12 +5389,12 @@ fn test_max_completed_sequence_number() -> Result<()> {
       assert_eq!(3, writer.commit()?);
       assert_eq!(4, writer.add_document(Document::new())?);
       assert_eq!(4, writer.get_max_completed_sequence_number()?);
-      // commit moves seqNo by 2 since there is one DWPT that could still be in-flight
+      // commit moves sequence number by 2 since there is one DWPT that could still be in-flight
       assert_eq!(6, writer.commit()?);
       assert_eq!(6, writer.get_max_completed_sequence_number()?);
       assert_eq!(7, writer.add_document(Document::new())?);
       directory_reader::open_from_writer(&writer)?.close()?;
-      // getReader moves seqNo by 2 since there is one DWPT that could still be in-flight
+      // getReader moves sequence number by 2 since there is one DWPT that could still be in-flight
       assert_eq!(9, writer.get_max_completed_sequence_number()?);
       Ok(())
     })();
@@ -5595,7 +5595,7 @@ fn test_ensure_max_seq_no_is_accurate_during_flush() -> Result<()> {
   writer.add_document(Document::new())?;
   assert_eq!(1, writer.doc_writer.flush_control.per_thread_pool.size());
   let max_completed_sequence_number = writer.get_max_completed_sequence_number()?;
-  // safe the seqNo and use the latches to block this DWPT such that a refresh must wait for it
+  // safe the sequence number and use the latches to block this DWPT such that a refresh must wait for it
   let wait_latch = Arc::new(CountDownLatch::new(1));
   let arrived_latch = Arc::new(CountDownLatch::new(1));
   *wait_ref.lock().expect("wait latch mutex poisoned") = wait_latch.clone();

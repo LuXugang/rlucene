@@ -179,7 +179,7 @@ where
         reader => decode_tail!(reader),
       }
     } else if (self.bits_per_value & 0x07) == 0 {
-      // bitsPerValue is a multiple of 8
+      // `bits_per_value` is a multiple of eight.
       let bytes_per_value = bits_per_value_usize / 8;
       let mask = if self.bits_per_value == 64 {
         !0i64
@@ -201,7 +201,7 @@ where
         offset += bytes_per_value;
       }
     } else if self.bits_per_value < 8 {
-      // bitsPerValue is 1, 2 or 4
+      // `bits_per_value` is 1, 2, or 4.
       let values_per_long = u64::BITS as usize / bits_per_value_usize;
       let mask = (1i64 << self.bits_per_value) - 1;
       let mut offset = self.base_offset + (index * bits_per_value_usize) / 8;
@@ -215,7 +215,7 @@ where
         offset += BitUtil::LONG_BYTES;
       }
     } else {
-      // bitsPerValue is 12, 20 or 28; read values 2 by 2
+      // The bit width is 12, 20, or 28, so read values in pairs.
       let num_bytes_for_2_values = bits_per_value_usize * 2 / 8;
       let mask = (1i64 << self.bits_per_value) - 1;
       let mut offset = self.base_offset + (index * bits_per_value_usize) / 8;

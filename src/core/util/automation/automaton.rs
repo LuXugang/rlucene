@@ -529,7 +529,7 @@ impl Automaton {
     let mut low = from_transition_idx.max(0);
     let mut high = num_transitions - 1;
     // Since transitions are sorted,
-    // binary search the transition for which label is within [minLabel, maxLabel].
+    // binary search for the transition whose inclusive label range contains `label`.
     while low <= high {
       let mid = ((low + high) as u32 >> 1) as i32;
       let transition_index = (first_transition + 3 * mid) as usize;

@@ -27,7 +27,7 @@ use std::fmt::{Display, Formatter};
 
 /// A [`CompositeReader`] which reads multiple, parallel indexes. Each index
 /// added must have the same number of documents, and exactly the same number
-/// of leaves (with equal `maxDoc`), but typically each contains different
+/// of leaves (with equal `max_doc`), but typically each contains different
 /// fields. Deletions are taken from the first reader. Each document contains
 /// the union of the fields of all documents with the same document number.
 /// When searching, matches for a query term are from the first index added

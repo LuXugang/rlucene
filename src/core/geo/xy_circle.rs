@@ -25,8 +25,7 @@ use crate::core::util::error::lucene_error::{LuceneError, Result};
 ///
 /// NOTES:
 ///
-/// 1. X/Y precision is float.
-/// 2. Radius precision is float.
+/// The x and y coordinates and the radius use `f32` precision.
 #[derive(Clone, Copy, Debug)]
 pub struct XYCircle {
   pub x: f32,

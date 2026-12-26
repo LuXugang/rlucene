@@ -127,7 +127,7 @@ use std::sync::Arc;
 /// ## Term Metadata (.tmd)
 ///
 /// The `.tmd` file contains term metadata (e.g. FST index metadata) and
-/// field-level statistics (e.g. sumTotalTermFreq).
+/// field-level statistics (e.g. `sum_total_term_freq`).
 ///
 /// Structure:
 ///
@@ -726,7 +726,7 @@ where
   sum_doc_freq: i64,
   // Records index into pending where the current prefix at that
   // length "started"; for example, if current term starts with 't',
-  // startsByPrefix[0] is the index into pending for the first
+  // `prefix_starts[0]` is the index into `pending` for the first
   // term/sub-block starting with 't'.  We use this to figure out when
   // to write a new block:
   last_term: BytesRefBuilder<Vec<u8>>,
@@ -736,7 +736,7 @@ where
   // terms starting with a common prefix, we write a new block with
   // those terms and replace those terms in the stack with a new block:
   pending: Vec<PendingEntryEnum<PW::TermState>>,
-  // Reused in writeBlocks:
+  // Reused in write_blocks:
   new_blocks: Vec<PendingBlock>,
   suffix_lengths_writer: ByteBuffersDataOutput,
   suffix_writer: BytesRefBuilder<Vec<u8>>,
@@ -857,7 +857,7 @@ where
           // search time we can
           // jump to the right floor block.  We just use a naive greedy segmenter here:
           // make a new floor
-          // block as soon as we have at least minItemsInBlock.  This is not always best:
+          // block as soon as we have at least min_items_in_block.  This is not always best:
           // it often produces
           // a too-small block as the final block:
           let is_floor = items_in_block < count;

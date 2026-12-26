@@ -163,7 +163,7 @@ pub struct Status<D> {
   pub dir: Option<Arc<D>>,
 
   /// SegmentInfos containing only segments that had no problems. This is used
-  /// by exorciseIndex to repair the index.
+  /// by `exorcise_index` to repair the index.
   pub(crate) new_segments: Option<SegmentInfos<D>>,
 
   /// How many documents will be lost to bad segments.
@@ -697,7 +697,7 @@ where
 
     // We know there is a lastSegmentsFileName, so we must have attempted to load it in the loop
     // above. If it failed to load, fail-fast rethrew the failure or non-fail-fast returned the
-    // failure status, so a valid lastCommit should always be present here.
+    // failure status, so a valid last_commit should always be present here.
     debug_assert!(last_commit.is_some());
     let last_commit = match last_commit {
       Some(last_commit) => last_commit,
@@ -803,7 +803,7 @@ where
     result.new_segments = Some(new_segments);
     result.max_segment_name = -1;
 
-    // if threadCount == 1, then use the main thread to do index checking sequentially
+    // if thread_count == 1, then use the main thread to do index checking sequentially
     if self.thread_count == 1 {
       for (index, info) in last_commit.iter().iter().enumerate() {
         Self::update_max_segment_name(&mut result, info)?;
@@ -838,7 +838,7 @@ where
       // checks segments concurrently
       let mut segment_commit_infos = last_commit.iter().iter().collect::<Vec<_>>();
 
-      // sort segmentCommitInfos by segment size, as smaller segment tends to finish faster, and
+      // sort segment_commit_infos by segment size, as smaller segment tends to finish faster, and
       // hence its output can be printed out faster
       let mut sort_error = None;
       segment_commit_infos.sort_by(|info1, info2| {
@@ -2714,7 +2714,7 @@ impl CheckIndex<DirectoryEnum, LockEnum, Sink> {
           }
         }
 
-        // Test Terms#intersect
+        // Exercise `Terms::intersect`.
         // An automaton that should match a good number of terms
         let any_binary_1 = Automata::make_any_binary()?;
         let char_range = Automata::make_char_range('a' as i32, 'e' as i32)?;
@@ -2904,7 +2904,7 @@ impl CheckIndex<DirectoryEnum, LockEnum, Sink> {
         }
       }
       if impacts_level > 0 {
-        // Make sure that impacts at level N trigger better scores than an impactsLevel N-1
+        // Make sure that impacts at level N trigger better scores than an impacts_level N-1
         let previous_level_impacts = impacts.get_impacts(impacts_level - 1)?;
         let mut previous_iterator = previous_level_impacts.iter();
         previous_iterator
@@ -3542,7 +3542,7 @@ impl IntersectVisitor for VerifyPointsVisitor<'_> {
 
     // In the 1D data case, PointValues must make a single in-order sweep through all values, and
     // tie-break by
-    // increasing docID:
+    // increasing doc ID:
     // for data dimension > 1, leaves are sorted by the dimension with the lowest cardinality to
     // improve block compression
     if self.num_data_dims == 1 {
@@ -3652,7 +3652,7 @@ impl IntersectVisitor for VerifyPointsVisitor<'_> {
     }
 
     // We always pretend the query shape is so complex that it crosses every cell, so
-    // that packedValue is passed for every document
+    // that packed_value is passed for every document
     Ok(Relation::CellCrossesQuery)
   }
 }
@@ -3747,7 +3747,7 @@ impl CheckIndex<DirectoryEnum, LockEnum, Sink> {
         }
       }
 
-      // Validate docCount
+      // Validate doc_count
       if status.doc_count != reader.num_docs()? {
         return Err(LuceneError::corrupt_index(format!(
           "docCount={} but saw {} undeleted docs",

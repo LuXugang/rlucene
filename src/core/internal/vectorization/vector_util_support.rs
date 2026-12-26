@@ -19,7 +19,7 @@
 /// Ported from Lucene's VectorUtilSupport.
 /// All methods use static dispatch.
 pub trait VectorUtilSupport {
-  /// Calculates the dot product of the given float arrays.
+  /// Calculates the dot product of two `f32` slices.
   fn dot_product_f32(&self, a: &[f32], b: &[f32]) -> f32;
 
   /// Returns the cosine similarity between the two vectors.
@@ -31,7 +31,7 @@ pub trait VectorUtilSupport {
   /// Returns the dot product computed over signed bytes.
   fn dot_product_u8(&self, a: &[u8], b: &[u8]) -> i32;
 
-  /// Returns the dot product over the computed bytes, assuming the values are int4 encoded.
+  /// Returns the dot product of the byte slices, assuming their values use 4-bit encoding.
   fn int4_dot_product(&self, a: &[u8], apacked: bool, b: &[u8], bpacked: bool) -> i32;
 
   /// Returns the cosine similarity between the two byte vectors.

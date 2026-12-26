@@ -272,7 +272,7 @@ where
   }
   /// Reconstructs the graph given the old and new node ids.
   ///
-  /// Additionally, the graph node connections are written to the vectorIndex.
+  /// Additionally, the graph node connections are written to the `vector_index`.
   ///
   /// # Arguments
   /// * `graph` - The current on heap graph
@@ -284,7 +284,7 @@ where
   /// The graph
   ///
   /// # Errors
-  /// if writing to vectorIndex fails
+  /// if writing to `vector_index` fails
   fn reconstruct_and_write_graph<'a>(
     vector_index: &mut F::IndexOutput,
     graph: Option<&'a mut OnHeapHnswGraph>,

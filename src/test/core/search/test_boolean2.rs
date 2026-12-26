@@ -140,7 +140,7 @@ where
     Arc::new(little_reader),
     search_similarity(classic_similarity::new()),
   )?;
-  // this is intentionally using the baseline sim, because it compares against bigSearcher (which
+  // Use the baseline similarity for the comparison against the larger searcher (which
   // uses a random one)
 
   // make a copy of our index using a single segment
@@ -165,7 +165,7 @@ where
 
   let analyzer = MockAnalyzer::new(random);
   let mut iwc = new_index_writer_config_with_analyzer(random, analyzer)?;
-  // we need docID order to be preserved:
+  // Preserve document ID order.
   // randomized codecs are sometimes too costly for this test:
   iwc.set_codec(TestUtil::get_default_codec());
   iwc.set_merge_policy(new_log_merge_policy(random)?);
