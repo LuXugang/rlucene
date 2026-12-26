@@ -268,7 +268,7 @@ pub trait Analyzer: Closeable + Send + Sync {
       let filtered_result =
         std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| -> Result<String> {
           let mut buf = ['\0'; 64];
-          let mut filtered = String::new();
+          let mut filtered = String::with_capacity(text.len());
           loop {
             let len = buf.len();
             let read = reader.read_range(&mut buf, 0, len)?;
