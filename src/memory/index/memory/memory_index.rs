@@ -1600,10 +1600,10 @@ impl Info {
               .zip(values.min_packed_value.chunks_exact_mut(width))
               .zip(values.max_packed_value.chunks_exact_mut(width))
             {
-              if value < min {
+              if *value < *min {
                 min.copy_from_slice(value);
               }
-              if value > max {
+              if *value > *max {
                 max.copy_from_slice(value);
               }
             }
