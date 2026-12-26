@@ -744,6 +744,11 @@ impl Operations {
   ///
   /// Complexity: linear in the number of states and transitions.
   pub fn is_total_with_range(a: &Automaton, min_alphabet: i32, max_alphabet: i32) -> Result<bool> {
+    // A total automaton must accept the empty string.
+    if a.get_num_states() == 0 || !a.is_accept(0) {
+      return Ok(false);
+    }
+
     let states = Operations::get_live_states(a)?;
     let mut spare = Transition::default();
     let mut seen_states = 0;
