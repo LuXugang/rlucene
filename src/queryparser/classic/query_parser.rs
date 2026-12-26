@@ -340,8 +340,8 @@ impl<'query> QueryParserInput<'query> {
         TERM => {
           let field_token = self.jj_consume_token(TERM)?;
           self.jj_consume_token(COLON)?;
-          field_name = QueryParserBase::discard_escape_char(field_token.image)?;
-          Some(field_name.as_str())
+          field_name = QueryParserBase::unescape(field_token.image)?;
+          Some(field_name.as_ref())
         },
         STAR => {
           self.jj_consume_token(STAR)?;
@@ -539,12 +539,12 @@ impl<'query> QueryParserInput<'query> {
         let start = if start_open {
           None
         } else {
-          Some(QueryParserBase::discard_escape_char(goop1.image)?)
+          Some(QueryParserBase::unescape(goop1.image)?)
         };
         let end = if end_open {
           None
         } else {
-          Some(QueryParserBase::discard_escape_char(goop2.image)?)
+          Some(QueryParserBase::unescape(goop2.image)?)
         };
         parser.get_range_query(field, start.as_deref(), end.as_deref(), start_inc, end_inc)?
       },
@@ -600,8 +600,7 @@ impl<'query> QueryParserInput<'query> {
     let text = self.jj_consume_token(TERM)?;
     let mut text = Cow::Borrowed(text.image);
     if self.split_on_whitespace {
-      first_query =
-        parser.get_field_query(field, &QueryParserBase::discard_escape_char(&text)?, false)?;
+      first_query = parser.get_field_query(field, &QueryParserBase::unescape(&text)?, false)?;
       parser.add_clause(clauses, CONJ_NONE, MOD_NONE, first_query.clone())?;
     }
 
@@ -618,7 +617,7 @@ impl<'query> QueryParserInput<'query> {
       if self.split_on_whitespace {
         let q = parser.get_field_query(
           field,
-          &QueryParserBase::discard_escape_char(following_text.image)?,
+          &QueryParserBase::unescape(following_text.image)?,
           false,
         )?;
         parser.add_clause(clauses, CONJ_NONE, MOD_NONE, q)?;
@@ -636,8 +635,7 @@ impl<'query> QueryParserInput<'query> {
     }
 
     if !self.split_on_whitespace {
-      first_query =
-        parser.get_field_query(field, &QueryParserBase::discard_escape_char(&text)?, false)?;
+      first_query = parser.get_field_query(field, &QueryParserBase::unescape(&text)?, false)?;
       parser.add_multi_term_clauses(clauses, first_query.clone());
     }
     Ok(first_query)

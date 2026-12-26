@@ -14,6 +14,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+use std::borrow::Cow;
 use std::collections::HashMap;
 use std::sync::LazyLock;
 
@@ -237,8 +238,12 @@ impl QueryParserBase {
   /// sequences report a zero-based UTF-16 source position. An unpaired surrogate in
   /// the decoded output reports position `-1`.
   pub fn discard_escape_char(input: &str) -> std::result::Result<String, ParseException> {
+    Self::unescape(input).map(Cow::into_owned)
+  }
+
+  pub(super) fn unescape(input: &str) -> std::result::Result<Cow<'_, str>, ParseException> {
     let Some(first_escape) = input.find('\\') else {
-      return Ok(input.to_owned());
+      return Ok(Cow::Borrowed(input));
     };
 
     let mut output = String::with_capacity(input.len());
@@ -282,7 +287,7 @@ impl QueryParserBase {
         -1,
       ));
     }
-    Ok(output)
+    Ok(Cow::Owned(output))
   }
 
   /// Decodes a Unicode escape and, if needed, the immediately following escape.
@@ -867,14 +872,14 @@ pub trait ClassicQueryParser {
     term: &str,
     kind: BareTokenKind<'_>,
   ) -> Result<Option<Query>> {
-    let term_image = QueryParserBase::discard_escape_char(term)?;
+    let term_image = QueryParserBase::unescape(term)?;
     match kind {
       BareTokenKind::Wildcard => self.get_wildcard_query(field, term),
       BareTokenKind::Prefix => {
         let prefix = term
           .strip_suffix('*')
           .ok_or_else(|| ParseException::new("Prefix term must end with '*'.", 0))?;
-        self.get_prefix_query(field, &QueryParserBase::discard_escape_char(prefix)?)
+        self.get_prefix_query(field, &QueryParserBase::unescape(prefix)?)
       },
       BareTokenKind::Regexp => {
         let regexp = term
@@ -931,7 +936,7 @@ pub trait ClassicQueryParser {
       .strip_prefix('"')
       .and_then(|term| term.strip_suffix('"'))
       .ok_or_else(|| ParseException::new("Quoted term must be enclosed in double quotes.", 0))?;
-    self.get_field_query_with_slop(field, &QueryParserBase::discard_escape_char(quoted)?, slop)
+    self.get_field_query_with_slop(field, &QueryParserBase::unescape(quoted)?, slop)
   }
 
   /// Applies a boost to a query that survived analysis.
