@@ -18,6 +18,7 @@
 
 pub(crate) mod codec;
 pub(crate) mod core;
+pub(crate) mod memory;
 pub(crate) mod queries;
 pub(crate) mod queryparser;
 pub(crate) mod sandbox;

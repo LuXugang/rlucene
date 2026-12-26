@@ -19,7 +19,7 @@ use crate::core::util::error::lucene_error::{LuceneError, Result};
 use crate::core::util::recycling_int_block_allocator::RecyclingIntBlockAllocator;
 /// # Internal
 /// A pool for int blocks similar to [`ByteBlockPool`](crate::core::util::byte_block_pool::ByteBlockPool).
-pub struct IntBlockPool {
+pub struct IntBlockPool<A = AllocatorIntEnum> {
   /// array of buffers currently used in the pool. Buffers are allocated if
   /// needed don't modify this outside of this struct
   pub(crate) buffers: smallvec::SmallVec<Vec<i32>, 4>,
@@ -30,7 +30,7 @@ pub struct IntBlockPool {
   pub(crate) int_upto: i32,
   /// Current head offset.
   pub(crate) int_offset: i32,
-  allocator: AllocatorIntEnum,
+  allocator: A,
 }
 impl Default for IntBlockPool {
   fn default() -> Self {
@@ -53,12 +53,19 @@ impl IntBlockPool {
   where
     A: Into<AllocatorIntEnum>,
   {
-    IntBlockPool {
+    Self::with_typed_allocator(allocator.into())
+  }
+}
+
+impl<A: AllocatorI32> IntBlockPool<A> {
+  // A sliced pool keeps its concrete allocator, including allocators local to a test.
+  pub(crate) fn with_typed_allocator(allocator: A) -> Self {
+    Self {
       buffers: smallvec::SmallVec::new(),
       buffer_upto: None,
       int_upto: INT_BLOCK_SIZE,
       int_offset: -INT_BLOCK_SIZE,
-      allocator: allocator.into(),
+      allocator,
     }
   }
   /// Expert: Resets the pool to its initial state, while optionally reusing

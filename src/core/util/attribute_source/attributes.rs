@@ -15,6 +15,7 @@
  * limitations under the License.
  */
 use super::AttributeSource;
+use crate::analysis::token_attributes::payload_attribute_impl::PayloadAttributeImpl;
 use crate::core::analysis::token_attributes::bytes_term_attribute_impl::BytesTermAttributeImpl;
 use crate::core::analysis::token_attributes::char_term_attribute::CharTermAttribute;
 use crate::core::analysis::token_attributes::packed_token_and_binary::BinaryTokenStreamAttributeImpl;
@@ -980,6 +981,12 @@ impl TokenStreamAttributes for Attributes {
   #[inline]
   fn ensure_packed_token_attributes(&mut self, required: &[AttributeKey]) {
     Self::ensure_packed_token_attributes(self, required);
+  }
+
+  fn ensure_payload_attribute(&mut self) {
+    if !self.has_attribute(AttributeKey::Payload) {
+      self.add_attribute_impl(PayloadAttributeImpl::new(), [AttributeBinding::payload()]);
+    }
   }
 
   #[inline]

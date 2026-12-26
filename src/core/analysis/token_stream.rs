@@ -42,6 +42,9 @@ pub trait TokenStreamAttributes: AttributeSource {
   /// Registers default attributes where the source permits registration.
   fn ensure_packed_token_attributes(&mut self, _required: &[AttributeKey]) {}
 
+  /// Registers the payload attribute where the source permits registration.
+  fn ensure_payload_attribute(&mut self) {}
+
   /// Prepares attributes for indexing and reports whether term bytes are supplied.
   fn ensure_indexing_attributes(&mut self) -> bool {
     self.has_attribute(AttributeKey::TermToBytesRef)

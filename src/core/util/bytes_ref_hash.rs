@@ -267,6 +267,20 @@ where
   where
     BS: ByteSource,
   {
+    self.add_with_rehash(bytes, byte_block_pool, drop)
+  }
+
+  /// Allows a caller holding a sorted view of the IDs to retain the old table
+  /// when rehashing replaces it.
+  pub(crate) fn add_with_rehash<BS>(
+    &mut self,
+    bytes: &BytesRef<BS>,
+    byte_block_pool: &mut ByteBlockPool,
+    on_rehash: impl FnOnce(Vec<i32>),
+  ) -> Result<i32>
+  where
+    BS: ByteSource,
+  {
     debug_assert!(
       !self.bytes_start_array.need_init(),
       "Bytesstart is null - not initialized"
@@ -301,7 +315,7 @@ where
 
       let hash_size = self.hash_mask.wrapping_add(1);
       if self.count == hash_size >> 1 {
-        self.rehash(2 * hash_size, true, byte_block_pool)?;
+        on_rehash(self.rehash(2 * hash_size, true, byte_block_pool)?);
       }
 
       return Ok(e);
@@ -397,7 +411,7 @@ where
 
       let hash_size = self.hash_mask.wrapping_add(1);
       if self.count == hash_size >> 1 {
-        self.rehash(2 * hash_size, false, byte_block_pool)?;
+        drop(self.rehash(2 * hash_size, false, byte_block_pool)?);
       }
 
       return Ok(e);
@@ -412,7 +426,7 @@ where
     new_size: usize,
     hash_on_data: bool,
     byte_block_pool: &mut ByteBlockPool,
-  ) -> Result<()> {
+  ) -> Result<Vec<i32>> {
     let new_mask = new_size - 1;
     let old_size = size_of_vec(&self.ids);
     let mut new_hash = vec![-1; new_size];
@@ -446,8 +460,7 @@ where
     self
       .bytes_used
       .add_and_get(size_of_vec(&new_hash).saturating_sub(old_size));
-    self.ids = new_hash;
-    Ok(())
+    Ok(std::mem::replace(&mut self.ids, new_hash))
   }
 
   /// Reinitializes the [`BytesRefHash`] after a previous `clear()` call.
