@@ -861,20 +861,16 @@ impl Operations {
   /// Returns a bitset marking states that can reach an accept state.
   fn get_live_states_to_accept(a: &Automaton) -> Result<BitSet> {
     let num_states = a.get_num_states();
-    // build reversed automaton
-    let mut builder = Builder::with_capacity(num_states as usize, a.get_num_transitions() as usize);
-    for _ in 0..num_states {
-      builder.create_state();
-    }
+    // Reachability only needs predecessors. Labels and their sort order are immaterial.
+    let mut predecessors = vec![SmallVec::<i32, 1>::new(); num_states as usize];
     let mut t = Transition::default();
     for s in 0..num_states {
       let count = a.init_transition(s, &mut t);
       for _ in 0..count {
         a.get_next_transition(&mut t)?;
-        builder.add_transition(t.dest, s, t.min, t.max)?;
+        predecessors[t.dest as usize].push(s);
       }
     }
-    let a2 = builder.finish()?;
 
     // collect accept states and traverse backwards
     let mut live = BitSet::with_capacity(num_states as usize);
@@ -892,12 +888,9 @@ impl Operations {
       s += 1;
     }
     while let Some(s) = work_list.pop_front() {
-      let count = a2.init_transition(s, &mut t);
-      for _ in 0..count {
-        a2.get_next_transition(&mut t)?;
-        let dest = t.dest as usize;
-        if live.insert(dest) {
-          work_list.push_back(t.dest);
+      for &source in &predecessors[s as usize] {
+        if live.insert(source as usize) {
+          work_list.push_back(source);
         }
       }
     }
@@ -1066,13 +1059,13 @@ impl Operations {
     let mut builder = IntsRefBuilder::new();
     let mut visited = HashSet::new();
     let mut s = 0;
+    visited.insert(s);
     let mut t = Transition::default();
     loop {
-      visited.insert(s);
       if !a.is_accept(s) {
         if a.get_num_transitions_with_state(s) == 1 {
           a.get_transition(s, 0, &mut t);
-          if t.min == t.max && !visited.contains(&t.dest) {
+          if t.min == t.max && visited.insert(t.dest) {
             builder.append(t.min)?;
             s = t.dest;
             continue;
